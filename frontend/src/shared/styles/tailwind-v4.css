@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Campfire Lantern 2.0 — Tailwind CSS v4 Drop-in Theme
+   Import after `@import "tailwindcss";` and `./tokens.css`
+   ========================================================================== */
+
+@theme inline {
+  --font-sans: var(--cl-font-sans);
+  --font-mono: var(--cl-font-mono);
+
+  --color-canvas: var(--cl-canvas);
+  --color-surface: var(--cl-surface);
+  --color-side: var(--cl-side);
+  --color-sunken: var(--cl-sunken);
+  --color-field: var(--cl-field);
+  --color-ink: var(--cl-ink);
+  --color-muted: var(--cl-muted);
+  --color-subtle: var(--cl-subtle);
+  --color-line: var(--cl-line);
+  --color-line-strong: var(--cl-line-strong);
+  --color-accent: var(--cl-accent);
+  --color-accent-soft: var(--cl-accent-soft);
+  --color-accent-ink: var(--cl-accent-ink);
+  --color-on-accent: var(--cl-on-accent);
+  --color-ok: var(--cl-ok);
+  --color-ok-soft: var(--cl-ok-soft);
+  --color-ok-ink: var(--cl-ok-ink);
+  --color-warn: var(--cl-warn);
+  --color-warn-soft: var(--cl-warn-soft);
+  --color-warn-ink: var(--cl-warn-ink);
+  --color-danger: var(--cl-danger);
+  --color-danger-soft: var(--cl-danger-soft);
+  --color-danger-ink: var(--cl-danger-ink);
+  --color-info: var(--cl-info);
+  --color-info-soft: var(--cl-info-soft);
+  --color-info-ink: var(--cl-info-ink);
+  --color-overlay: var(--cl-overlay);
+  --color-blue: var(--cl-blue);
+  --color-blue-soft: var(--cl-blue-soft);
+  --color-blue-ink: var(--cl-blue-ink);
+  --color-violet: var(--cl-violet);
+  --color-violet-soft: var(--cl-violet-soft);
+  --color-violet-ink: var(--cl-violet-ink);
+  --color-teal: var(--cl-teal);
+  --color-teal-soft: var(--cl-teal-soft);
+  --color-teal-ink: var(--cl-teal-ink);
+  --color-rose: var(--cl-rose);
+  --color-rose-soft: var(--cl-rose-soft);
+  --color-rose-ink: var(--cl-rose-ink);
+  --color-flame: var(--cl-flame);
+  --color-flame-soft: var(--cl-flame-soft);
+  --color-flame-ink: var(--cl-flame-ink);
+  --color-method-get: var(--cl-method-get);
+  --color-method-query: var(--cl-method-query);
+  --color-method-post: var(--cl-method-post);
+  --color-method-put: var(--cl-method-put);
+  --color-method-patch: var(--cl-method-patch);
+  --color-method-delete: var(--cl-method-delete);
+  --color-syn-key: var(--cl-syn-key);
+  --color-syn-string: var(--cl-syn-string);
+  --color-syn-number: var(--cl-syn-number);
+  --color-syn-boolean: var(--cl-syn-boolean);
+  --color-phase-dns: var(--cl-phase-dns);
+  --color-phase-tcp: var(--cl-phase-tcp);
+  --color-phase-tls: var(--cl-phase-tls);
+  --color-phase-ttfb: var(--cl-phase-ttfb);
+  --color-phase-download: var(--cl-phase-download);
+
+  --radius-control: var(--cl-radius-control);
+  --radius-panel: var(--cl-radius-panel);
+
+  --shadow-popover: var(--cl-shadow-popover);
+  --shadow-modal: var(--cl-shadow-modal);
+}

@@ -1,0 +1,184 @@
+@import './fonts/fonts.css';
+@import 'tailwindcss';
+@import './tokens.css';
+@import './tailwind-v4.css';
+
+@keyframes cl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cl-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cl-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--cl-canvas);
+    color: var(--cl-ink);
+    font-family: var(--cl-font-sans);
+    font-size: var(--cl-text-base);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--cl-font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--cl-accent) 70%, transparent);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Custom thin scrollbars matching Campfire Lantern 2.0 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--cl-line-strong) 70%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cl-line-strong);
+}
+
+/* Shell & reusable Lantern 2.0 primitives */
+.cl-titlebar {
+  height: var(--cl-titlebar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--cl-canvas);
+  border-bottom: 1px solid var(--cl-line);
+  --wails-draggable: drag;
+  user-select: none;
+  position: relative;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.cl-titlebar-nodrag {
+  --wails-draggable: no-drag;
+}
+
+.cl-kbd {
+  font: 600 10.5px var(--cl-font-mono);
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--cl-line-strong);
+  background: var(--cl-sunken);
+  color: var(--cl-muted);
+  white-space: nowrap;
+}
+
+.cl-menu {
+  background: var(--cl-surface);
+  border: 1px solid var(--cl-line-strong);
+  border-radius: 12px;
+  box-shadow: var(--cl-shadow-popover);
+  padding: 6px;
+  animation: cl-rise var(--cl-dur) var(--cl-ease);
+}
+
+.cl-menu-item {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--cl-ink);
+  transition: background var(--cl-dur);
+}
+
+.cl-menu-item:hover,
+.cl-menu-item[data-highlighted='true'] {
+  background: var(--cl-sunken);
+}
+
+.cl-menu-sep {
+  height: 1px;
+  background: var(--cl-line);
+  margin: 6px 4px;
+}
+
+.cl-statusbar {
+  height: var(--cl-statusbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-top: 1px solid var(--cl-line);
+  background: var(--cl-canvas);
+  color: var(--cl-muted);
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.cl-statusbar[data-workspace-color='true'] {
+  background: var(--cl-workspace);
+  border-top-color: transparent;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.cl-statusbar[data-workspace-color='true'] strong {
+  color: #ffffff;
+}
+
+.cl-statusbar[data-workspace-color='true'] .cl-kbd {
+  background: rgb(255 255 255 / 0.18);
+  border-color: transparent;
+  color: #ffffff;
+}

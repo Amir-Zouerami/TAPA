@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Campfire Lantern 2.0 — Core Tokens
+   Flat design. Dark is the default theme in TAPA ([data-theme="dark"]),
+   light uses the identical structure. Accent presets: [data-accent="..."].
+   Workspace colour: --cl-workspace (optional, tints the status bar).
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --cl-font-sans:
+    'Plus Jakarta Sans', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --cl-font-rtl: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --cl-font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+
+  /* Type Scale */
+  --cl-text-xs: 12px;
+  --cl-text-sm: 13px;
+  --cl-text-base: 14px;
+  --cl-text-md: 15px;
+  --cl-text-lg: 18px;
+  --cl-text-xl: 20px;
+  --cl-text-2xl: 24px;
+  --cl-text-3xl: 28px;
+
+  /* Spacing Scale (4px base) */
+  --cl-space-1: 4px;
+  --cl-space-2: 8px;
+  --cl-space-3: 12px;
+  --cl-space-4: 16px;
+  --cl-space-5: 20px;
+  --cl-space-6: 24px;
+  --cl-space-8: 32px;
+  --cl-space-10: 40px;
+
+  /* Layout metrics */
+  --cl-titlebar-h: 38px;
+  --cl-statusbar-h: 28px;
+  --cl-sidebar-w: 268px;
+  --cl-pad: 26px;
+  --cl-gap: 20px;
+
+  /* Motion */
+  --cl-dur: 0.16s;
+  --cl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Radii */
+  --cl-radius-sm: 6px;
+  --cl-radius-md: 8px;
+  --cl-radius-control: 10px;
+  --cl-radius-panel: 14px;
+  --cl-radius-lg: 16px;
+  --cl-radius-pill: 9999px;
+
+  /* Control Heights */
+  --cl-h-sm: 30px;
+  --cl-h-md: 36px;
+  --cl-h-lg: 42px;
+
+  /* Surfaces, ink and lines (Light) */
+  --cl-canvas: #f6f7fa;
+  --cl-surface: #ffffff;
+  --cl-side: #f6f7fa;
+  --cl-sunken: #eef0f5;
+  --cl-field: var(--cl-sunken);
+  --cl-ink: #14192b;
+  --cl-muted: #586079;
+  --cl-subtle: #6b7694;
+  --cl-line: #e3e6ee;
+  --cl-line-strong: #cdd2df;
+
+  --cl-ghost: #e9ecf8;
+  --cl-overlay: rgb(255 255 255 / 0.8);
+
+  /* Accent (default preset: blue) */
+  --cl-accent: #2f5fe6;
+  --cl-accent-soft: #e6edff;
+  --cl-accent-ink: #2349b8;
+  --cl-on-accent: #ffffff;
+  --cl-send-a: #3b6cf0;
+  --cl-send-b: #7c4dff;
+
+  /* Shadows (popovers, menus, dialogs only) */
+  --cl-shadow-sm:
+    0 1px 2px rgb(18 26 51 / 0.06), 0 0 0 1px rgb(18 26 51 / 0.04);
+  --cl-shadow-popover: 0 14px 40px rgb(18 26 51 / 0.14);
+  --cl-shadow-modal: 0 30px 80px rgb(11 16 32 / 0.28);
+
+  /* HTTP Methods */
+  --cl-method-get: #0b7a6c;
+  --cl-method-get-soft: #daf1ee;
+  --cl-method-get-ink: #0b6a5e;
+  --cl-method-query: #0369a1;
+  --cl-method-query-soft: #e0f2fe;
+  --cl-method-query-ink: #075985;
+  --cl-method-post: #b4570f;
+  --cl-method-post-soft: #fff4e8;
+  --cl-method-post-ink: #9a3412;
+  --cl-method-put: #2349b8;
+  --cl-method-put-soft: #e4eafb;
+  --cl-method-put-ink: #1e40af;
+  --cl-method-patch: #6b3fe0;
+  --cl-method-patch-soft: #ece6fd;
+  --cl-method-patch-ink: #5530c4;
+  --cl-method-delete: #b3204f;
+  --cl-method-delete-soft: #fbe3ec;
+  --cl-method-delete-ink: #9f1239;
+
+  /* Syntax highlighting */
+  --cl-syn-key: #2f5fe6;
+  --cl-syn-string: #0b7a6c;
+  --cl-syn-number: #d4580f;
+  --cl-syn-boolean: #b3204f;
+
+  /* Timing waterfall phases */
+  --cl-phase-dns: #3b82f6;
+  --cl-phase-tcp: #f59e0b;
+  --cl-phase-tls: #8b5cf6;
+  --cl-phase-ttfb: #f26a1b;
+  --cl-phase-download: #14b8a6;
+
+  /* Navigation dots / identity colours */
+  --cl-blue: #2b5fe8;
+  --cl-blue-soft: #e4eafb;
+  --cl-blue-ink: #2447b5;
+  --cl-violet: #6b3fe0;
+  --cl-violet-soft: #ece6fd;
+  --cl-violet-ink: #5530c4;
+  --cl-teal: #0b7a6c;
+  --cl-teal-soft: #daf1ee;
+  --cl-teal-ink: #0b6a5e;
+  --cl-rose: #c2255c;
+  --cl-rose-soft: #fbe3ec;
+  --cl-rose-ink: #a31d4d;
+  --cl-flame: #f26a1b;
+  --cl-flame-soft: #fff4e8;
+  --cl-flame-ink: #b4570f;
+
+  /* Semantic status */
+  --cl-ok: #16a34a;
+  --cl-ok-soft: #dcfce7;
+  --cl-ok-ink: #15803d;
+  --cl-warn: #d97706;
+  --cl-warn-soft: #fef3c7;
+  --cl-warn-ink: #b45309;
+  --cl-danger: #e11d48;
+  --cl-danger-soft: #ffe4e6;
+  --cl-danger-ink: #be123c;
+  --cl-info: #2563eb;
+  --cl-info-soft: #dbeafe;
+  --cl-info-ink: #1d4ed8;
+
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --cl-canvas: #131417;
+  --cl-surface: #1a1b1f;
+  --cl-side: #131417;
+  --cl-sunken: #222328;
+  --cl-field: #16171b;
+  --cl-ink: #f3f4f6;
+  --cl-muted: #9ca3af;
+  --cl-subtle: #6b7280;
+  --cl-line: #2a2b30;
+  --cl-line-strong: #3b3c43;
+
+  --cl-ghost: #f4f6ff;
+  --cl-overlay: rgb(19 20 23 / 0.8);
+
+  --cl-accent: #60a5fa;
+  --cl-accent-soft: #1f2430;
+  --cl-accent-ink: #93c5fd;
+  --cl-on-accent: #131417;
+  --cl-send-a: #3b6cf0;
+  --cl-send-b: #7c4dff;
+
+  --cl-shadow-sm:
+    0 1px 2px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --cl-shadow-popover:
+    0 20px 50px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --cl-shadow-modal: 0 30px 80px rgb(0 0 0 / 0.78);
+
+  --cl-method-get: #5eead4;
+  --cl-method-get-soft: #14332f;
+  --cl-method-get-ink: #5eead4;
+  --cl-method-query: #38bdf8;
+  --cl-method-query-soft: #0f3047;
+  --cl-method-query-ink: #7dd3fc;
+  --cl-method-post: #fdba74;
+  --cl-method-post-soft: #3c2415;
+  --cl-method-post-ink: #fdba74;
+  --cl-method-put: #93c5fd;
+  --cl-method-put-soft: #1f2430;
+  --cl-method-put-ink: #93c5fd;
+  --cl-method-patch: #c4b5fd;
+  --cl-method-patch-soft: #2e2640;
+  --cl-method-patch-ink: #c4b5fd;
+  --cl-method-delete: #fda4af;
+  --cl-method-delete-soft: #3f1d26;
+  --cl-method-delete-ink: #fda4af;
+
+  --cl-syn-key: #60a5fa;
+  --cl-syn-string: #5eead4;
+  --cl-syn-number: #fb923c;
+  --cl-syn-boolean: #fda4af;
+
+  --cl-phase-dns: #60a5fa;
+  --cl-phase-tcp: #fbbf24;
+  --cl-phase-tls: #a78bfa;
+  --cl-phase-ttfb: #fb923c;
+  --cl-phase-download: #2dd4bf;
+
+  --cl-blue: #60a5fa;
+  --cl-blue-soft: #1f2430;
+  --cl-blue-ink: #93c5fd;
+  --cl-violet: #a78bfa;
+  --cl-violet-soft: #2e2640;
+  --cl-violet-ink: #c4b5fd;
+  --cl-teal: #2dd4bf;
+  --cl-teal-soft: #14332f;
+  --cl-teal-ink: #5eead4;
+  --cl-rose: #fb7185;
+  --cl-rose-soft: #3f1d26;
+  --cl-rose-ink: #fda4af;
+  --cl-flame: #fb923c;
+  --cl-flame-soft: #3c2415;
+  --cl-flame-ink: #fdba74;
+
+  --cl-ok: #34d399;
+  --cl-ok-soft: #123a2e;
+  --cl-ok-ink: #6ee7b7;
+  --cl-warn: #fbbf24;
+  --cl-warn-soft: #3c2e12;
+  --cl-warn-ink: #fde68a;
+  --cl-danger: #fb7185;
+  --cl-danger-soft: #3f1d26;
+  --cl-danger-ink: #fda4af;
+  --cl-info: #60a5fa;
+  --cl-info-soft: #1f2430;
+  --cl-info-ink: #93c5fd;
+}
+
+/* Accent presets. Applied via data-accent on <html>. */
+[data-accent='blue'] {
+  --cl-accent: #2f5fe6;
+  --cl-accent-soft: #e6edff;
+  --cl-accent-ink: #2349b8;
+  --cl-send-a: #3b6cf0;
+  --cl-send-b: #7c4dff;
+}
+[data-theme='dark'][data-accent='blue'] {
+  --cl-accent: #60a5fa;
+  --cl-accent-soft: #1f2430;
+  --cl-accent-ink: #93c5fd;
+  --cl-send-a: #3b6cf0;
+  --cl-send-b: #7c4dff;
+}
+[data-accent='indigo'] {
+  --cl-accent: #4338ca;
+  --cl-accent-soft: #e8e6ff;
+  --cl-accent-ink: #3730a3;
+  --cl-send-a: #4f46e5;
+  --cl-send-b: #7c3aed;
+}
+[data-theme='dark'][data-accent='indigo'] {
+  --cl-accent: #818cf8;
+  --cl-accent-soft: #23244a;
+  --cl-accent-ink: #a5b4fc;
+  --cl-send-a: #4f46e5;
+  --cl-send-b: #7c3aed;
+}
+[data-accent='flame'] {
+  --cl-accent: #d9480f;
+  --cl-accent-soft: #ffe8d9;
+  --cl-accent-ink: #a73a0a;
+  --cl-send-a: #f26a1b;
+  --cl-send-b: #ec2f6a;
+}
+[data-theme='dark'][data-accent='flame'] {
+  --cl-accent: #fb923c;
+  --cl-accent-soft: #3c2415;
+  --cl-accent-ink: #fdba74;
+  --cl-send-a: #f26a1b;
+  --cl-send-b: #ec2f6a;
+}
+[data-accent='emerald'] {
+  --cl-accent: #0b7d62;
+  --cl-accent-soft: #d8f3ea;
+  --cl-accent-ink: #085b48;
+  --cl-send-a: #0b8f6e;
+  --cl-send-b: #12a3a3;
+}
+[data-theme='dark'][data-accent='emerald'] {
+  --cl-accent: #34d399;
+  --cl-accent-soft: #123a2e;
+  --cl-accent-ink: #6ee7b7;
+  --cl-send-a: #0b8f6e;
+  --cl-send-b: #12a3a3;
+}
+[data-accent='ocean'] {
+  --cl-accent: #0572b0;
+  --cl-accent-soft: #d9effb;
+  --cl-accent-ink: #075985;
+  --cl-send-a: #0369a1;
+  --cl-send-b: #0ea5c6;
+}
+[data-theme='dark'][data-accent='ocean'] {
+  --cl-accent: #38bdf8;
+  --cl-accent-soft: #0f3047;
+  --cl-accent-ink: #7dd3fc;
+  --cl-send-a: #0369a1;
+  --cl-send-b: #0ea5c6;
+}
+[data-accent='berry'] {
+  --cl-accent: #a21caf;
+  --cl-accent-soft: #fbe1f6;
+  --cl-accent-ink: #86198f;
+  --cl-send-a: #a21caf;
+  --cl-send-b: #e11d74;
+}
+[data-theme='dark'][data-accent='berry'] {
+  --cl-accent: #e879f9;
+  --cl-accent-soft: #3b1745;
+  --cl-accent-ink: #f0abfc;
+  --cl-send-a: #a21caf;
+  --cl-send-b: #e11d74;
+}
+
+/* RTL font harmonization */
+[dir='rtl'],
+[lang='fa'],
+[lang='ar'] {
+  --cl-font-sans: var(--cl-font-rtl);
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Isolated document for user-authored visualizer templates. It is loaded in a
+      sandboxed iframe without allow-same-origin, so it has an opaque origin, and
+      this policy removes every network capability: templates can run script and
+      style themselves but cannot fetch, load remote images/fonts, submit forms
+      or change the base URL. It lives in its own file (not srcdoc) because
+      srcdoc documents inherit the app policy, which forbids inline script.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <script>
+      window.addEventListener('message', function (event) {
+        if (event.source !== window.parent || typeof event.data !== 'string') {
+          return;
+        }
+        document.open();
+        document.write(event.data);
+        document.close();
+      });
+    </script>
+  </head>
+  <body></body>
+</html>
