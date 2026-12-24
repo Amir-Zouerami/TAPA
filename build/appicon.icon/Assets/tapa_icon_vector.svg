@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="TAPA">
+  <defs>
+    <linearGradient id="tapa-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a3d"/>
+      <stop offset="1" stop-color="#ff3d6e"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="180" height="180" rx="44" fill="url(#tapa-g)"/>
+  <path fill="#fff" d="M48 58h78v28H112v62H80V86H48z"/>
+  <path fill="#fff" d="M134 52l36 34-36 34z"/>
+</svg>

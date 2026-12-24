@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=TAPA
+Comment=The Actual Postman Alternative
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/tapa %u
+Terminal=false
+Type=Application
+Icon=tapa
+Categories=Utility;
+StartupWMClass=tapa
+
+MimeType=x-scheme-handler/tapa;application/x-tapa; 
