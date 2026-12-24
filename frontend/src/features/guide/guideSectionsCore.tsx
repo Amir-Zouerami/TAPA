@@ -1,0 +1,284 @@
+import type { Keybinding } from '@/shared/types/domain';
+import {
+  formatChord,
+  resolveChord,
+  COMMAND_REGISTRY,
+} from '@/shared/lib/keybindings';
+
+export interface GuideSection {
+  id: string;
+  title: string;
+  summary: string;
+  keywords: string;
+  content: React.ReactNode;
+}
+
+/** Builds the core workflow, HTTP methods, environments, streams, sync, shortcuts, and agents guide sections. */
+export function buildCoreGuideSections(
+  bindings: readonly Keybinding[] | undefined,
+): {
+  intro: GuideSection[];
+  reference: GuideSection[];
+} {
+  const intro: GuideSection[] = [
+    {
+      id: 'getting-started',
+      title: 'Getting started',
+      summary: 'Your APIs, stored locally with zero bloat.',
+      keywords: 'start intro overview welcome quickstart',
+      content: (
+        <>
+          <p className="text-[14px] leading-relaxed text-muted">
+            TAPA stores collections, environments, and bounded execution history
+            locally on your machine using SQLite by default (or optional
+            PostgreSQL). Secrets live in your OS keychain rather than plain-text
+            database rows.
+          </p>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            Core workflow
+          </h2>
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed text-muted">
+            <li>
+              Create or select a request in the sidebar tree, or press{' '}
+              <kbd className="cl-kbd">Ctrl N</kbd> for a blank tab.
+            </li>
+            <li>
+              Pick an HTTP method and type your URL. Wrap reusable values in{' '}
+              <code className="rounded bg-sunken px-1.5 py-0.5 text-[12.5px] text-ink">
+                {'{{base_url}}'}
+              </code>
+              .
+            </li>
+            <li>
+              Press <kbd className="cl-kbd">Ctrl ↵</kbd> to send. Your active
+              response tab stays selected so you never lose your place.
+            </li>
+            <li>
+              Open the Command Palette anytime with{' '}
+              <kbd className="cl-kbd">Ctrl P</kbd> or{' '}
+              <kbd className="cl-kbd">Ctrl K</kbd>.
+            </li>
+          </ol>
+        </>
+      ),
+    },
+    {
+      id: 'requests',
+      title: 'Requests & methods',
+      summary: 'Tabs, HTTP/1.1–3, auth, bodies, and the QUERY method.',
+      keywords: 'http get post put patch delete query rfc 10008 tabs url body',
+      content: (
+        <>
+          <p className="text-[14px] leading-relaxed text-muted">
+            Requests run in the Go transport engine with HTTP/1.1, HTTP/2, and
+            HTTP/3 support, automatic decompression (gzip, br, zstd), redirects,
+            mTLS certificates, and detailed timing waterfalls.
+          </p>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            Supported HTTP methods
+          </h2>
+          <table className="mt-3 w-full border-collapse text-[13px]">
+            <thead>
+              <tr className="border-b border-line text-left text-[10.5px] font-bold tracking-[0.07em] text-muted uppercase">
+                <th className="py-2 pr-4">Method</th>
+                <th className="py-2">Use</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              <tr>
+                <td className="py-2.5 pr-4 font-mono font-bold text-method-get">
+                  GET
+                </td>
+                <td className="py-2.5 text-muted">
+                  Safe, idempotent resource retrieval.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-mono font-bold text-method-query">
+                  QUERY
+                </td>
+                <td className="py-2.5 text-muted">
+                  Standardized (RFC 10008) safe, idempotent method with a
+                  request body — ideal for complex searches that do not fit in a
+                  URL. TAPA sends the body, keeps the method on redirects and
+                  warns when a server answers 405 or 501.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-mono font-bold text-method-post">
+                  POST
+                </td>
+                <td className="py-2.5 text-muted">
+                  Create resources or submit payloads.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-mono font-bold text-method-put">
+                  PUT / PATCH
+                </td>
+                <td className="py-2.5 text-muted">
+                  Replace or partially update a resource.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-mono font-bold text-method-delete">
+                  DELETE
+                </td>
+                <td className="py-2.5 text-muted">Remove a resource.</td>
+              </tr>
+            </tbody>
+          </table>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            Tab shortcuts
+          </h2>
+          <p className="mt-2 text-[14px] leading-relaxed text-muted">
+            Switch tabs with <kbd className="cl-kbd">Ctrl Tab</kbd> /{' '}
+            <kbd className="cl-kbd">Ctrl Shift Tab</kbd> or{' '}
+            <kbd className="cl-kbd">Alt 1..9</kbd>. Close with{' '}
+            <kbd className="cl-kbd">Ctrl W</kbd> and reopen the last closed tab
+            (including unsaved edits) with{' '}
+            <kbd className="cl-kbd">Ctrl Shift T</kbd>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: 'environments',
+      title: 'Variables & environments',
+      summary: 'Scopes, OS keychain secrets, and safe export.',
+      keywords: 'env secrets keychain export global variable',
+      content: (
+        <>
+          <p className="text-[14px] leading-relaxed text-muted">
+            Reference variables with{' '}
+            <code className="rounded bg-sunken px-1.5 py-0.5 text-[12.5px] text-ink">
+              {'{{name}}'}
+            </code>{' '}
+            inside URLs, query params, headers, auth fields, and bodies. Secret
+            variables are stored in the OS keychain and masked in exports by
+            default.
+          </p>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            Quick switching
+          </h2>
+          <p className="mt-2 text-[14px] leading-relaxed text-muted">
+            Switch environments from the top bar menu or with{' '}
+            <kbd className="cl-kbd">Ctrl Alt 1..9</kbd>. Open the Environments
+            manager with <kbd className="cl-kbd">Ctrl 3</kbd> or{' '}
+            <kbd className="cl-kbd">Ctrl Shift E</kbd>.
+          </p>
+        </>
+      ),
+    },
+  ];
+
+  const reference: GuideSection[] = [
+    {
+      id: 'streams',
+      title: 'Streams, Mock & Load',
+      summary: 'Realtime clients, capture proxy, mock server, and load tests.',
+      keywords: 'websocket sse mqtt socketio grpc mock proxy load stress',
+      content: (
+        <p className="text-[14px] leading-relaxed text-muted">
+          Open <strong className="text-ink">Streams &amp; Mock</strong> with{' '}
+          <kbd className="cl-kbd">Ctrl 2</kbd> to work with WebSocket,
+          Server-Sent Events, Socket.IO, MQTT 5.0, gRPC (reflection or{' '}
+          <code className="rounded bg-sunken px-1.5 py-0.5 text-[12.5px] text-ink">
+            .proto
+          </code>
+          ), a local Mock Server, an HTTP Capture Proxy, and a multi-VU Load
+          Tester.
+        </p>
+      ),
+    },
+    {
+      id: 'sync',
+      title: 'Import, export & sync',
+      summary: 'OpenAPI, Postman, cURL, Bruno, HAR, BYOB, and Schematica.',
+      keywords: 'openapi swagger postman curl bruno har byob sync schematica',
+      content: (
+        <p className="text-[14px] leading-relaxed text-muted">
+          Visit <strong className="text-ink">OpenAPI &amp; Sync</strong> (
+          <kbd className="cl-kbd">Ctrl 5</kbd>) to import specs or cURL /
+          Postman / Bruno / HAR collections, connect a Bring-Your-Own-Backend
+          sync server with optional AES-256-GCM encryption, or link a Schematica
+          instance.
+        </p>
+      ),
+    },
+    {
+      id: 'shortcuts',
+      title: 'Keyboard shortcuts',
+      summary: 'VS Code style shortcuts across the entire app.',
+      keywords: 'keys hotkeys bindings keyboard ctrl alt f1',
+      content: (
+        <table className="mt-2 w-full border-collapse text-[13px]">
+          <thead>
+            <tr className="border-b border-line text-left text-[10.5px] font-bold tracking-[0.07em] text-muted uppercase">
+              <th className="py-2 pr-4">Command</th>
+              <th className="py-2 text-right">Shortcut</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {COMMAND_REGISTRY.filter((c) => !c.hidden && c.defaultChord).map(
+              (cmd) => (
+                <tr key={cmd.id}>
+                  <td className="py-2 pr-4 text-ink">{cmd.label}</td>
+                  <td className="py-2 text-right">
+                    <kbd className="cl-kbd">
+                      {formatChord(resolveChord(cmd.id, bindings))}
+                    </kbd>
+                  </td>
+                </tr>
+              ),
+            )}
+          </tbody>
+        </table>
+      ),
+    },
+    {
+      id: 'agents',
+      title: 'Working with agents (MCP)',
+      summary: 'Scopes, kill switch, scrubbing, and CLI parity.',
+      keywords: 'agent mcp cli scopes audit kill switch scrub',
+      content: (
+        <>
+          <p className="text-[14px] leading-relaxed text-muted">
+            External assistants can connect to TAPA over stdio using{' '}
+            <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
+              tapa-cli mcp
+            </code>{' '}
+            or invoke any registry command directly as{' '}
+            <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
+              tapa-cli &lt;command&gt; --json
+            </code>
+            .
+          </p>
+          <p className="mt-3 text-[14px] leading-relaxed text-muted">
+            Access is <strong className="text-ink">read-only by default</strong>{' '}
+            and policy is checked live on every call, so turning off the kill
+            switch or a scope in{' '}
+            <strong className="text-ink">Settings &rarr; Agents (MCP)</strong>{' '}
+            takes effect immediately.
+          </p>
+          <p className="mt-3 text-[14px] leading-relaxed text-muted">
+            Secrets are masked in environments, and response bodies, headers,
+            logs, assertion values, and unified diffs are scrubbed before
+            leaving the process. The plain{' '}
+            <code className="font-mono text-ink">send</code>,{' '}
+            <code className="font-mono text-ink">run</code> and{' '}
+            <code className="font-mono text-ink">collections</code> commands are
+            yours: they are not subject to agent policy and print raw output.
+          </p>
+          <pre className="mt-4 overflow-x-auto rounded-[10px] bg-sunken p-4 font-mono text-[12.5px] leading-relaxed text-ink">
+            {`tapa-cli collections_list --json
+tapa-cli requests_get --args '{"id":"req-123"}' --json
+tapa-cli mcp --client my-assistant`}
+          </pre>
+        </>
+      ),
+    },
+  ];
+
+  return { intro, reference };
+}
