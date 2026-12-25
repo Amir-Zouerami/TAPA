@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  go:
+    name: Go (vet, staticcheck, race, cross-compile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+      - name: Vet
+        run: go vet ./internal/... ./cmd/...
+      - name: Staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./internal/... ./cmd/...
+      - name: Test with race detector
+        run: go test -race -count=1 ./internal/... ./cmd/...
+      - name: Build CLI
+        run: go build -o bin/tapa-cli ./cmd/tapa
+      - name: Cross-compile CLI (windows/darwin)
+        run: |
+          GOOS=windows GOARCH=amd64 go build -o /dev/null ./cmd/tapa
+          GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/tapa
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./internal/... ./cmd/...
+
+  go-platform:
+    name: Platform tests (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+      - name: Test proxy, keyring, filedialog, workspaceinit
+        run: go test -count=1 ./internal/adapters/httpx ./internal/adapters/keyring ./internal/adapters/filedialog ./internal/adapters/workspaceinit
+
+  go-postgres:
+    name: Go Postgres integration tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tapa
+          POSTGRES_PASSWORD: tapa_test_password
+          POSTGRES_DB: tapa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+      - name: Run Postgres adapter tests
+        env:
+          TAPA_TEST_POSTGRES_DSN: postgres://tapa:tapa_test_password@127.0.0.1:5432/tapa_test?sslmode=disable
+        run: go test -race -count=1 -cover ./internal/adapters/postgres
+
+  frontend:
+    name: Frontend (tsc, lint, vitest, build, audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run knip
+      - run: npx vitest run
+      - run: npm run check:generated
+      - name: Verify generated faker and expect bundles are up to date
+        run: |
+          npm run build:faker
+          npm run build:expect
+          git diff --exit-code -- ../internal/adapters/scripting/faker ../internal/adapters/scripting/expectengine src/shared/lib/fakerCatalog.json
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  e2e:
+    name: E2E (Playwright against real Go backend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci && npx playwright install --with-deps chromium && npm run build && npm run e2e
