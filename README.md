@@ -1,9 +1,21 @@
-# TAPA — The Actual Postman Alternative
+<p align="center"><img src="docs/brand/mascot-tappy.svg" width="132" alt="Tappy, the TAPA mascot"></p>
 
-A fast, local-first desktop API client built with **Go ([Wails v3](https://v3.wails.io/))**, **React 19**, and **Tailwind v4**.  
+<h1 align="center">TAPA — The Actual Postman Alternative</h1>
+
+<p align="center">
+A fast, local-first desktop API client built with <b>Go (<a href="https://v3.wails.io/">Wails v3</a>)</b>, <b>React 19</b>, and <b>Tailwind v4</b>.<br>
 Your APIs. Your machine. No mandatory account, no cloud lock-in.
+</p>
 
-![TAPA Workbench in Dark Mode](docs/images/workbench-dark.png)
+<p align="center">
+  <img src="docs/images/workbench-dark.png" width="32%" alt="Workbench">
+  <img src="docs/images/load-test-dark.png" width="32%" alt="Load and stress test">
+  <img src="docs/images/settings-agents-dark.png" width="32%" alt="Agents and MCP settings">
+  <br>
+  <img src="docs/images/history-dark.png" width="32%" alt="History">
+  <img src="docs/images/environments-dark.png" width="32%" alt="Environments">
+  <img src="docs/images/streams-mock-dark.png" width="32%" alt="Streams and mock server">
+</p>
 
 ---
 
@@ -19,7 +31,6 @@ Your APIs. Your machine. No mandatory account, no cloud lock-in.
 - 🤖 **Agent & MCP Ready** — Built-in command registry powering `tapa-cli`, stdio MCP (`tapa-cli mcp`), and an optional loopback HTTP MCP server with bearer auth, granular scopes, audit log, and a live kill switch.
 - 🎨 **Keyboard-First & Themeable** — Dark (default), light, and system themes, accent presets, command palette (`Ctrl+K`), quick request jumper (`Ctrl+P`), and self-hosted fonts (`Plus Jakarta Sans`, `JetBrains Mono`, `Vazirmatn`).
 
-![Load & Stress Test](docs/images/load-test-dark.png)
 
 ---
 
@@ -37,7 +48,6 @@ Detailed guides with screenshots for every feature live in [`docs/`](docs/):
 | 🔄 **[Import, Export & Sync](docs/import-export-and-sync.md)** | Supported formats, OpenAPI response schemas, SQLite/PostgreSQL, BYOB E2EE sync |
 | 🤖 **[Agents & MCP](docs/AGENTS.md)** | Permission scopes, live kill switch, audit log, `tapa-cli`, stdio & HTTP MCP setup |
 
-![Settings — Agents (MCP)](docs/images/settings-agents-dark.png)
 
 ---
 
