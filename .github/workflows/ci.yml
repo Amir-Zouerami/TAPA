@@ -35,7 +35,9 @@ jobs:
 
   go-platform:
     name: Platform tests (${{ matrix.os }})
+    timeout-minutes: 12
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -45,7 +47,7 @@ jobs:
         with:
           go-version: "1.27.5"
       - name: Test proxy, keyring, filedialog, workspaceinit
-        run: go test -count=1 ./internal/adapters/httpx ./internal/adapters/keyring ./internal/adapters/filedialog ./internal/adapters/workspaceinit
+        run: go test -count=1 -timeout 4m ./internal/adapters/httpx ./internal/adapters/keyring ./internal/adapters/filedialog ./internal/adapters/workspaceinit
 
   go-postgres:
     name: Go Postgres integration tests
