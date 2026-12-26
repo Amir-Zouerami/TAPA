@@ -75,6 +75,7 @@ fileAssociations:
     description: TAPA portable workspace archive
     role: Editor
     mimeType: application/x-tapa
+    iconName: icon
 
 # Custom URL schemes registered with the OS (tapa://request/<id>, tapa://send?... deep links).
 protocols:

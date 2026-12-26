@@ -231,8 +231,8 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
 !macro wails.associateFiles
     ; Create file associations
     
-    !insertmacro APP_ASSOCIATE "tapa" "TAPA Archive" "TAPA portable workspace archive" "$INSTDIR\.ico" "Open with ${INFO_PRODUCTNAME}" "$INSTDIR\${PRODUCT_EXECUTABLE} $\"%1$\""
-    File "..\.ico"
+    !insertmacro APP_ASSOCIATE "tapa" "TAPA Archive" "TAPA portable workspace archive" "$INSTDIR\icon.ico" "Open with ${INFO_PRODUCTNAME}" "$INSTDIR\${PRODUCT_EXECUTABLE} $\"%1$\""
+    File "..\icon.ico"
     
 !macroend
 
@@ -240,7 +240,7 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
     ; Delete app associations
     
     !insertmacro APP_UNASSOCIATE "tapa" "TAPA Archive"
-    Delete "$INSTDIR\.ico"
+    Delete "$INSTDIR\icon.ico"
     
 !macroend
 

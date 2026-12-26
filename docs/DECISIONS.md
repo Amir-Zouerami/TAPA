@@ -96,7 +96,7 @@ This document records the locked-in technical decisions, coding standards, and a
 ## 8. Packaging notes
 - `build/config.yml` is the source of truth for product metadata, the `tapa://` scheme (`protocols:`) and the `.tapa` file association. Platform files under `build/` are generated from it with `wails3 task common:update:build-assets`.
 - That command **overwrites** hand edits. Two Linux additions are not expressible in the config and must be re-applied after regenerating: `build/linux/tapa-mime.xml` (+ its entry in `build/linux/nfpm/nfpm.yaml`) and `application/x-tapa;` in the `MimeType=` line of `build/linux/desktop`.
-- Windows/macOS file-association icons need an `iconName` asset that does not exist yet; add the icon and set `iconName` in `build/config.yml` before shipping those targets.
+- The Windows installer uses `build/windows/icon.ico` for the `.tapa` association (`iconName: icon`; `wails_tools.nsh` is edited to match). macOS file-association icons still need an asset.
 
 ## Content-Security-Policy and legacy code
 
