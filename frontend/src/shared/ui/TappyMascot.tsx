@@ -20,10 +20,23 @@ function Face({ mood }: { mood: TappyMood }) {
             strokeLinecap="round"
           />
           <ellipse cx="100" cy="124" rx="6" ry="4" fill={INK} />
-          <text x="150" y="62" fontSize="20" fontWeight="700" fill={INK} opacity=".55">
+          <text
+            x="150"
+            y="62"
+            fontSize="20"
+            fontWeight="700"
+            fill="var(--cl-muted)"
+          >
             z
           </text>
-          <text x="164" y="44" fontSize="14" fontWeight="700" fill={INK} opacity=".4">
+          <text
+            x="164"
+            y="44"
+            fontSize="14"
+            fontWeight="700"
+            fill="var(--cl-muted)"
+            opacity=".7"
+          >
             z
           </text>
         </>
@@ -61,8 +74,8 @@ function Face({ mood }: { mood: TappyMood }) {
             strokeWidth="4.5"
             strokeLinecap="round"
           />
-          <circle cx="158" cy="56" r="4" fill={INK} opacity=".35" />
-          <circle cx="170" cy="40" r="6" fill={INK} opacity=".35" />
+          <circle cx="158" cy="56" r="4" fill="var(--cl-muted)" opacity=".7" />
+          <circle cx="170" cy="40" r="6" fill="var(--cl-muted)" opacity=".7" />
         </>
       );
     default:
