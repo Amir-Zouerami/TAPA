@@ -101,7 +101,7 @@ Everything lives in one folder on your machine; nothing is uploaded.
 
 - `tapa.sqlite` (+ `-wal` / `-shm` while running): collections, requests, environments, history (with each response), settings, saved load-test reports.
 - `workspaces.json` and `workspaces/`: your other workspaces, one database each.
-- `backups/`: snapshots from **Backup Database** (OpenAPI & Sync page); the newest 10 are kept.
+- `backups/`: snapshots from **Backup Database** (OpenAPI & Sync page); the newest 5 are kept.
 - `secrets.enc` / `secrets.key`: only present when the OS keychain was unavailable.
 
 **Back up:** click *Backup Database*, or quit TAPA and copy the whole folder.

@@ -259,7 +259,7 @@ export function buildCoreGuideSections(
             <li>
               <code className="text-ink">backups/</code>: copies made by{' '}
               <strong className="text-ink">Backup Database</strong> (OpenAPI
-              &amp; Sync page). The newest 10 are kept.
+              &amp; Sync page). The newest 5 are kept.
             </li>
             <li>
               <code className="text-ink">secrets.enc</code> and{' '}

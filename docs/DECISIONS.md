@@ -102,3 +102,8 @@ This document records the locked-in technical decisions, coding standards, and a
 
 - The app CSP is set by `internal/adapters/assetpolicy` as asset-server middleware, so the Vite dev server is unaffected. The visualizer sandbox (`/visualizer.html`) is exempt and carries its own policy; templates reach it through `postMessage`.
 - Removed pre-launch compatibility code: the older BYOB payload format, the keyring key-file migration and the Windows roaming-profile database lookup. Nothing has shipped, so none of it had users.
+
+## Database layout
+
+- Workspace entities (collections, requests, environments) are stored as JSON documents next to a few indexed columns; they are always read as a whole, so this is one cheap query.
+- History is the one table that grows, so it is split: `request_history` holds only plain columns (what a list reads, indexed on `pinned, executed_at`) and `history_details` holds the request snapshot and response, loaded for one entry at a time and removed by `ON DELETE CASCADE` when the entry is evicted. SQLite and Postgres migrations keep the same shape (a test compares them).

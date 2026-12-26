@@ -9,7 +9,7 @@ import (
 )
 
 // historyResponseBodyLimit caps how much of a response body is persisted per history entry.
-const historyResponseBodyLimit = 1 << 20
+const historyResponseBodyLimit = 256 << 10
 
 // historyResponse returns the scrubbed, bounded response stored next to a history entry.
 func historyResponse(res domain.ExecutionResult) *domain.ExecutionResult {

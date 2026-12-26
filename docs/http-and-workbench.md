@@ -47,6 +47,6 @@ Generate copyable snippets for the active request with optional secret redaction
 
 ## History
 
-Every request execution is logged locally in a bounded history store (default 300 entries, configurable in Settings) with secrets scrubbed automatically. Filter, inspect, pin, or re-open past requests from the **History** tab.
+Every request execution is logged locally in a bounded history store (default 300 entries, configurable in Settings) with secrets scrubbed automatically. Each entry keeps the request as sent and the server's response (secrets scrubbed, body capped at 256 KiB). Filter, inspect, pin, or replay past requests from the **History** tab: replay opens a tab with the request and its stored response.
 
 ![Request History](images/history-dark.png)
