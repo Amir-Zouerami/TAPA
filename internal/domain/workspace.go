@@ -59,8 +59,11 @@ type HistoryEntry struct {
 	DurationMs         float64    `json:"durationMs"`
 	SizeBytes          int64      `json:"sizeBytes"`
 	Pinned             bool       `json:"pinned"`
-	RequestSnapshot    string     `json:"requestSnapshot,omitempty"`
-	ExecutedAt         time.Time  `json:"executedAt"`
+	// RequestSnapshot and Response are the heavy parts of an entry. Lists leave them out;
+	// loading a single entry fills them.
+	RequestSnapshot string           `json:"requestSnapshot,omitempty"`
+	Response        *ExecutionResult `json:"response,omitempty"`
+	ExecutedAt      time.Time        `json:"executedAt"`
 }
 
 // CollectionRunItem summarizes one executed request inside a Collection Runner batch.

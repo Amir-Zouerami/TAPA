@@ -191,6 +191,7 @@ func (s *core) recordHistory(ctx context.Context, req domain.Request, prep prepa
 		DurationMs:         res.Timing.TotalMs,
 		SizeBytes:          res.SizeBytes,
 		RequestSnapshot:    string(snapshotBytes),
+		Response:           historyResponse(res),
 		ExecutedAt:         time.Now().UTC(),
 	}
 

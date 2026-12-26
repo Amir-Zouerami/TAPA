@@ -150,6 +150,7 @@ export function mapHistoryEntry(h: DomainModels.HistoryEntry): HistoryEntry {
     sizeBytes: h.sizeBytes,
     pinned: h.pinned,
     requestSnapshot: h.requestSnapshot,
+    response: h.response ? mapExecutionResult(h.response) : undefined,
     executedAt: h.executedAt,
   };
 }

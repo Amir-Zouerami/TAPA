@@ -94,7 +94,7 @@ export const createTabsSlice: StateCreator<
   activeTabId: null,
   pendingCloseTabId: null,
 
-  openRequestTab(rawReq) {
+  openRequestTab(rawReq, result) {
     const snapshot = get().snapshot;
     const request = withQueryParams(
       normalizeHttpRequest(rawReq, snapshot?.settings),
@@ -109,7 +109,13 @@ export const createTabsSlice: StateCreator<
       }
 
       return {
-        tabs: [...s.tabs, newTab(request, { dirty: false, isNew: !isSaved })],
+        tabs: [
+          ...s.tabs,
+          {
+            ...newTab(request, { dirty: false, isNew: !isSaved }),
+            result: result ?? null,
+          },
+        ],
         activeTabId: request.id,
         ...chrome,
       };

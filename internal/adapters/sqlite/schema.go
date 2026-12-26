@@ -7,8 +7,7 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// baselineSchema is the original table layout. Statements are idempotent so it can run against
-// both empty databases and databases created by older releases.
+// baselineSchema is the first table layout; later migrations reshape it.
 const baselineSchema = `
 CREATE TABLE IF NOT EXISTS collections (
 	id TEXT PRIMARY KEY,
@@ -85,17 +84,6 @@ CREATE TABLE IF NOT EXISTS user_settings (
 );
 `
 
-// legacyColumns are columns added after the first release. Databases created by those early
-// versions lack them, so the baseline migration adds each one only when it is missing.
-var legacyColumns = []struct{ table, column, definition string }{
-	{"collections", "payload_json", "TEXT NOT NULL DEFAULT ''"},
-	{"requests", "position", "INTEGER NOT NULL DEFAULT 0"},
-	{"requests", "payload_json", "TEXT NOT NULL DEFAULT ''"},
-	{"environments", "payload_json", "TEXT NOT NULL DEFAULT ''"},
-	{"request_history", "pinned", "INTEGER NOT NULL DEFAULT 0"},
-	{"request_history", "payload_json", "TEXT NOT NULL DEFAULT ''"},
-}
-
 // indexesSQL mirrors postgres/migrations/00002_indexes.sql; a test keeps the two in step.
 const indexesSQL = `
 CREATE INDEX IF NOT EXISTS idx_history_pinned_executed ON request_history (pinned, executed_at);
@@ -145,30 +133,63 @@ var migrations = []migration{
 	{version: 2, apply: migrateIndexes},
 	{version: 3, apply: migrateAgentAudit},
 	{version: 4, apply: migrateLoadTestReports},
+	{version: 5, apply: migrateHistoryDetails},
+}
+
+// historyDetailsSQL splits the request history into a light, column-only table that lists read
+// and a details table holding the heavy request snapshot and response, which are only loaded for
+// one entry at a time. It mirrors postgres/migrations/00005_history_details.sql.
+const historyDetailsSQL = `
+DROP INDEX IF EXISTS idx_history_pinned_executed;
+ALTER TABLE request_history RENAME TO request_history_old;
+
+CREATE TABLE request_history (
+	id TEXT PRIMARY KEY,
+	request_id TEXT NOT NULL DEFAULT '',
+	method TEXT NOT NULL,
+	url TEXT NOT NULL,
+	resolved_url TEXT NOT NULL DEFAULT '',
+	status_code INTEGER NOT NULL,
+	status_text TEXT NOT NULL DEFAULT '',
+	duration_ms REAL NOT NULL,
+	size_bytes INTEGER NOT NULL,
+	pinned INTEGER NOT NULL DEFAULT 0,
+	executed_at TEXT NOT NULL
+);
+
+CREATE TABLE history_details (
+	history_id TEXT PRIMARY KEY,
+	request_json TEXT NOT NULL DEFAULT '',
+	response_json TEXT NOT NULL DEFAULT '',
+	FOREIGN KEY (history_id) REFERENCES request_history(id) ON DELETE CASCADE
+);
+
+INSERT INTO request_history (id, request_id, method, url, resolved_url, status_code, status_text, duration_ms, size_bytes, pinned, executed_at)
+SELECT id, request_id, method, url,
+	CASE WHEN json_valid(payload_json) THEN COALESCE(json_extract(payload_json, '$.resolvedUrl'), '') ELSE '' END,
+	status_code,
+	CASE WHEN json_valid(payload_json) THEN COALESCE(json_extract(payload_json, '$.responseStatusText'), '') ELSE '' END,
+	duration_ms, size_bytes, pinned, executed_at
+FROM request_history_old;
+
+INSERT INTO history_details (history_id, request_json)
+SELECT id, CASE WHEN json_valid(payload_json) THEN COALESCE(json_extract(payload_json, '$.requestSnapshot'), '') ELSE '' END
+FROM request_history_old;
+
+DROP TABLE request_history_old;
+CREATE INDEX idx_history_pinned_executed ON request_history (pinned, executed_at);
+`
+
+func migrateHistoryDetails(ctx context.Context, tx *sqlx.Tx) error {
+	_, err := tx.ExecContext(ctx, historyDetailsSQL)
+
+	return err
 }
 
 func migrateBaseline(ctx context.Context, tx *sqlx.Tx) error {
-	if _, err := tx.ExecContext(ctx, baselineSchema); err != nil {
-		return err
-	}
+	_, err := tx.ExecContext(ctx, baselineSchema)
 
-	for _, col := range legacyColumns {
-		has, err := hasColumn(ctx, tx, col.table, col.column)
-		if err != nil {
-			return err
-		}
-
-		if has {
-			continue
-		}
-
-		stmt := fmt.Sprintf("ALTER TABLE %s ADD COLUMN %s %s", col.table, col.column, col.definition)
-		if _, err := tx.ExecContext(ctx, stmt); err != nil {
-			return fmt.Errorf("add %s.%s: %w", col.table, col.column, err)
-		}
-	}
-
-	return nil
+	return err
 }
 
 func migrateIndexes(ctx context.Context, tx *sqlx.Tx) error {
@@ -187,14 +208,6 @@ func migrateLoadTestReports(ctx context.Context, tx *sqlx.Tx) error {
 	_, err := tx.ExecContext(ctx, loadTestReportsSQL)
 
 	return err
-}
-
-func hasColumn(ctx context.Context, tx *sqlx.Tx, table, column string) (bool, error) {
-	var n int
-
-	err := tx.GetContext(ctx, &n, `SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?`, table, column)
-
-	return n > 0, err
 }
 
 // migrate brings the database to the latest schema version.

@@ -62,50 +62,42 @@ export function HistoryView() {
   };
 
   const handleReplay = async (entry: HistoryEntry) => {
-    // List calls leave the (large) request snapshot out; fetch it for the one entry being replayed.
-    let snapshotJson = entry.requestSnapshot;
+    // Lists leave the request snapshot and the response out; load them for the one entry replayed.
+    let full = entry;
 
-    if (!snapshotJson && transport) {
+    if (!entry.requestSnapshot && transport) {
       try {
-        snapshotJson = (await transport.getHistoryEntry(entry.id))
-          .requestSnapshot;
+        full = await transport.getHistoryEntry(entry.id);
       } catch {
         // Falls through to the URL + method replay below.
       }
     }
 
-    if (snapshotJson) {
-      try {
-        const restored = JSON.parse(snapshotJson) as Partial<HttpRequest>;
-        openRequestTab(
-          normalizeHttpRequest(
-            {
-              ...restored,
-              id: `req-replay-${entry.id}`,
-              updatedAt: new Date().toISOString(),
-            },
-            snapshot.settings,
-          ),
-        );
+    let restored: Partial<HttpRequest> | null = null;
 
-        return;
+    if (full.requestSnapshot) {
+      try {
+        restored = JSON.parse(full.requestSnapshot) as Partial<HttpRequest>;
       } catch {
-        // Fallback to URL + method replay if snapshot JSON is malformed
+        // Malformed snapshot: use the URL + method replay.
       }
     }
 
     openRequestTab(
       normalizeHttpRequest(
         {
+          ...(restored ?? {
+            collectionId: snapshot.collections[0]?.id ?? STARTER_COLLECTION_ID,
+            name: `${entry.method} ${entry.url}`,
+            method: entry.method,
+            url: entry.url,
+          }),
           id: `req-replay-${entry.id}`,
-          collectionId: snapshot.collections[0]?.id ?? STARTER_COLLECTION_ID,
-          name: `${entry.method} ${entry.url}`,
-          method: entry.method,
-          url: entry.url,
           updatedAt: new Date().toISOString(),
         },
         snapshot.settings,
       ),
+      full.response,
     );
   };
 

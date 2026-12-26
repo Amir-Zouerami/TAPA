@@ -11,6 +11,7 @@ import type {
   HttpRequest,
   RequestExample,
   AssertionResult,
+  ExecutionResult,
 } from './domainRequest';
 
 export interface Collection {
@@ -59,6 +60,8 @@ export interface HistoryEntry {
   sizeBytes: number;
   pinned: boolean;
   requestSnapshot?: string;
+  /** What the server answered, kept next to the request; only present on a single-entry load. */
+  response?: ExecutionResult;
   executedAt: string;
 }
 

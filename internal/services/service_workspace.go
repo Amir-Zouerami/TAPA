@@ -77,8 +77,6 @@ func (s *core) getWorkspaceSnapshot(ctx context.Context) (domain.WorkspaceSnapsh
 		return domain.WorkspaceSnapshot{}, err
 	}
 
-	hist = withoutRequestSnapshots(hist)
-
 	instances, err := p.workspace.ListSchematicaInstances(ctx)
 	if err != nil {
 		return domain.WorkspaceSnapshot{}, err
@@ -446,45 +444,13 @@ func (s *WorkspaceDataService) ListHistory(ctx context.Context) ([]domain.Histor
 		return nil, err
 	}
 
-	entries, err := s.hist(ctx).ListHistory(ctx, cfg.MaxHistory)
-	if err != nil {
-		return nil, err
-	}
-
-	return withoutRequestSnapshots(entries), nil
+	return s.hist(ctx).ListHistory(ctx, cfg.MaxHistory)
 }
 
-// GetHistoryEntry returns one history entry including its full request snapshot, which list calls
-// leave out (each snapshot embeds a whole request, and 300 of them dominate the payload).
+// GetHistoryEntry returns one history entry with its request snapshot and response, which list
+// calls leave out.
 func (s *WorkspaceDataService) GetHistoryEntry(ctx context.Context, id string) (domain.HistoryEntry, error) {
-	cfg, err := s.cfg(ctx).GetSettings(ctx)
-	if err != nil {
-		return domain.HistoryEntry{}, err
-	}
-
-	entries, err := s.hist(ctx).ListHistory(ctx, cfg.MaxHistory)
-	if err != nil {
-		return domain.HistoryEntry{}, err
-	}
-
-	for _, e := range entries {
-		if e.ID == id {
-			return e, nil
-		}
-	}
-
-	return domain.HistoryEntry{}, fmt.Errorf("history entry %q not found", id)
-}
-
-// withoutRequestSnapshots returns the entries with the heavy request snapshot blanked.
-func withoutRequestSnapshots(entries []domain.HistoryEntry) []domain.HistoryEntry {
-	out := make([]domain.HistoryEntry, len(entries))
-	for i, e := range entries {
-		e.RequestSnapshot = ""
-		out[i] = e
-	}
-
-	return out
+	return s.hist(ctx).GetHistory(ctx, id)
 }
 
 // maxExamplePreviewBytes is how much of a saved example's body travels with the workspace

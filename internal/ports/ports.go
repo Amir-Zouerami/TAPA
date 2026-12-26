@@ -39,7 +39,10 @@ type WorkspaceStore interface {
 // beyond the configured retention limit (preserving pinned entries).
 type HistoryStore interface {
 	RecordHistory(ctx context.Context, entry domain.HistoryEntry, maxEntries int) error
+	// ListHistory returns light entries: no request snapshot and no response.
 	ListHistory(ctx context.Context, limit int) ([]domain.HistoryEntry, error)
+	// GetHistory returns one entry with its request snapshot and response.
+	GetHistory(ctx context.Context, id string) (domain.HistoryEntry, error)
 	ToggleHistoryPin(ctx context.Context, id string) (domain.HistoryEntry, error)
 	ClearHistory(ctx context.Context) error
 }

@@ -22,6 +22,7 @@ var connectionPragmas = []string{
 	"journal_mode(WAL)",
 	"foreign_keys(1)",
 	"busy_timeout(5000)",
+	"synchronous(NORMAL)",
 }
 
 // Open opens (or creates) a SQLite database at path, enables WAL mode, applies schema

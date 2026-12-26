@@ -100,7 +100,8 @@ export interface TabsState {
   activeTabId: string | null;
   pendingCloseTabId: string | null;
 
-  openRequestTab: (req: HttpRequest) => void;
+  /** Opens (or focuses) a tab for req; result pre-fills its response pane. */
+  openRequestTab: (req: HttpRequest, result?: ExecutionResult) => void;
   createBlankTab: (collectionId?: string, folderId?: string) => void;
   requestCloseTab: (tabId: string) => void;
   confirmCloseTab: () => void;

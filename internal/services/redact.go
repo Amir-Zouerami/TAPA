@@ -8,6 +8,21 @@ import (
 	"github.com/Amir-Zouerami/TAPA/internal/redact"
 )
 
+// historyResponseBodyLimit caps how much of a response body is persisted per history entry.
+const historyResponseBodyLimit = 1 << 20
+
+// historyResponse returns the scrubbed, bounded response stored next to a history entry.
+func historyResponse(res domain.ExecutionResult) *domain.ExecutionResult {
+	out := redact.ScrubExecutionResult(res)
+
+	if len(out.Body) > historyResponseBodyLimit {
+		out.Body = truncateForHistory(out.Body, historyResponseBodyLimit)
+		out.BodyTruncated = true
+	}
+
+	return &out
+}
+
 // historyBodyLimit caps how much of a request body is persisted per history entry.
 const historyBodyLimit = 64 << 10
 

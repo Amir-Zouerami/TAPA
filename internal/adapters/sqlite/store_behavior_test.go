@@ -254,41 +254,78 @@ func TestSettingsMirror_KeepsBootstrapFieldsLocalAndSharedRowUntouched(t *testin
 	assert.Equal(t, sharedBefore, sharedAfter)
 }
 
-func TestOpen_MigratesLegacyDatabaseAndIsIdempotent(t *testing.T) {
+func TestOpen_MigratesHistoryToDetailsAndIsIdempotent(t *testing.T) {
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "legacy.sqlite")
+	path := filepath.Join(t.TempDir(), "v4.sqlite")
 
-	rawExec(t, path,
-		`CREATE TABLE collections (id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`,
-		`CREATE TABLE requests (id TEXT PRIMARY KEY, collection_id TEXT NOT NULL, folder_id TEXT NOT NULL DEFAULT '', name TEXT NOT NULL, method TEXT NOT NULL, url TEXT NOT NULL, updated_at TEXT NOT NULL)`,
-		`CREATE TABLE request_history (id TEXT PRIMARY KEY, request_id TEXT NOT NULL DEFAULT '', method TEXT NOT NULL, url TEXT NOT NULL, status_code INTEGER NOT NULL, duration_ms REAL NOT NULL, size_bytes INTEGER NOT NULL, executed_at TEXT NOT NULL)`,
-		`CREATE TABLE environments (id TEXT PRIMARY KEY, name TEXT NOT NULL, updated_at TEXT NOT NULL)`,
-		`INSERT INTO collections (id, name, updated_at) VALUES ('c1', 'Old', '2024-01-01T00:00:00Z')`,
-	)
-
+	// Build a v4 database by hand: history rows keep everything in payload_json.
 	store, err := sqlite.Open(ctx, path)
 	require.NoError(t, err)
+	require.NoError(t, store.Close())
 
-	cols, err := store.ListCollections(ctx)
+	rawExec(t, path,
+		`DROP INDEX idx_history_pinned_executed`,
+		`DROP TABLE history_details`,
+		`DROP TABLE request_history`,
+		`CREATE TABLE request_history (id TEXT PRIMARY KEY, request_id TEXT NOT NULL DEFAULT '', method TEXT NOT NULL, url TEXT NOT NULL, status_code INTEGER NOT NULL, duration_ms REAL NOT NULL, size_bytes INTEGER NOT NULL, pinned INTEGER NOT NULL DEFAULT 0, payload_json TEXT NOT NULL DEFAULT '', executed_at TEXT NOT NULL)`,
+		`CREATE INDEX idx_history_pinned_executed ON request_history (pinned, executed_at)`,
+		`INSERT INTO request_history VALUES ('h1', 'r1', 'GET', 'https://x', 200, 12.5, 40, 1, '{"resolvedUrl":"https://x/1","responseStatusText":"OK","requestSnapshot":"{\"id\":\"r1\"}"}', '2024-01-01T00:00:00.000000000Z')`,
+		`INSERT INTO request_history VALUES ('h2', '', 'GET', 'https://y', 500, 1, 1, 0, '', '2024-01-02T00:00:00.000000000Z')`,
+		`PRAGMA user_version = 4`,
+	)
+
+	store, err = sqlite.Open(ctx, path)
 	require.NoError(t, err)
-	require.NotEmpty(t, cols)
 
-	require.NoError(t, store.RecordHistory(ctx, domain.HistoryEntry{ID: "h", Method: domain.MethodGET, URL: "u"}, 10))
+	list, err := store.ListHistory(ctx, 10)
+	require.NoError(t, err)
+	require.Len(t, list, 2)
+	assert.Equal(t, "h1", list[0].ID, "pinned first")
+	assert.True(t, list[0].Pinned)
+	assert.Equal(t, "https://x/1", list[0].ResolvedURL)
+	assert.Equal(t, "OK", list[0].ResponseStatusText)
+	assert.Empty(t, list[0].RequestSnapshot, "lists leave the heavy parts out")
+
+	full, err := store.GetHistory(ctx, "h1")
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"id":"r1"}`, full.RequestSnapshot)
+
 	require.NoError(t, store.Close())
 
 	db := rawExec(t, path)
 
 	var version int
 	require.NoError(t, db.QueryRow(`PRAGMA user_version`).Scan(&version))
-	assert.Equal(t, 4, version)
-
-	var idx int
-	require.NoError(t, db.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'`).Scan(&idx))
-	assert.Equal(t, 7, idx)
+	assert.Equal(t, 5, version)
 
 	again, err := sqlite.Open(ctx, path)
 	require.NoError(t, err)
 	require.NoError(t, again.Close())
+}
+
+func TestHistory_StoresResponseAndEvictsDetails(t *testing.T) {
+	ctx := context.Background()
+	store, path := openStore(t)
+
+	for i, id := range []string{"a", "b", "c"} {
+		require.NoError(t, store.RecordHistory(ctx, domain.HistoryEntry{
+			ID: id, Method: domain.MethodGET, URL: "u", RequestSnapshot: "{}",
+			Response:   &domain.ExecutionResult{StatusCode: 200, Body: "body-" + id},
+			ExecutedAt: time.Date(2025, 1, 1+i, 0, 0, 0, 0, time.UTC),
+		}, 2))
+	}
+
+	got, err := store.GetHistory(ctx, "c")
+	require.NoError(t, err)
+	require.NotNil(t, got.Response)
+	assert.Equal(t, "body-c", got.Response.Body)
+
+	_, err = store.GetHistory(ctx, "a")
+	assert.Error(t, err, "evicted")
+
+	var n int
+	require.NoError(t, rawExec(t, path).QueryRow(`SELECT COUNT(*) FROM history_details`).Scan(&n))
+	assert.Equal(t, 2, n, "details are evicted with their entry")
 }
 
 func TestCorruptPayloadFallsBackToColumnsWithoutHidingRows(t *testing.T) {

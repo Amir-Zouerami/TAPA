@@ -111,8 +111,8 @@ export function ExportDotEnv(envID: string, includeSecrets: boolean): $Cancellab
 }
 
 /**
- * GetHistoryEntry returns one history entry including its full request snapshot, which list calls
- * leave out (each snapshot embeds a whole request, and 300 of them dominate the payload).
+ * GetHistoryEntry returns one history entry with its request snapshot and response, which list
+ * calls leave out.
  */
 export function GetHistoryEntry(id: string): $CancellablePromise<domain$0.HistoryEntry> {
     return $Call.ByID(51616184, id).then(($result: any) => {

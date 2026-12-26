@@ -61,6 +61,11 @@ func historyCommands() []Command {
 				entry.ResolvedURL = redact.ScrubURL(entry.ResolvedURL)
 				entry.RequestSnapshot = redact.ScrubText(entry.RequestSnapshot)
 
+				if entry.Response != nil {
+					scrubbed := redact.ScrubExecutionResult(*entry.Response)
+					entry.Response = &scrubbed
+				}
+
 				return entry, nil
 			},
 		),
