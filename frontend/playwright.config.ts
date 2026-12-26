@@ -17,6 +17,6 @@ export default defineConfig({
     command: 'cd .. && go run ./cmd/tapa-e2e',
     url: 'http://127.0.0.1:18899/__e2e/info',
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: 180_000,
   },
 });

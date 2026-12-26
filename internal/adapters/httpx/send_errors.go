@@ -40,7 +40,7 @@ func describeSendError(err error, req domain.Request) error {
 	case errors.As(err, &dnsErr) && dnsErr.IsNotFound:
 		return fmt.Errorf("could not find host %q (DNS lookup failed); check the URL and your network connection: %w", dnsErr.Name, err)
 
-	case errors.Is(err, syscall.ECONNREFUSED):
+	case errors.Is(err, syscall.ECONNREFUSED), errors.Is(err, wsaConnRefused):
 		target := hostOf(err)
 		if errors.As(err, &opErr) && opErr.Addr != nil {
 			target = opErr.Addr.String()
@@ -51,6 +51,10 @@ func describeSendError(err error, req domain.Request) error {
 
 	return fmt.Errorf("request failed: %w", err)
 }
+
+// wsaConnRefused is WSAECONNREFUSED, which Windows reports instead of syscall.ECONNREFUSED. On
+// other platforms the value never occurs.
+const wsaConnRefused = syscall.Errno(10061)
 
 func certificateProblem(err error) string {
 	var (

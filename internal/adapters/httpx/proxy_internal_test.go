@@ -7,7 +7,6 @@ import (
 	"net/url"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +19,7 @@ func resetSystemProxy(t *testing.T) {
 	for _, name := range []string{"HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy"} {
 		t.Setenv(name, "")
 	}
-	systemProxy = &cachedProxy{ttl: time.Nanosecond}
+	systemProxy = &cachedProxy{}
 	t.Cleanup(func() { systemProxy = &cachedProxy{ttl: systemProxyTTL} })
 }
 

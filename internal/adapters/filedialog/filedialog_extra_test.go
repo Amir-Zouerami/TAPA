@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -36,7 +37,9 @@ func TestNewIsCancelAndWritePrivateFile(t *testing.T) {
 	require.NoError(t, writePrivateFile(target, []byte("hello")))
 	info, err := os.Stat(target)
 	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	if runtime.GOOS != "windows" { // Windows has no POSIX permission bits.
+		assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	}
 
 	link := filepath.Join(dir, "link.txt")
 	require.NoError(t, os.Symlink(target, link))

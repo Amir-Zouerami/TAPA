@@ -3,6 +3,7 @@ package filedialog
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -43,7 +44,9 @@ func TestWritePrivateFile(t *testing.T) {
 
 	info, err := os.Stat(path)
 	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	if runtime.GOOS != "windows" { // Windows has no POSIX permission bits.
+		assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	}
 
 	// Replacing an existing regular file is fine.
 	require.NoError(t, writePrivateFile(path, []byte("new")))

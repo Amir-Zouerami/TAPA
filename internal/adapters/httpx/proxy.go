@@ -67,7 +67,7 @@ func (c *cachedProxy) fn() proxyFunc {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	if c.call == nil || time.Since(c.at) > c.ttl {
+	if c.call == nil || time.Since(c.at) >= c.ttl {
 		c.call = buildSystemProxy()
 		c.at = time.Now()
 	}

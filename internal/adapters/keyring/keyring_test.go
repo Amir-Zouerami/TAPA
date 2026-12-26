@@ -58,7 +58,9 @@ func TestStore_FallbackPersistsAcrossRestartsAndReportsDegraded(t *testing.T) {
 	assert.NotContains(t, string(raw), "persisted", "fallback file must be encrypted")
 	info, err := os.Stat(filepath.Join(dir, fallbackFile))
 	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	if runtime.GOOS != "windows" { // Windows has no POSIX permission bits.
+		assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	}
 
 	reopened := NewStoreAt(dir)
 	assert.True(t, reopened.Degraded())
