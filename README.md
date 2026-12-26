@@ -1,0 +1,98 @@
+# TAPA — The Actual Postman Alternative
+
+A fast, local-first desktop API client built with **Go ([Wails v3](https://v3.wails.io/))**, **React 19**, and **Tailwind v4**.  
+Your APIs. Your machine. No mandatory account, no cloud lock-in.
+
+![TAPA Workbench in Dark Mode](docs/images/workbench-dark.png)
+
+---
+
+## ✨ Highlights
+
+- ⚡ **HTTP Workbench** — HTTP/1.1, HTTP/2, and HTTP/3 (`QUIC`), including the `QUERY` method, safe automatic retries in the collection runner, timing waterfall, wire audit, jq response filter, cookie jar, and code generation (cURL, fetch, axios, Go, C#, Python, Rust).
+- 🔐 **Secrets & Auth** — Bearer, Basic, API Key, Digest, OAuth 2.0 (Client Credentials & PKCE), and AWS SigV4. Secrets live in your OS keychain (never plain-text SQLite), with live resolution for **HashiCorp Vault**, **1Password CLI**, and **AWS Secrets Manager**.
+- 🧪 **Scripting, Visual Test Builder & Faker** — Sandboxed JS runtime with `Tapa.*` APIs, Vitest/Chai-style `Tapa.expect` (including `.soft` and `.poll`), Postman `pm.*` compatibility, one-click **Generate from response**, English + Persian/Iran Faker (`{{$faker.*}}`), and a headless CLI with JUnit XML output.
+- 📡 **Realtime, RPC & Local Tools** — GraphQL, WebSocket, SSE, Socket.IO v4, MQTT 5.0, gRPC (`v1` reflection or `.proto`), SOAP/WSDL, built-in local **Mock Server**, **HTTP Capture Proxy** (with automatic secret scrubbing), and **Load Testing** (`p50`/`p95`/`p99`).
+- 🌐 **Full Proxy Support** — `system` (env + OS settings), `none`, or `custom` with bypass lists across HTTP, WebSocket, SSE, Socket.IO, MQTT 5.0, and gRPC.
+- 🔄 **Import, Export & Sync** — cURL, Postman v2.1 (with scripts), Insomnia v4, Bruno, HAR, OpenAPI 3.x (with response schemas), WSDL, `.tapa` archives, and `.env` (secrets off by default). Store locally in **SQLite** or connect **PostgreSQL**. Optional **BYOB E2EE sync** (AES-256-GCM).
+- 🗂️ **Isolated Workspaces** — Every workspace gets its own SQLite database, keychain scope, and accent bar so switching never mixes data.
+- 🤖 **Agent & MCP Ready** — Built-in command registry powering `tapa-cli`, stdio MCP (`tapa-cli mcp`), and an optional loopback HTTP MCP server with bearer auth, granular scopes, audit log, and a live kill switch.
+- 🎨 **Keyboard-First & Themeable** — Dark (default), light, and system themes, accent presets, command palette (`Ctrl+K`), quick request jumper (`Ctrl+P`), and self-hosted fonts (`Plus Jakarta Sans`, `JetBrains Mono`, `Vazirmatn`).
+
+![TAPA Workbench in Light Mode](docs/images/workbench-light.png)
+
+---
+
+## 📚 Documentation
+
+Detailed guides with screenshots for every feature live in [`docs/`](docs/):
+
+| Guide | What's inside |
+| --- | --- |
+| 🚀 **[Getting Started](docs/getting-started.md)** | Prerequisites, building from source, first-run tour, workspaces, keyboard shortcuts |
+| 🌐 **[HTTP Workbench](docs/http-and-workbench.md)** | HTTP/1.1–3, `QUERY`, auth schemes, response inspector, jq filter, code generation, history |
+| 🧪 **[Scripting & Testing](docs/scripting-and-testing.md)** | Visual test builder, `Tapa.*` API, `expect.soft` / `poll`, Faker, Postman `pm.*` compatibility, CLI & JUnit |
+| 🔐 **[Environments & Secrets](docs/environments-and-secrets.md)** | Variable scopes, OS keychain, `.env` import/export, Vault / 1Password / AWS Secrets Manager |
+| 📡 **[Protocols, Proxy & Tools](docs/protocols-and-tools.md)** | WebSocket, SSE, Socket.IO, MQTT 5, gRPC, GraphQL, proxy modes, mock server, capture proxy, load tests |
+| 🔄 **[Import, Export & Sync](docs/import-export-and-sync.md)** | Supported formats, OpenAPI response schemas, SQLite/PostgreSQL, BYOB E2EE sync |
+| 🤖 **[Agents & MCP](docs/AGENTS.md)** | Permission scopes, live kill switch, audit log, `tapa-cli`, stdio & HTTP MCP setup |
+
+![Settings — Agents (MCP)](docs/images/settings-agents-dark.png)
+
+---
+
+## 🚀 Quick Start
+
+```sh
+# Build the frontend and Go binaries
+cd frontend && npm install && npm run build
+cd ..
+go build -o bin/TAPA .
+go build -o bin/tapa-cli ./cmd/tapa
+
+# Launch the desktop app
+./bin/TAPA
+```
+
+### Headless CLI & MCP
+
+```sh
+# Send a request from the terminal
+./bin/tapa-cli send GET https://httpbin.org/get --json
+
+# Run a collection and emit a JUnit report for CI
+./bin/tapa-cli run "Orders API" --env "Staging" --junit report.xml
+
+# Start the stdio MCP server
+./bin/tapa-cli mcp
+```
+
+---
+
+## 🛠️ Development & Verification
+
+```sh
+# Dev mode with hot reload
+wails3 dev
+
+# Regenerate TypeScript bindings after changing Go service methods
+wails3 generate bindings -ts -d frontend/bindings
+
+# Backend checks
+go vet ./internal/... ./cmd/...
+go test -race -count=1 ./internal/... ./cmd/...
+
+# Frontend checks
+cd frontend
+npx tsc --noEmit && npm run lint && npm run knip && npx vitest run && npm run build
+```
+
+Architecture decisions and product notes are kept in [`docs/DECISIONS.md`](docs/DECISIONS.md), [`docs/SPEC.md`](docs/SPEC.md), and [`docs/TODO.md`](docs/TODO.md).
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Redistributions must retain the attribution in [`NOTICE`](NOTICE).
+
+## End-to-end tests
+
+The e2e suite drives the real Go backend in headless Chromium. Install a browser once with `npx playwright install chromium`, or point `TAPA_E2E_CHROME` at an existing Chrome/Chromium binary, then run `npm run e2e` in `frontend/`.
