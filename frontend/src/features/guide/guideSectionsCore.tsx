@@ -207,6 +207,105 @@ export function buildCoreGuideSections(
       ),
     },
     {
+      id: 'data',
+      title: 'Where your data lives',
+      summary: 'Data folder per OS, backup, restore and secrets.',
+      keywords:
+        'data folder location path backup restore sqlite database migrate move machine keychain secrets appdata config',
+      content: (
+        <>
+          <p className="text-[14px] leading-relaxed text-muted">
+            Everything TAPA stores is in one folder on your machine. Nothing is
+            sent anywhere.
+          </p>
+          <div className="mt-3 overflow-hidden rounded-lg border border-line text-[13px]">
+            {[
+              ['Linux', '~/.config/TAPA/  ($XDG_CONFIG_HOME/TAPA if set)'],
+              ['macOS', '~/Library/Application Support/TAPA/'],
+              [
+                'Windows',
+                '%LocalAppData%\\TAPA\\  (C:\\Users\\you\\AppData\\Local\\TAPA)',
+              ],
+            ].map(([os, path]) => (
+              <div
+                key={os}
+                className="flex gap-3 border-b border-line px-3 py-2 last:border-b-0"
+              >
+                <span className="w-20 shrink-0 font-semibold text-ink">
+                  {os}
+                </span>
+                <code className="text-[12.5px] break-all text-muted">
+                  {path}
+                </code>
+              </div>
+            ))}
+          </div>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            What is in it
+          </h2>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[14px] leading-relaxed text-muted">
+            <li>
+              <code className="text-ink">tapa.sqlite</code> (plus{' '}
+              <code className="text-ink">-wal</code> and{' '}
+              <code className="text-ink">-shm</code> files while TAPA runs):
+              collections, requests, environments, history, settings and saved
+              load-test reports.
+            </li>
+            <li>
+              <code className="text-ink">workspaces.json</code> and{' '}
+              <code className="text-ink">workspaces/</code>: your other
+              workspaces, each with its own database.
+            </li>
+            <li>
+              <code className="text-ink">backups/</code>: copies made by{' '}
+              <strong className="text-ink">Backup Database</strong> (OpenAPI
+              &amp; Sync page). The newest 10 are kept.
+            </li>
+            <li>
+              <code className="text-ink">secrets.enc</code> and{' '}
+              <code className="text-ink">secrets.key</code>: only present when
+              your OS keychain was unavailable.
+            </li>
+          </ul>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            Back up
+          </h2>
+          <p className="mt-2 text-[14px] leading-relaxed text-muted">
+            Click <strong className="text-ink">Backup Database</strong> for a
+            consistent snapshot in <code className="text-ink">backups/</code>,
+            or close TAPA and copy the whole folder above. Copy the folder, not
+            just <code className="text-ink">tapa.sqlite</code>, if TAPA is still
+            running.
+          </p>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            Restore, or move to another computer
+          </h2>
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed text-muted">
+            <li>Quit TAPA completely.</li>
+            <li>
+              Restore a whole folder copy by putting it back at the path above.
+              To restore one backup file, delete{' '}
+              <code className="text-ink">tapa.sqlite-wal</code> and{' '}
+              <code className="text-ink">tapa.sqlite-shm</code>, then copy the
+              backup over <code className="text-ink">tapa.sqlite</code>{' '}
+              (renamed).
+            </li>
+            <li>Start TAPA.</li>
+          </ol>
+          <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
+            Secrets
+          </h2>
+          <p className="mt-2 text-[14px] leading-relaxed text-muted">
+            Secret variables and credentials live in your OS keychain (Secret
+            Service on Linux, Keychain on macOS, Credential Manager on Windows),
+            under the name <code className="text-ink">tapa-api-client</code>,
+            not in the database. A restored database on a new computer therefore
+            needs those secrets entered again.
+          </p>
+        </>
+      ),
+    },
+    {
       id: 'shortcuts',
       title: 'Keyboard shortcuts',
       summary: 'VS Code style shortcuts across the entire app.',

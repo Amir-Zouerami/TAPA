@@ -52,6 +52,25 @@ Each workspace is completely isolated with its own SQLite database and OS keycha
 - Each workspace gets its own accent color in the status bar so you always know where you are working.
 - Deleting a workspace removes both its local folder and its scoped keychain entries.
 
+## Your data, backup and restore
+
+Everything lives in one folder on your machine; nothing is uploaded.
+
+| OS | Data folder |
+| --- | --- |
+| Linux | `~/.config/TAPA/` (`$XDG_CONFIG_HOME/TAPA` if set) |
+| macOS | `~/Library/Application Support/TAPA/` |
+| Windows | `%LocalAppData%\TAPA\` (`C:\Users\<you>\AppData\Local\TAPA`) |
+
+- `tapa.sqlite` (+ `-wal` / `-shm` while running): collections, requests, environments, history (with each response), settings, saved load-test reports.
+- `workspaces.json` and `workspaces/`: your other workspaces, one database each.
+- `backups/`: snapshots from **Backup Database** (OpenAPI & Sync page); the newest 10 are kept.
+- `secrets.enc` / `secrets.key`: only present when the OS keychain was unavailable.
+
+**Back up:** click *Backup Database*, or quit TAPA and copy the whole folder.
+**Restore / move machines:** quit TAPA, put the folder back at the path above (or copy a backup file over `tapa.sqlite` after deleting `tapa.sqlite-wal` and `tapa.sqlite-shm`), start TAPA.
+**Secrets** are kept in the OS keychain (service `tapa-api-client`), not in the database, so on a new computer they must be entered again.
+
 ## Keyboard Shortcuts
 
 TAPA suppresses conflicting browser/webview defaults so desktop shortcuts feel native:

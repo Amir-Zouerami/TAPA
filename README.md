@@ -19,7 +19,7 @@ Your APIs. Your machine. No mandatory account, no cloud lock-in.
 - 🤖 **Agent & MCP Ready** — Built-in command registry powering `tapa-cli`, stdio MCP (`tapa-cli mcp`), and an optional loopback HTTP MCP server with bearer auth, granular scopes, audit log, and a live kill switch.
 - 🎨 **Keyboard-First & Themeable** — Dark (default), light, and system themes, accent presets, command palette (`Ctrl+K`), quick request jumper (`Ctrl+P`), and self-hosted fonts (`Plus Jakarta Sans`, `JetBrains Mono`, `Vazirmatn`).
 
-![TAPA Workbench in Light Mode](docs/images/workbench-light.png)
+![Load & Stress Test](docs/images/load-test-dark.png)
 
 ---
 
@@ -88,6 +88,25 @@ npx tsc --noEmit && npm run lint && npm run knip && npx vitest run && npm run bu
 ```
 
 Architecture decisions and product notes are kept in [`docs/DECISIONS.md`](docs/DECISIONS.md), [`docs/SPEC.md`](docs/SPEC.md), and [`docs/TODO.md`](docs/TODO.md).
+
+## 💾 Your data, backup and restore
+
+Everything lives in one folder on your machine; nothing is uploaded.
+
+| OS | Data folder |
+| --- | --- |
+| Linux | `~/.config/TAPA/` (`$XDG_CONFIG_HOME/TAPA` if set) |
+| macOS | `~/Library/Application Support/TAPA/` |
+| Windows | `%LocalAppData%\TAPA\` (`C:\Users\<you>\AppData\Local\TAPA`) |
+
+- `tapa.sqlite` (+ `-wal` / `-shm` while running): collections, requests, environments, history (with each response), settings, saved load-test reports.
+- `workspaces.json` and `workspaces/`: your other workspaces, one database each.
+- `backups/`: snapshots from **Backup Database** (OpenAPI & Sync page); the newest 10 are kept.
+- `secrets.enc` / `secrets.key`: only present when the OS keychain was unavailable.
+
+**Back up:** click *Backup Database*, or quit TAPA and copy the whole folder.
+**Restore / move machines:** quit TAPA, put the folder back at the path above (or copy a backup file over `tapa.sqlite` after deleting `tapa.sqlite-wal` and `tapa.sqlite-shm`), start TAPA.
+**Secrets** are kept in the OS keychain (service `tapa-api-client`), not in the database, so on a new computer they must be entered again.
 
 ## License
 

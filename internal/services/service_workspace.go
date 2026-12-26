@@ -389,12 +389,12 @@ func (s *WorkspaceDataService) ExportDatabaseBackup(ctx context.Context) (string
 		return "", fmt.Errorf("the active storage backend does not support backups")
 	}
 
-	cfgDir, err := os.UserConfigDir()
+	dataDir, err := s.storage.DataDir()
 	if err != nil {
 		return "", err
 	}
 
-	dir := filepath.Join(cfgDir, "TAPA", "backups")
+	dir := filepath.Join(dataDir, "backups")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", err
 	}

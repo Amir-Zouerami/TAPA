@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -109,6 +110,7 @@ func (s *stubBYOB) ComputeConflicts(_ []domain.Collection, _ []domain.Request, _
 type stubStorageProbe struct{}
 
 func (stubStorageProbe) TestPostgres(context.Context, string) error { return nil }
+func (stubStorageProbe) DataDir() (string, error)                   { return os.TempDir(), nil }
 
 func TestCoverageBoost2_StreamsSyncAndSchematica(t *testing.T) {
 	ctx := context.Background()

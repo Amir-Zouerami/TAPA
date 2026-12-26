@@ -11,6 +11,7 @@ import (
 	"github.com/Amir-Zouerami/TAPA/internal/adapters/openapi"
 	"github.com/Amir-Zouerami/TAPA/internal/adapters/postgres"
 	"github.com/Amir-Zouerami/TAPA/internal/adapters/soap"
+	"github.com/Amir-Zouerami/TAPA/internal/adapters/workspaceinit/appdir"
 	"github.com/Amir-Zouerami/TAPA/internal/domain"
 	"github.com/Amir-Zouerami/TAPA/internal/ports"
 )
@@ -123,6 +124,8 @@ func (HTTPTools) RunLoadTestWithProgress(ctx context.Context, exec ports.Request
 
 // StorageProbe implements ports.StorageProbe for PostgreSQL.
 type StorageProbe struct{}
+
+func (StorageProbe) DataDir() (string, error) { return appdir.Dir() }
 
 func (StorageProbe) TestPostgres(ctx context.Context, dsn string) error {
 	return postgres.TestConnection(ctx, dsn)

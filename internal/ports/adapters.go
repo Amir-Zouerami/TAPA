@@ -103,9 +103,11 @@ type HTTPTools interface {
 	RunLoadTestWithProgress(ctx context.Context, exec RequestExecutor, req domain.Request, scopes domain.VariableScope, cfg domain.LoadTestConfig, onProgress func(domain.LoadTestReport)) (domain.LoadTestReport, error)
 }
 
-// StorageProbe checks that a remote storage backend is reachable.
+// StorageProbe checks that a remote storage backend is reachable and locates the local data folder.
 type StorageProbe interface {
 	TestPostgres(ctx context.Context, dsn string) error
+	// DataDir returns the per-user folder holding the database, backups and fallback secrets.
+	DataDir() (string, error)
 }
 
 // CookieStore lists and edits the cookies a request executor keeps between sends.
