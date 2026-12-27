@@ -7,3 +7,6 @@ frontend/node_modules
 .claude/
 frontend/test-results
 frontend/playwright-report
+
+# Local build output from "go build ./"
+/TAPA
