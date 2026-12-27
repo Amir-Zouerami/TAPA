@@ -217,6 +217,10 @@ func migrate(ctx context.Context, db *sqlx.DB) error {
 		return fmt.Errorf("read schema version: %w", err)
 	}
 
+	if latest := migrations[len(migrations)-1].version; current > latest {
+		return fmt.Errorf("this database uses schema v%d but this TAPA only understands up to v%d: it was last opened by a newer TAPA, so update TAPA instead of running an older build", current, latest)
+	}
+
 	for _, m := range migrations {
 		if m.version <= current {
 			continue

@@ -427,3 +427,18 @@ func TestOpen_RestrictsDatabasePermissions(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
 }
+
+func TestOpen_RefusesADatabaseFromANewerTapa(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "future.sqlite")
+
+	store, err := sqlite.Open(ctx, path)
+	require.NoError(t, err)
+	require.NoError(t, store.Close())
+
+	rawExec(t, path, `PRAGMA user_version = 999`)
+
+	_, err = sqlite.Open(ctx, path)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "newer TAPA")
+}

@@ -8,6 +8,6 @@ Terminal=false
 Type=Application
 Icon=tapa
 Categories=Utility;
-StartupWMClass=tapa
+StartupWMClass=dev.amir-zouerami.tapa
 
 MimeType=x-scheme-handler/tapa;application/x-tapa; 

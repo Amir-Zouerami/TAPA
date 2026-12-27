@@ -121,6 +121,10 @@ func main() {
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
+		Linux: application.LinuxOptions{
+			// Same identifier as the bundle ID, instead of the default "org.wails.tapa".
+			ApplicationID: "dev.amir-zouerami.tapa",
+		},
 	})
 
 	services.AttachFileSaver(appService, filedialog.New(app))

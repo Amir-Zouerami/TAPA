@@ -1,3 +1,4 @@
+import { Application } from '@wailsio/runtime';
 import { useRef, useState, useEffect, useCallback } from 'react';
 
 import { useMediaQuery } from '@/shared/lib/useMediaQuery';
@@ -9,7 +10,6 @@ import type { Keybinding, Environment } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import { useWorkspaceProfilesStore } from '@/shared/stores/useWorkspaceProfilesStore';
 
-import { TitleBar } from './TitleBar';
 import { AppHeader } from './AppHeader';
 import { AppSidebar } from './AppSidebar';
 import { WS_FALLBACK } from './appConfig';
@@ -18,6 +18,7 @@ import { AppMainView } from './AppMainView';
 import { AppOverlays } from './AppOverlays';
 import { AppStatusBar } from './AppStatusBar';
 import { useAppKeyboard } from './useAppKeyboard';
+import { TitleBar, BareTitleBar } from './TitleBar';
 
 interface AppProps {
   transport?: WorkspaceTransport;
@@ -291,6 +292,25 @@ export function App({ transport = wailsTransport }: AppProps) {
     ],
   );
 
+  // Ctrl/Cmd+Q quits from any state, including a workspace that failed to load.
+  useEffect(() => {
+    const onQuit = (e: KeyboardEvent) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.shiftKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === 'q'
+      ) {
+        e.preventDefault();
+        void Application.Quit().catch(() => undefined);
+      }
+    };
+    window.addEventListener('keydown', onQuit);
+    return () => {
+      window.removeEventListener('keydown', onQuit);
+    };
+  }, []);
+
   useAppKeyboard({
     keybindings: snapshot?.settings.keybindings ?? EMPTY_KEYBINDINGS,
     environments: snapshot?.environments ?? EMPTY_ENVIRONMENTS,
@@ -306,17 +326,24 @@ export function App({ transport = wailsTransport }: AppProps) {
 
   if (loading && !snapshot) {
     return (
-      <div className="flex h-screen items-center justify-center bg-canvas text-[13px] text-muted">
-        Loading TAPA workspace...
+      <div className="flex h-screen flex-col bg-canvas">
+        <BareTitleBar />
+        <div className="flex flex-1 items-center justify-center text-[13px] text-muted">
+          Loading TAPA workspace...
+        </div>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center gap-2 bg-canvas p-6 text-[13px] text-danger">
-        <div className="font-bold">Failed to load workspace</div>
-        <div className="font-mono text-[12px]">{loadError}</div>
+      <div className="flex h-screen flex-col bg-canvas">
+        <BareTitleBar />
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-[13px] text-danger">
+          <div className="font-bold">Failed to load workspace</div>
+          <div className="font-mono text-[12px]">{loadError}</div>
+          <div className="mt-3 text-muted">Press Ctrl+Q to quit.</div>
+        </div>
       </div>
     );
   }
