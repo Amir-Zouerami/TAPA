@@ -42,6 +42,37 @@ Your APIs. Your machine. No mandatory account, no cloud lock-in.
 
 ---
 
+## 📥 Download & install
+
+Get the file for your system from the [latest release](https://github.com/Amir-Zouerami/TAPA/releases/latest). Every file name says its OS and CPU, and `SHA256SUMS.txt` lets you verify your download.
+
+| System | File | Install |
+| --- | --- | --- |
+| Windows 10/11 (64-bit) | `tapa_<version>_windows_amd64_setup.exe` | Run the installer (or use the `_portable.exe`, no install needed) |
+| Linux, any distro | `tapa_<version>_linux_amd64.AppImage` | `chmod +x` the file, then run it |
+| Debian / Ubuntu | `tapa_<version>_linux_amd64.deb` | `sudo apt install ./tapa_<version>_linux_amd64.deb` |
+| Fedora / RHEL / openSUSE | `tapa_<version>_linux_amd64.rpm` | `sudo dnf install ./tapa_<version>_linux_amd64.rpm` |
+| Arch / Manjaro | `tapa_<version>_linux_amd64.pkg.tar.zst` | `sudo pacman -U ./tapa_<version>_linux_amd64.pkg.tar.zst` |
+| macOS | `tapa_<version>_macos_<arch>.zip` | Unzip, then see the note below |
+
+### ⚠️ Why Windows and macOS warn you
+
+TAPA's builds are **not code-signed**. Code signing means paying a certificate authority (Windows) or Apple (macOS) a yearly fee so the operating system trusts the app on first launch. Microsoft and Apple both make this a paid gate: an open-source developer has to hand over money every year just to let people run their own free software without scary warnings. I refuse to pay for that, so TAPA ships unsigned and you run a couple of steps by hand. The code is open and the builds come straight from this repository's CI, so you can read and rebuild all of it yourself.
+
+**Windows (SmartScreen):** when you see "Windows protected your PC", click **More info**, then **Run anyway**.
+
+**macOS (Gatekeeper):** if macOS says the app "is damaged" or "can't be opened", clear the quarantine flag once, then open it normally:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/TAPA.app
+```
+
+(Adjust the path if you put the app somewhere else. You can also right-click the app, choose **Open**, then confirm.)
+
+**Verify your download** (optional): compare the checksum with `SHA256SUMS.txt`, for example `sha256sum -c SHA256SUMS.txt --ignore-missing` on Linux or `Get-FileHash <file>` in PowerShell.
+
+---
+
 ## 📚 Documentation
 
 Detailed guides with screenshots for every feature live in [`docs/`](docs/):
