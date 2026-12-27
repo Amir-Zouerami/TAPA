@@ -3,6 +3,7 @@ package importers
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -326,12 +327,18 @@ type pmExportAuth struct {
 	APIKey []pmExportAuthAttr `json:"apikey,omitempty"`
 }
 
+// pmExportURL is a Postman URL object: the text, and the query and path variables behind it, so a
+// disabled query row or a path value survives the trip.
+type pmExportURL struct {
+	Raw      string       `json:"raw"`
+	Query    []pmExportKV `json:"query,omitempty"`
+	Variable []pmExportKV `json:"variable,omitempty"`
+}
+
 type pmExportRequest struct {
-	Method string       `json:"method"`
-	Header []pmExportKV `json:"header"`
-	URL    struct {
-		Raw string `json:"raw"`
-	} `json:"url"`
+	Method      string        `json:"method"`
+	Header      []pmExportKV  `json:"header"`
+	URL         pmExportURL   `json:"url"`
 	Body        *pmExportBody `json:"body,omitempty"`
 	Auth        *pmExportAuth `json:"auth,omitempty"`
 	Description string        `json:"description,omitempty"`
@@ -446,6 +453,70 @@ func buildPostmanBody(r domain.Request) *pmExportBody {
 	}
 }
 
+// postmanURL writes a request's address as Postman does. Query rows win over the address's own
+// parameters of the same name, as when TAPA sends the request, and a disabled row stays in `query`
+// flagged, out of the text.
+func postmanURL(r domain.Request) pmExportURL {
+	base, rawQuery, _ := strings.Cut(r.URL, "?")
+
+	managed := make(map[string]bool, len(r.QueryParams))
+	for _, row := range r.QueryParams {
+		if key := strings.TrimSpace(row.Key); key != "" {
+			managed[key] = true
+		}
+	}
+
+	var parts []string
+
+	var query []pmExportKV
+
+	for _, seg := range strings.Split(rawQuery, "&") {
+		if seg == "" {
+			continue
+		}
+
+		rawKey, rawValue, _ := strings.Cut(seg, "=")
+		key, kerr := url.QueryUnescape(rawKey)
+		value, verr := url.QueryUnescape(rawValue)
+
+		if kerr != nil || verr != nil {
+			key, value = rawKey, rawValue
+		}
+
+		if managed[key] || managed[rawKey] {
+			continue
+		}
+
+		parts = append(parts, seg)
+		query = append(query, pmExportKV{Key: key, Value: value})
+	}
+
+	for _, row := range r.QueryParams {
+		if strings.TrimSpace(row.Key) == "" {
+			continue
+		}
+
+		query = append(query, pmExportKV{Key: row.Key, Value: row.Value, Disabled: !row.Enabled})
+
+		if row.Enabled {
+			parts = append(parts, row.Key+"="+row.Value)
+		}
+	}
+
+	out := pmExportURL{Raw: base, Query: query}
+	if len(parts) > 0 {
+		out.Raw += "?" + strings.Join(parts, "&")
+	}
+
+	for _, row := range r.PathParams {
+		if strings.TrimSpace(row.Key) != "" {
+			out.Variable = append(out.Variable, pmExportKV{Key: row.Key, Value: row.Value})
+		}
+	}
+
+	return out
+}
+
 func buildPostmanRequestItem(r domain.Request) pmExportItem {
 	r = redact.ScrubRequestSecrets(r)
 	rq := &pmExportRequest{
@@ -455,7 +526,7 @@ func buildPostmanRequestItem(r domain.Request) pmExportItem {
 		Auth:        toPostmanAuth(r.Auth),
 		Description: r.Description,
 	}
-	rq.URL.Raw = r.URL
+	rq.URL = postmanURL(r)
 	return pmExportItem{Name: r.Name, Event: toPostmanEvents(r.PreRequestScript, r.TestScript), Request: rq}
 }
 

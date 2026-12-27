@@ -1,0 +1,221 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shop",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "Orders"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.shop.example/v1"
+    },
+    {
+      "url": "https://prod.shop.example"
+    }
+  ],
+  "paths": {
+    "/orders": {
+      "post": {
+        "summary": "Create order",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "post_orders_Create_order",
+        "parameters": [
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-schematica-value-omitted": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "qty": {
+                    "type": "number"
+                  },
+                  "sku": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "qty": 2,
+                "sku": "a1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Login",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "post_login_Login",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "user": "me",
+                "password": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/files": {
+      "post": {
+        "summary": "Upload",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "post_files_Upload",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "caption": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "caption": "hi",
+                "file": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "summary": "Get order",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "get_orders_id_Get_order",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "7"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "items"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Imported 200 response",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ok": {
+                    "summary": "ok",
+                    "value": {
+                      "id": 7
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -250,15 +250,23 @@ func requestBody(r domain.Request) map[string]any {
 
 	case domain.BodyURLEncoded, domain.BodyFormData:
 		props := make(map[string]any)
+		encoding := make(map[string]any)
 
 		for _, f := range r.FormData {
-			if f.Key == "" {
+			// A field that is switched off is not part of the request.
+			if f.Key == "" || !f.Enabled {
 				continue
 			}
 
 			prop := map[string]any{"type": "string"}
 			if f.FieldType == "file" {
 				prop["format"] = "binary"
+			} else if f.Value != "" {
+				prop["example"] = f.Value
+			}
+
+			if f.ContentType != "" && r.BodyFormat == domain.BodyFormData {
+				encoding[f.Key] = map[string]any{"contentType": f.ContentType}
 			}
 
 			props[f.Key] = prop
@@ -269,9 +277,12 @@ func requestBody(r domain.Request) map[string]any {
 			contentType = "multipart/form-data"
 		}
 
-		return map[string]any{"content": map[string]any{contentType: map[string]any{
-			"schema": map[string]any{"type": "object", "properties": props},
-		}}}
+		media := map[string]any{"schema": map[string]any{"type": "object", "properties": props}}
+		if len(encoding) > 0 {
+			media["encoding"] = encoding
+		}
+
+		return map[string]any{"content": map[string]any{contentType: media}}
 
 	case domain.BodyBinary:
 		return map[string]any{"content": map[string]any{"application/octet-stream": map[string]any{

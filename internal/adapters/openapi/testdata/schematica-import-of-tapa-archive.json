@@ -1,0 +1,380 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Pet Shop",
+    "version": "1.0.0",
+    "description": "Everything the shop sells."
+  },
+  "tags": [
+    {
+      "name": "Pets",
+      "description": "Looking after the animals."
+    },
+    {
+      "name": "Pets / Admin"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.petshop.example/v2"
+    },
+    {
+      "url": "https://staging.petshop.example"
+    },
+    {
+      "url": "https://auth.petshop.example"
+    }
+  ],
+  "paths": {
+    "/pets": {
+      "get": {
+        "summary": "List pets",
+        "description": "Every pet that is **available** or sold.",
+        "tags": [
+          "Pets"
+        ],
+        "operationId": "get_pets_List_pets",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "available"
+          },
+          {
+            "name": "X-Trace",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "abc"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a pet",
+        "tags": [
+          "Pets"
+        ],
+        "operationId": "post_pets_Add_a_pet",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Rex",
+                "tags": [
+                  "good"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/admin/pets": {
+      "delete": {
+        "summary": "Purge pets",
+        "tags": [
+          "Pets / Admin"
+        ],
+        "operationId": "delete_admin_pets_Purge_pets",
+        "parameters": [],
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/pets/{petId}": {
+      "get": {
+        "summary": "Get a pet",
+        "tags": [
+          "Pets"
+        ],
+        "operationId": "get_pets_petId_Get_a_pet",
+        "parameters": [
+          {
+            "name": "petId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "42"
+          },
+          {
+            "name": "X-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-schematica-value-omitted": true
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-schematica-value-omitted": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Imported 200 response",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "found": {
+                    "summary": "found",
+                    "value": {
+                      "id": 42,
+                      "name": "Rex"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Imported 404 response",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "gone": {
+                    "summary": "gone",
+                    "value": {
+                      "error": "no such pet"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Log in",
+        "operationId": "post_login_Log_in",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "user": "me",
+                "password": "pw"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/photos": {
+      "post": {
+        "summary": "Upload photo",
+        "operationId": "post_photos_Upload_photo",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "caption": {
+                    "type": "string"
+                  },
+                  "photo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "caption": "hi",
+                "photo": ""
+              },
+              "encoding": {
+                "photo": {
+                  "contentType": "image/png"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/graphql": {
+      "post": {
+        "summary": "Pets by GraphQL",
+        "operationId": "post_graphql_Pets_by_GraphQL",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "properties": {
+                      "first": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "query": "{ pets { id } }",
+                "variables": {
+                  "first": 3
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    },
+    "/search": {
+      "query": {
+        "summary": "Search with QUERY",
+        "operationId": "query_search_Search_with_QUERY",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Imported response"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    }
+  }
+}

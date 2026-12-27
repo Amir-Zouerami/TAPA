@@ -1,6 +1,7 @@
 package importers_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -243,4 +244,58 @@ func TestTapaArchive_OlderArchivesWithoutExamplesStillParse(t *testing.T) {
 	arc, err := importers.ParseTapaArchive([]byte(`{"version":"1.0","collections":[],"folders":[],"requests":[],"environments":[]}`))
 	require.NoError(t, err)
 	assert.Empty(t, arc.Examples)
+}
+
+func TestExportPostmanV21_KeepsQueryRowsAndPathValues(t *testing.T) {
+	col := domain.Collection{ID: "c1", Name: "Shop"}
+	req := domain.Request{
+		ID: "r1", CollectionID: "c1", Name: "List", Method: domain.MethodGET,
+		URL: "{{baseUrl}}/pets/:id?limit=10&status=old",
+		QueryParams: []domain.KeyValue{
+			{Key: "status", Value: "available", Enabled: true},
+			{Key: "draft", Value: "x", Enabled: false},
+		},
+		PathParams: []domain.KeyValue{{Key: "id", Value: "7", Enabled: true}},
+	}
+
+	raw, err := importers.ExportPostmanV21(col, nil, []domain.Request{req})
+	require.NoError(t, err)
+
+	// What Postman shows: the text holds what is sent, the disabled row is only in `query`.
+	var doc struct {
+		Item []struct {
+			Request struct {
+				URL struct {
+					Raw   string `json:"raw"`
+					Query []struct {
+						Key      string `json:"key"`
+						Value    string `json:"value"`
+						Disabled bool   `json:"disabled"`
+					} `json:"query"`
+				} `json:"url"`
+			} `json:"request"`
+		} `json:"item"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(raw), &doc))
+	require.Len(t, doc.Item, 1)
+	assert.Equal(t, "{{baseUrl}}/pets/:id?limit=10&status=available", doc.Item[0].Request.URL.Raw)
+	require.Len(t, doc.Item[0].Request.URL.Query, 3)
+
+	// And back into TAPA, nothing was lost or doubled.
+	_, _, back, err := importers.ParsePostmanV21([]byte(raw))
+	require.NoError(t, err)
+	require.Len(t, back, 1)
+
+	rows := map[string]domain.KeyValue{}
+	for _, q := range back[0].QueryParams {
+		rows[q.Key] = q
+	}
+
+	assert.Equal(t, "10", rows["limit"].Value)
+	assert.True(t, rows["limit"].Enabled)
+	assert.Equal(t, "available", rows["status"].Value)
+	assert.True(t, rows["status"].Enabled)
+	assert.False(t, rows["draft"].Enabled)
+	require.Len(t, back[0].PathParams, 1)
+	assert.Equal(t, "7", back[0].PathParams[0].Value)
 }
