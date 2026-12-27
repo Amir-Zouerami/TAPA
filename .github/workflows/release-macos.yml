@@ -38,6 +38,7 @@ jobs:
       - uses: arduino/setup-task@v3
         with:
           version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@latest
       - name: Package

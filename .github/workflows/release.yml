@@ -39,6 +39,7 @@ jobs:
       - uses: arduino/setup-task@v3
         with:
           version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Linux build dependencies
         if: runner.os == 'Linux'
         run: |
