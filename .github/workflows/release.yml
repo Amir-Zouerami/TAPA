@@ -114,7 +114,7 @@ jobs:
           | Debian / Ubuntu | \`tapa_${TAG}_linux_amd64.deb\` | \`sudo apt install ./file.deb\` |
           | Fedora / RHEL / openSUSE | \`tapa_${TAG}_linux_amd64.rpm\` | \`sudo dnf install ./file.rpm\` |
           | Arch / Manjaro | \`tapa_${TAG}_linux_amd64.pkg.tar.zst\` | \`sudo pacman -U ./file\` |
-          | Linux (bare binary) | \`tapa_${TAG}_linux_amd64\` | Needs GTK 4 and WebKitGTK 6 installed |
+          | Linux (bare binary, fastest start) | \`tapa_${TAG}_linux_amd64\` | \`chmod +x\`, then run. Needs GTK 4 and WebKitGTK 6 installed |
           | macOS | \`tapa_${TAG}_macos_*.zip\` | Apple-silicon build |
 
           Builds are not code-signed. Windows SmartScreen may warn ("More info", then "Run anyway"), and macOS may need \`xattr -dr com.apple.quarantine TAPA.app\` once. Verify downloads against \`SHA256SUMS.txt\`.

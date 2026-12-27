@@ -53,7 +53,10 @@ Get the file for your system from the [latest release](https://github.com/Amir-Z
 | Debian / Ubuntu | `tapa_<version>_linux_amd64.deb` | `sudo apt install ./tapa_<version>_linux_amd64.deb` |
 | Fedora / RHEL / openSUSE | `tapa_<version>_linux_amd64.rpm` | `sudo dnf install ./tapa_<version>_linux_amd64.rpm` |
 | Arch / Manjaro | `tapa_<version>_linux_amd64.pkg.tar.zst` | `sudo pacman -U ./tapa_<version>_linux_amd64.pkg.tar.zst` |
+| Linux, bare binary (**fastest start**) | `tapa_<version>_linux_amd64` | `chmod +x` the file, then run it. Needs GTK 4 and WebKitGTK 6 installed |
 | macOS | `tapa_<version>_macos_<arch>.zip` | Unzip, then see the note below |
+
+> **Fastest option on Linux:** the bare binary (`tapa_<version>_linux_amd64`) starts the quickest. The AppImage bundles its own libraries inside a compressed image that has to be mounted on every launch, so it boots more slowly. Use the AppImage when you want one file that runs on any distro without installing GTK and WebKitGTK yourself.
 
 ### ⚠️ Why Windows and macOS warn you
 
