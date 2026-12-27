@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest]
+        os: [ubuntu-24.04, windows-latest, macos-15]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,6 +72,10 @@ jobs:
               cp bin/tapa.exe "release/tapa_${TAG}_windows_amd64_portable.exe"
               cp bin/*installer.exe "release/tapa_${TAG}_windows_amd64_setup.exe"
               ;;
+            macOS)
+              arch=$(uname -m | sed 's/x86_64/amd64/')
+              (cd bin && zip -qr "../release/tapa_${TAG}_macos_${arch}.zip" . -x "*.DS_Store")
+              ;;
           esac
           ls -l release
       - uses: actions/upload-artifact@v7
@@ -110,7 +114,7 @@ jobs:
           | Fedora / RHEL / openSUSE | \`tapa_${TAG}_linux_amd64.rpm\` | \`sudo dnf install ./file.rpm\` |
           | Arch / Manjaro | \`tapa_${TAG}_linux_amd64.pkg.tar.zst\` | \`sudo pacman -U ./file\` |
           | Linux (bare binary) | \`tapa_${TAG}_linux_amd64\` | Needs GTK 4 and WebKitGTK 6 installed |
-          | macOS | \`tapa_${TAG}_macos_*.zip\` | Added when the macOS build finishes |
+          | macOS | \`tapa_${TAG}_macos_*.zip\` | Apple-silicon build |
 
           Builds are not code-signed. Windows SmartScreen may warn ("More info", then "Run anyway"), and macOS may need \`xattr -dr com.apple.quarantine TAPA.app\` once. Verify downloads against \`SHA256SUMS.txt\`.
           EOF
@@ -118,4 +122,4 @@ jobs:
           for id in $(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.tag_name==\"$TAG\") | .id"); do
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
           done
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --latest --title "TAPA $TAG" --notes-file notes.md dist/*/* SHA256SUMS.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --latest --title "TAPA $TAG" --notes-file notes.md dist/*/* SHA256SUMS.txt
