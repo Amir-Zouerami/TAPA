@@ -118,4 +118,4 @@ jobs:
           for id in $(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.tag_name==\"$TAG\") | .id"); do
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
           done
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "TAPA $TAG" --notes-file notes.md dist/*/* SHA256SUMS.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --latest --title "TAPA $TAG" --notes-file notes.md dist/*/* SHA256SUMS.txt
