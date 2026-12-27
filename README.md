@@ -22,13 +22,21 @@ Your APIs. Your machine. No mandatory account, no cloud lock-in.
 ## ✨ Highlights
 
 - ⚡ **HTTP Workbench** — HTTP/1.1, HTTP/2, and HTTP/3 (`QUIC`), including the `QUERY` method, safe automatic retries in the collection runner, timing waterfall, wire audit, jq response filter, cookie jar, and code generation (cURL, fetch, axios, Go, C#, Python, Rust).
+
 - 🔐 **Secrets & Auth** — Bearer, Basic, API Key, Digest, OAuth 2.0 (Client Credentials & PKCE), and AWS SigV4. Secrets live in your OS keychain (never plain-text SQLite), with live resolution for **HashiCorp Vault**, **1Password CLI**, and **AWS Secrets Manager**.
+
 - 🧪 **Scripting, Visual Test Builder & Faker** — Sandboxed JS runtime with `Tapa.*` APIs, Vitest/Chai-style `Tapa.expect` (including `.soft` and `.poll`), Postman `pm.*` compatibility, one-click **Generate from response**, English + Persian/Iran Faker (`{{$faker.*}}`), and a headless CLI with JUnit XML output.
+
 - 📡 **Realtime, RPC & Local Tools** — GraphQL, WebSocket, SSE, Socket.IO v4, MQTT 5.0, gRPC (`v1` reflection or `.proto`), SOAP/WSDL, built-in local **Mock Server**, **HTTP Capture Proxy** (with automatic secret scrubbing), and **Load Testing** (`p50`/`p95`/`p99`).
+
 - 🌐 **Full Proxy Support** — `system` (env + OS settings), `none`, or `custom` with bypass lists across HTTP, WebSocket, SSE, Socket.IO, MQTT 5.0, and gRPC.
+
 - 🔄 **Import, Export & Sync** — cURL, Postman v2.1 (with scripts), Insomnia v4, Bruno, HAR, OpenAPI 3.x (with response schemas), WSDL, `.tapa` archives, and `.env` (secrets off by default). Store locally in **SQLite** or connect **PostgreSQL**. Optional **BYOB E2EE sync** (AES-256-GCM).
+
 - 🗂️ **Isolated Workspaces** — Every workspace gets its own SQLite database, keychain scope, and accent bar so switching never mixes data.
+
 - 🤖 **Agent & MCP Ready** — Built-in command registry powering `tapa-cli`, stdio MCP (`tapa-cli mcp`), and an optional loopback HTTP MCP server with bearer auth, granular scopes, audit log, and a live kill switch.
+
 - 🎨 **Keyboard-First & Themeable** — Dark (default), light, and system themes, accent presets, command palette (`Ctrl+K`), quick request jumper (`Ctrl+P`), and self-hosted fonts (`Plus Jakarta Sans`, `JetBrains Mono`, `Vazirmatn`).
 
 
