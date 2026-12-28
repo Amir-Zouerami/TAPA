@@ -10,7 +10,7 @@ on:
       tag:
         description: Release tag to attach the macOS package to
         required: true
-        default: v0.1.0
+        default: v1.0.0
       runner:
         description: macOS runner label (macos-15, macos-14, macos-15-intel)
         required: true
