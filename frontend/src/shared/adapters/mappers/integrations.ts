@@ -25,6 +25,7 @@ export function mapSchematicaInstance(
     baseUrl: inst.baseUrl,
     authType: inst.authType,
     healthy: inst.healthy,
+    healthError: inst.healthError,
     lastSyncedAt: inst.lastSyncedAt,
     updatedAt: inst.updatedAt,
   };

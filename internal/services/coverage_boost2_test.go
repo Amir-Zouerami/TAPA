@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -163,6 +164,8 @@ func TestCoverageBoost2_StreamsSyncAndSchematica(t *testing.T) {
 		ID: "inst-1", Name: "Local Sch", BaseURL: "https://sch.example.com", AuthType: "bearer",
 	}, "sch-tok")
 	require.NoError(t, err)
+	assert.True(t, inst.Healthy)
+	assert.Empty(t, inst.HealthError)
 	projs, err := svc.ListSchematicaProjects(ctx, inst.ID)
 	require.NoError(t, err)
 	assert.Len(t, projs, 1)
@@ -230,4 +233,35 @@ func TestCoverageBoost2_StreamsSyncAndSchematica(t *testing.T) {
 	assert.Equal(t, "archive", act.Kind)
 	assert.True(t, svc.takeLaunchArchive("/tmp/demo.tapa"))
 	assert.False(t, svc.takeLaunchArchive("/tmp/demo.tapa"))
+}
+
+// refusingSchematica is a Schematica that is up but does not accept the token.
+type refusingSchematica struct{ stubSchematica }
+
+func (refusingSchematica) CheckHealth(context.Context, string, string) (bool, error) {
+	return false, errors.New("Schematica at sch.example.com did not accept the token: it may be wrong, expired or revoked")
+}
+
+func TestSaveSchematicaInstance_SaysWhyItIsNotHealthy(t *testing.T) {
+	ctx := context.Background()
+	store, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "svc-health.sqlite"))
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = store.Close() })
+
+	ad := testAdapters()
+	ad.Schematica = refusingSchematica{}
+
+	exec := httpx.NewExecutor()
+	svc := NewSuite(store, store, store, memSecrets{}, exec, scripting.NewGojaRunner().WithExecutor(exec), ad)
+	t.Cleanup(func() { Shutdown(ctx, svc) })
+
+	inst, err := svc.SaveSchematicaInstance(ctx, domain.SchematicaInstance{Name: "Local", BaseURL: "https://sch.example.com", AuthType: "token"}, "wrong")
+	require.NoError(t, err)
+	assert.False(t, inst.Healthy)
+	assert.Contains(t, inst.HealthError, "did not accept the token")
+
+	listed, err := store.ListSchematicaInstances(ctx)
+	require.NoError(t, err)
+	require.Len(t, listed, 1)
+	assert.Equal(t, inst.HealthError, listed[0].HealthError)
 }

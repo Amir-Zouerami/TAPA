@@ -43,8 +43,13 @@ func (s *SyncService) SaveSchematicaInstance(ctx context.Context, inst domain.Sc
 		token = stored
 	}
 
-	healthy, _ := s.schematica.CheckHealth(ctx, inst.BaseURL, token)
+	healthy, healthErr := s.schematica.CheckHealth(ctx, inst.BaseURL, token)
 	inst.Healthy = healthy
+	inst.HealthError = ""
+
+	if healthErr != nil {
+		inst.HealthError = healthErr.Error()
+	}
 
 	saved, err := s.ws(ctx).SaveSchematicaInstance(ctx, inst)
 	if err != nil {
@@ -146,6 +151,7 @@ func (s *SyncService) PullSchematicaProject(ctx context.Context, instanceID stri
 
 	inst.LastSyncedAt = time.Now().UTC()
 	inst.Healthy = true
+	inst.HealthError = ""
 
 	if _, err := s.ws(ctx).SaveSchematicaInstance(ctx, inst); err != nil {
 		return b.Collections[0], err

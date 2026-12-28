@@ -6,6 +6,8 @@ export interface SchematicaInstance {
   baseUrl: string;
   authType: string;
   healthy: boolean;
+  /** Why the last check failed: unreachable, not a Schematica server, token refused. */
+  healthError?: string;
   lastSyncedAt: string;
   updatedAt: string;
 }

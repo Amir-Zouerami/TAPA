@@ -56,7 +56,7 @@ export function SchematicaSection() {
     void run('Failed to save Schematica instance', async () => {
       const now = new Date().toISOString();
 
-      await transport.saveSchematicaInstance(
+      const saved = await transport.saveSchematicaInstance(
         {
           id: '',
           name: name.trim(),
@@ -74,8 +74,10 @@ export function SchematicaSection() {
       setToken('');
       await refreshSnapshot();
       showToast(
-        'Schematica instance saved (token stored in Keychain)',
-        'success',
+        saved.healthy
+          ? 'Schematica instance saved (token stored in Keychain)'
+          : `Saved, but it is not usable yet: ${saved.healthError ?? 'the server did not answer'}`,
+        saved.healthy ? 'success' : 'error',
       );
     });
   };
@@ -249,6 +251,12 @@ export function SchematicaSection() {
               </div>
             </div>
 
+            {!inst.healthy && inst.healthError && (
+              <p className="mt-2 text-xs text-warn-ink" role="alert">
+                {inst.healthError}
+              </p>
+            )}
+
             {projectsByInstance[inst.id] && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {projectsByInstance[inst.id]?.map((proj) => {
@@ -268,7 +276,10 @@ export function SchematicaSection() {
                         }}
                         className="rounded border border-line bg-surface px-2.5 py-1 text-xs text-ink hover:border-accent disabled:opacity-50"
                       >
-                        Pull {proj.name} ({proj.endpointCount})
+                        Pull {proj.name}
+                        {proj.endpointCount > 0
+                          ? ` (${String(proj.endpointCount)})`
+                          : ''}
                       </button>
 
                       {linkedCol && (

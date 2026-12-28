@@ -2236,6 +2236,11 @@ export class SchematicaInstance {
      */
     "authType": string;
     "healthy": boolean;
+
+    /**
+     * HealthError says why the last check failed: unreachable, not Schematica, token refused.
+     */
+    "healthError"?: string;
     "lastSyncedAt": string;
     "updatedAt": string;
 

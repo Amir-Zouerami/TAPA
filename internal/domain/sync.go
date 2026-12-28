@@ -13,11 +13,13 @@ const (
 
 // SchematicaInstance represents a configured self-hosted Schematica server connection.
 type SchematicaInstance struct {
-	ID           string    `json:"id"`
-	Name         string    `json:"name"`
-	BaseURL      string    `json:"baseUrl"`
-	AuthType     string    `json:"authType"` // "token" or "oauth"
-	Healthy      bool      `json:"healthy"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	BaseURL  string `json:"baseUrl"`
+	AuthType string `json:"authType"` // "token" or "oauth"
+	Healthy  bool   `json:"healthy"`
+	// HealthError says why the last check failed: unreachable, not Schematica, token refused.
+	HealthError  string    `json:"healthError,omitempty"`
 	LastSyncedAt time.Time `json:"lastSyncedAt"`
 	UpdatedAt    time.Time `json:"updatedAt"`
 }
