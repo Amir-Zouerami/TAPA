@@ -31,7 +31,7 @@ Your APIs. Your machine. No mandatory account, no cloud lock-in.
 
 - 🌐 **Full Proxy Support** — `system` (env + OS settings), `none`, or `custom` with bypass lists across HTTP, WebSocket, SSE, Socket.IO, MQTT 5.0, and gRPC.
 
-- 🔄 **Import, Export & Sync** — cURL, Postman v2.1 (with scripts), Insomnia v4, Bruno, HAR, OpenAPI 3.x (with response schemas), WSDL, `.tapa` archives, and `.env` (secrets off by default). Store locally in **SQLite** or connect **PostgreSQL**. Optional **BYOB E2EE sync** (AES-256-GCM).
+- 🔄 **Import, Export & Sync** — cURL, Postman v2.1 (with scripts), Insomnia v4, Bruno, HAR, OpenAPI 3.0–3.2 (with response schemas), WSDL, `.tapa` archives, and `.env` (secrets off by default). Store locally in **SQLite** or connect **PostgreSQL**. Optional **BYOB E2EE sync** (AES-256-GCM).
 
 - 🗂️ **Isolated Workspaces** — Every workspace gets its own SQLite database, keychain scope, and accent bar so switching never mixes data.
 

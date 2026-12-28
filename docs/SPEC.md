@@ -131,7 +131,7 @@
 
 - **Import & Standalone OpenAPI Docs Explorer:**
   - Paste `cURL` directly into the URL bar or import dialog to auto-populate a request.
-  - **Upload / Import OpenAPI (No Schematica Required):** Drop or upload any OpenAPI 3.0 / 3.1 (JSON or YAML) file—or load from a URL—to immediately browse all endpoints, inspect schemas/descriptions/examples, and execute every request inside TAPA without needing a Schematica instance.
+  - **Upload / Import OpenAPI (No Schematica Required):** Drop or upload any OpenAPI 3.0 / 3.1 / 3.2 (JSON or YAML) file—or load from a URL—to immediately browse all endpoints, inspect schemas/descriptions/examples, and execute every request inside TAPA without needing a Schematica instance.
   - Postman Collection v2.1 + Environments, Insomnia exports, Bruno (`.bru`), HAR files.
 - **Export:**
   - OpenAPI 3.1 (JSON/YAML), Postman v2.1, `.tapa` portable archive, full SQLite database backup.
@@ -147,7 +147,7 @@
 - Local change tracking (`sync_metadata` dirty state + revision timestamps) with a visual conflict-resolution UI ("Keep Local" / "Take Remote" / field diff).
 - Optional end-to-end encryption before payloads leave the machine.
 
-### 8.2 Connect to Schematica Instance *(Planned Integration)*
+### 8.2 Connect to Schematica Instance
 TAPA can optionally connect to any reachable self-hosted **Schematica** instance (your API design/documentation workspace), allowing users to browse their Schematica projects and immediately see and execute all their requests inside TAPA—while also supporting standalone OpenAPI file uploads for users without Schematica. *(Note: Full bidirectional sync capabilities require companion API changes on the Schematica side as well.)*
 
 - **Instance Management & Auth:**
