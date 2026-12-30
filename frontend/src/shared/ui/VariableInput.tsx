@@ -21,6 +21,7 @@ import {
   collectVariableSuggestions,
 } from '@/shared/lib/variableSuggest';
 
+import { inputClassName } from './Input';
 import { VariableHoverPopover } from './VariableHoverPopover';
 
 const TEMPLATE_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g;
@@ -367,7 +368,7 @@ export function VariableInput({
         aria-activedescendant={activeId}
         autoComplete="off"
         spellCheck={false}
-        className={className}
+        className={className ? className : inputClassName('bare')}
       />
 
       {menu && (

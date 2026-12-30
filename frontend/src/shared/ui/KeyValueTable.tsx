@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Eye, Plus, EyeOff, Trash2 } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
 import type { KeyValue } from '@/shared/types/domain';
 import { isKeychainValue } from '@/shared/lib/secrets';
 
+import { Input } from './Input';
+import { Checkbox } from './Checkbox';
+import { Button, ActionButton } from './Button';
 import { VariableInput } from './VariableInput';
 
 const VALUE_INPUT =
@@ -85,18 +87,17 @@ export function KeyValueTable({
                     className="border-b border-line/60 last:border-b-0 hover:bg-sunken/40"
                   >
                     <td className="px-2 py-1 text-center">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={row.enabled}
                         onChange={(e) => {
                           updateRow(row.id, { enabled: e.target.checked });
                         }}
-                        className="accent-accent"
                         aria-label={`Enable ${row.key || 'row'}`}
                       />
                     </td>
                     <td className="px-1.5 py-1">
-                      <input
+                      <Input
+                        variant="bare"
                         type="text"
                         value={row.key}
                         placeholder={keyPlaceholder}
@@ -115,21 +116,21 @@ export function KeyValueTable({
                           >
                             Stored in keychain
                           </span>
-                          <button
-                            type="button"
+                          <Button
+                            aria-label={`Replace stored value of ${row.key || 'row'}`}
                             onClick={() => {
                               updateRow(row.id, { value: '' });
                             }}
-                            aria-label={`Replace stored value of ${row.key || 'row'}`}
-                            className={btn.secondarySm}
+                            size="sm"
                           >
                             Replace
-                          </button>
+                          </Button>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1">
                           {isMasked ? (
-                            <input
+                            <Input
+                              variant="bare"
                               type="password"
                               value={row.value}
                               placeholder={valuePlaceholder}
@@ -150,8 +151,7 @@ export function KeyValueTable({
                             />
                           )}
                           {row.isSecret && (
-                            <button
-                              type="button"
+                            <ActionButton
                               onClick={() => {
                                 setRevealedIds((prev) => ({
                                   ...prev,
@@ -166,27 +166,24 @@ export function KeyValueTable({
                               ) : (
                                 <EyeOff className="h-3.5 w-3.5" />
                               )}
-                            </button>
+                            </ActionButton>
                           )}
                         </div>
                       )}
                     </td>
                     {allowSecretToggle && (
                       <td className="px-2 py-1 text-center">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={Boolean(row.isSecret)}
                           onChange={(e) => {
                             updateRow(row.id, { isSecret: e.target.checked });
                           }}
-                          className="accent-accent"
                           aria-label={`Secret ${row.key || 'variable'}`}
                         />
                       </td>
                     )}
                     <td className="px-1.5 py-1 text-center">
-                      <button
-                        type="button"
+                      <ActionButton
                         onClick={() => {
                           removeRow(row.id);
                         }}
@@ -194,7 +191,7 @@ export function KeyValueTable({
                         aria-label="Remove row"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      </ActionButton>
                     </td>
                   </tr>
                 );
@@ -204,14 +201,13 @@ export function KeyValueTable({
         </div>
       )}
       <div>
-        <button
-          type="button"
+        <Button
+          leadingIcon={<Plus className="h-3.5 w-3.5" />}
           onClick={addRow}
-          className={btn.secondarySm}
+          size="sm"
         >
-          <Plus className="h-3.5 w-3.5" />
           Add Row
-        </button>
+        </Button>
       </div>
     </div>
   );

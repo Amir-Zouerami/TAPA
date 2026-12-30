@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
 import { isKeychainValue } from '@/shared/lib/secrets';
+
+import { Input } from './Input';
+import { Button } from './Button';
 
 interface SecretInputProps {
   value: string;
@@ -43,23 +45,23 @@ export function SecretInput({
           Stored in keychain
         </span>
 
-        <button
-          type="button"
+        <Button
+          aria-label={`Replace stored ${ariaLabel}`}
           onClick={() => {
             onChange('');
           }}
-          aria-label={`Replace stored ${ariaLabel}`}
-          className={btn.secondarySm}
+          size="sm"
         >
           Replace
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
     <div className={`flex items-center gap-1 ${className}`}>
-      <input
+      <Input
+        variant="bare"
         type={revealed ? 'text' : 'password'}
         value={value}
         onChange={(e) => {

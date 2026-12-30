@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { chip } from '@/shared/ui/buttonStyles';
+import { Chip } from './Button';
 
 /**
  * Renders a user template inside `public/visualizer.html`, a sandboxed opaque-origin document with
@@ -97,24 +97,22 @@ export function JsonVisualizer({ rawJson }: JsonVisualizerProps) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 text-xs">
-        <button
-          type="button"
+        <Chip
           onClick={() => {
             setMode('table');
           }}
-          className={chip(mode === 'table')}
+          pressed={mode === 'table'}
         >
           Auto Table
-        </button>
-        <button
-          type="button"
+        </Chip>
+        <Chip
           onClick={() => {
             setMode('template');
           }}
-          className={chip(mode === 'template')}
+          pressed={mode === 'template'}
         >
           HTML Template
-        </button>
+        </Chip>
       </div>
 
       {mode === 'template' ? (

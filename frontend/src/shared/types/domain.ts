@@ -9,7 +9,6 @@ export {
   type HttpRequest,
   type MultipartField,
   type RequestExample,
-  type ExampleRequest,
   type AssertionResult,
   type ExecutionResult,
   type WorkspaceCookie,

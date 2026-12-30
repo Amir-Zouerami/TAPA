@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { commitIntDraft } from '@/shared/lib/numbers';
 
+import { Input } from './Input';
+
 interface NumberInputProps {
   value: number;
   min: number;
@@ -38,7 +40,8 @@ export function NumberInput({
   };
 
   return (
-    <input
+    <Input
+      variant="bare"
       type="number"
       inputMode="numeric"
       min={min}

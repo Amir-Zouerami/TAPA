@@ -1,5 +1,8 @@
 import { useRef, useEffect } from 'react';
 
+import { Button } from './Button';
+import { DialogFooter } from './DialogFrame';
+
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
@@ -104,28 +107,18 @@ export function ConfirmDialog({
           </div>
         )}
 
-        <div className="mt-5 flex items-center justify-end gap-2">
-          <button
-            ref={cancelRef}
-            type="button"
-            onClick={onCancel}
-            className="h-9 rounded-[9px] border border-line-strong px-4 text-[13px] font-bold text-ink transition-colors hover:bg-sunken"
-          >
+        <DialogFooter className="mt-5 flex items-center justify-end gap-2">
+          <Button ref={cancelRef} onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             ref={confirmRef}
-            type="button"
             onClick={onConfirm}
-            className={
-              tone === 'danger'
-                ? 'h-9 rounded-[9px] border border-danger/50 bg-danger-soft px-4 text-[13px] font-bold text-danger-ink transition-colors hover:bg-danger/20'
-                : 'h-9 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white transition-all hover:brightness-110'
-            }
+            variant={tone === 'danger' ? 'danger' : 'primary'}
           >
             {confirmLabel}
-          </button>
-        </div>
+          </Button>
+        </DialogFooter>
       </div>
     </div>
   );

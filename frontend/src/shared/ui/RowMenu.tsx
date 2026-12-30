@@ -1,16 +1,9 @@
-import { createPortal } from 'react-dom';
 import { MoreHorizontal } from 'lucide-react';
-import { useRef, useState, useEffect, type ReactNode } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
-export interface RowMenuItem {
-  label: string;
-  icon?: ReactNode;
-  onSelect: () => void;
-  danger?: boolean;
-  disabled?: boolean;
-  /** Draws a divider above this item. */
-  separated?: boolean;
-}
+import { MenuSurface, type MenuSurfaceItem } from './MenuSurface';
+
+export type RowMenuItem = MenuSurfaceItem;
 
 interface RowMenuProps {
   /** Names the menu for screen readers, e.g. "Collection actions". */
@@ -122,49 +115,23 @@ export function RowMenu({ label, items, alwaysVisible = false }: RowMenuProps) {
         <MoreHorizontal className="h-3.5 w-3.5" />
       </button>
 
-      {open &&
-        createPortal(
-          <div
-            ref={menuRef}
-            role="menu"
-            aria-label={label}
-            style={{ top: pos.top, left: pos.left, width: MENU_WIDTH }}
-            className="fixed z-[60] rounded-xl border border-line-strong bg-surface p-1.5 shadow-modal"
-          >
-            {items.map((item, i) => (
-              <div key={item.label}>
-                {item.separated && <div className="my-1 h-px bg-line" />}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={item.disabled}
-                  onMouseEnter={() => {
-                    if (!item.disabled) setActive(i);
-                  }}
-                  onClick={() => {
-                    setOpen(false);
-                    item.onSelect();
-                  }}
-                  className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
-                    item.danger ? 'text-danger-ink' : 'text-ink'
-                  } ${
-                    active === i
-                      ? item.danger
-                        ? 'bg-danger-soft'
-                        : 'bg-sunken'
-                      : ''
-                  }`}
-                >
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted">
-                    {item.icon}
-                  </span>
-                  <span className="truncate">{item.label}</span>
-                </button>
-              </div>
-            ))}
-          </div>,
-          document.body,
-        )}
+      {open && (
+        <MenuSurface
+          menuRef={menuRef}
+          label={label}
+          items={items}
+          top={pos.top}
+          left={pos.left}
+          width={MENU_WIDTH}
+          zIndexClass="z-[60]"
+          active={active}
+          onActiveChange={setActive}
+          onSelectItem={(item) => {
+            setOpen(false);
+            item.onSelect();
+          }}
+        />
+      )}
     </>
   );
 }

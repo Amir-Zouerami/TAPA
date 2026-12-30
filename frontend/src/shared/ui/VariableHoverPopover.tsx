@@ -1,3 +1,5 @@
+import { Input } from './Input';
+
 export interface EditingVarState {
   name: string;
   value: string;
@@ -108,7 +110,8 @@ export function VariableHoverPopover({
             <p className="text-[11px] text-subtle">
               {SCOPE_HINT[editingVar.scope]}
             </p>
-            <input
+            <Input
+              variant="bare"
               type="text"
               autoFocus
               value={editingVar.value}

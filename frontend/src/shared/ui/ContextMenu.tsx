@@ -1,21 +1,13 @@
-import { createPortal } from 'react-dom';
 import {
   useRef,
   useState,
   useEffect,
-  type ReactNode,
   useLayoutEffect,
 } from 'react';
 
-export interface ContextMenuItem {
-  label: string;
-  icon?: ReactNode;
-  onSelect: () => void;
-  disabled?: boolean;
-  danger?: boolean;
-  /** Draws a divider above this item. */
-  separated?: boolean;
-}
+import { MenuSurface, type MenuSurfaceItem } from './MenuSurface';
+
+export type ContextMenuItem = MenuSurfaceItem;
 
 interface ContextMenuProps {
   x: number;
@@ -89,42 +81,23 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
     };
   }, [items, active, onClose]);
 
-  return createPortal(
-    <div
-      ref={ref}
-      role="menu"
-      style={{ left: pos.left, top: pos.top, width: MENU_WIDTH }}
+  return (
+    <MenuSurface
+      menuRef={ref}
+      items={items}
+      left={pos.left}
+      top={pos.top}
+      width={MENU_WIDTH}
+      zIndexClass="z-[70]"
+      active={active}
+      onActiveChange={setActive}
       onContextMenu={(e) => {
         e.preventDefault();
       }}
-      className="fixed z-[70] rounded-xl border border-line-strong bg-surface p-1.5 shadow-modal"
-    >
-      {items.map((item, i) => (
-        <div key={item.label}>
-          {item.separated && <div className="my-1 h-px bg-line" />}
-          <button
-            type="button"
-            role="menuitem"
-            disabled={item.disabled}
-            onMouseEnter={() => {
-              if (!item.disabled) setActive(i);
-            }}
-            onClick={() => {
-              onClose();
-              item.onSelect();
-            }}
-            className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
-              item.danger ? 'text-danger-ink' : 'text-ink'
-            } ${active === i ? (item.danger ? 'bg-danger-soft' : 'bg-sunken') : ''}`}
-          >
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted">
-              {item.icon}
-            </span>
-            <span className="truncate">{item.label}</span>
-          </button>
-        </div>
-      ))}
-    </div>,
-    document.body,
+      onSelectItem={(item) => {
+        onClose();
+        item.onSelect();
+      }}
+    />
   );
 }

@@ -2,6 +2,8 @@ import { createPortal } from 'react-dom';
 import { Search, ChevronDown } from 'lucide-react';
 import { useRef, useMemo, useState, useEffect, useLayoutEffect } from 'react';
 
+import { Input } from './Input';
+
 export interface SelectOption<T extends string> {
   value: T;
   label: string;
@@ -242,7 +244,8 @@ export function CustomSelect<T extends string>({
             {searchable && (
               <div className="mb-1.5 flex shrink-0 items-center gap-2 rounded-lg bg-sunken px-2.5">
                 <Search className="h-3.5 w-3.5 shrink-0 text-muted" />
-                <input
+                <Input
+                  variant="bare"
                   autoFocus
                   type="text"
                   value={query}
