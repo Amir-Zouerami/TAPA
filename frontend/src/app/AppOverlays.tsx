@@ -1,8 +1,12 @@
+import { SaveExampleDialog } from '@/features/workbench/SaveExampleDialog';
+import { UnsavedSettingsDialog } from '@/features/settings/UnsavedSettingsDialog';
+
 import { WelcomeTour } from './WelcomeTour';
 import { CommandPalette } from './CommandPalette';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { ExportEnvDialog } from './ExportEnvDialog';
 import { WorkspaceDialog } from './WorkspaceDialog';
+import { SaveRequestDialog } from './SaveRequestDialog';
 
 interface ToastState {
   text: string;
@@ -34,6 +38,9 @@ export function AppOverlays({ toast, onRunCommand }: AppOverlaysProps) {
 
       <CommandPalette onRunCommand={onRunCommand} />
       <ShortcutsDialog />
+      <SaveRequestDialog />
+      <SaveExampleDialog />
+      <UnsavedSettingsDialog />
       <ExportEnvDialog />
       <WorkspaceDialog />
       <WelcomeTour />

@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import type { AgentAuditEntry } from '@/shared/types/domain';
 
 /** Formats an ISO timestamp for compact session/audit rows. */
@@ -52,7 +53,7 @@ export function AgentsAuditLog({
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong px-2.5 text-[12px] font-semibold text-muted hover:bg-sunken hover:text-ink"
+          className={btn.secondarySm}
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}

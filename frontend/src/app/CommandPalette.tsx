@@ -3,7 +3,12 @@ import { useState } from 'react';
 import { Search } from 'lucide-react';
 
 import { MethodBadge } from '@/shared/ui/MethodBadge';
+import { SETTINGS_PAGES } from '@/shared/lib/settingsPages';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
+import {
+  paletteScore,
+  PALETTE_ID_SEPARATOR as SEP,
+} from '@/shared/lib/paletteFilter';
 import {
   formatChord,
   resolveChord,
@@ -26,6 +31,7 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
   const setOpen = useWorkspaceStore((s) => s.setCommandPaletteOpen);
   const snapshot = useWorkspaceStore((s) => s.snapshot);
   const openRequestTab = useWorkspaceStore((s) => s.openRequestTab);
+  const openSettingsPage = useWorkspaceStore((s) => s.openSettingsPage);
   const setActiveEnvId = useWorkspaceStore((s) => s.setActiveEnvId);
   const [recentIds, setRecentIds] = useState<string[]>([]);
 
@@ -77,7 +83,7 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
           e.stopPropagation();
         }}
       >
-        <Command label="TAPA Command Palette">
+        <Command label="TAPA Command Palette" filter={paletteScore}>
           <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
             <Search className="h-4 w-4 shrink-0 text-muted" />
             <Command.Input
@@ -93,14 +99,15 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
 
             <Command.Group
               heading="Commands"
-              className="px-1 py-1 text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase"
+              className="px-1 py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:uppercase"
             >
               {sortedCommands.map((cmd) => {
                 const chord = resolveChord(cmd.id, bindings);
                 return (
                   <Command.Item
                     key={cmd.id}
-                    value={`${cmd.label} ${cmd.keywords}`}
+                    value={`${cmd.label}${SEP}${cmd.id}`}
+                    keywords={[cmd.keywords, '']}
                     onSelect={() => {
                       triggerCommand(cmd.id);
                     }}
@@ -118,13 +125,37 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
             </Command.Group>
 
             <Command.Group
+              heading="Settings"
+              className="mt-2 px-1 py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:uppercase"
+            >
+              {SETTINGS_PAGES.map((page) => (
+                <Command.Item
+                  key={page.id}
+                  value={`Settings ${page.label}${SEP}${page.id}`}
+                  keywords={[`preferences ${page.keywords}`, page.description]}
+                  onSelect={() => {
+                    setOpen(false);
+                    openSettingsPage(page.id);
+                  }}
+                  className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-ink aria-selected:bg-sunken"
+                >
+                  <span className="shrink-0">Settings → {page.label}</span>
+                  <span className="truncate text-[11.5px] text-muted">
+                    {page.description}
+                  </span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+
+            <Command.Group
               heading="Requests"
-              className="mt-2 px-1 py-1 text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase"
+              className="mt-2 px-1 py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:uppercase"
             >
               {snapshot.requests.map((req) => (
                 <Command.Item
                   key={req.id}
-                  value={`open ${req.method} ${req.name} ${req.url} ${req.id}`}
+                  value={`${req.name}${SEP}${req.id}`}
+                  keywords={[`open ${req.method} ${req.url}`, '']}
                   onSelect={() => {
                     openRequestTab(req);
                     setOpen(false);
@@ -144,14 +175,15 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
 
             <Command.Group
               heading="Environments"
-              className="mt-2 px-1 py-1 text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase"
+              className="mt-2 px-1 py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:uppercase"
             >
               {snapshot.environments
                 .filter((e) => !e.isGlobal)
                 .map((env, idx) => (
                   <Command.Item
                     key={env.id}
-                    value={`env environment switch ${env.name} ${env.id}`}
+                    value={`Environment ${env.name}${SEP}${env.id}`}
+                    keywords={['env switch', '']}
                     onSelect={() => {
                       setActiveEnvId(env.id);
                       setOpen(false);

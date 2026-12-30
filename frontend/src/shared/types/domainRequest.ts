@@ -190,6 +190,14 @@ export interface ExecutionResult {
   executedAt: string;
 }
 
+/** The request half of a saved example: what was sent to get the response. */
+export interface ExampleRequest {
+  method: string;
+  url: string;
+  headers: KeyValue[];
+  body: string;
+}
+
 export interface RequestExample {
   id: string;
   requestId: string;
@@ -198,6 +206,14 @@ export interface RequestExample {
   headers: KeyValue[];
   body: string;
   createdAt: string;
+  /** The rest is a snapshot of the exchange when it was saved. Older examples lack it. */
+  statusText?: string;
+  protocol?: string;
+  contentType?: string;
+  cookies?: KeyValue[];
+  sizeBytes?: number;
+  durationMs?: number;
+  request?: ExampleRequest;
 }
 
 export interface GraphQLFieldSummary {

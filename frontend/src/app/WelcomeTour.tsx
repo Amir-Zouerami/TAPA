@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import { TappyMascot } from '@/shared/ui/TappyMascot';
 
 const WELCOMED_KEY = 'tapa:welcomed';
@@ -260,7 +261,7 @@ export function WelcomeTour() {
           <button
             type="button"
             onClick={closeAll}
-            className="px-2 py-1 text-[12px] font-semibold text-muted hover:text-ink"
+            className={btn.ghostSm}
           >
             Skip tour
           </button>
@@ -270,7 +271,7 @@ export function WelcomeTour() {
               onClick={() => {
                 setStepIdx((i) => Math.max(0, i - 1));
               }}
-              className="h-8 rounded-lg border border-line-strong px-2.5 text-[12px] font-bold text-ink hover:bg-sunken"
+              className={btn.secondarySm}
             >
               Back
             </button>
@@ -285,7 +286,7 @@ export function WelcomeTour() {
                 setStepIdx((i) => i + 1);
               }
             }}
-            className="h-8 rounded-lg bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-3 text-[12px] font-bold text-white hover:brightness-110"
+            className={btn.primarySm}
           >
             {isLast ? 'Done' : 'Next'}
           </button>

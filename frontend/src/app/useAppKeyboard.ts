@@ -66,6 +66,9 @@ export function useAppKeyboard({
     let altAlone = false;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // Settings is recording a new shortcut: the keys are its input, not commands.
+      if (document.body.dataset.recordingShortcut) return;
+
       const inEditable = isEditableTarget(e.target);
       const inMonaco =
         e.target instanceof HTMLElement &&
@@ -81,8 +84,10 @@ export function useAppKeyboard({
       }
       altAlone = false;
 
+      // Native <dialog> modals (save, collection settings, codegen) count too, so
+      // Ctrl+W or Ctrl+S never act on the page behind an open dialog.
       const openDialog = document.querySelector(
-        '[role="dialog"][aria-modal="true"]',
+        '[role="dialog"][aria-modal="true"], dialog[open]',
       );
       const isNonPaletteModal =
         openDialog !== null &&
@@ -144,13 +149,14 @@ export function useAppKeyboard({
       if (matchesKeyChord(e, chord('new_tab')) && !inMonaco) {
         e.preventDefault();
         runCommand('new_tab');
+      } else if (matchesKeyChord(e, chord('close_tab')) && !inMonaco) {
+        // Works on every page: Settings and the rest close back to the workbench.
+        e.preventDefault();
+        runCommand('close_tab');
       } else if (sidebarSection === 'collections') {
         if (matchesKeyChord(e, chord('save_request'))) {
           e.preventDefault();
           runCommand('save_request');
-        } else if (matchesKeyChord(e, chord('close_tab')) && !inMonaco) {
-          e.preventDefault();
-          runCommand('close_tab');
         } else if (matchesKeyChord(e, chord('focus_url')) && !inMonaco) {
           e.preventDefault();
           runCommand('focus_url');

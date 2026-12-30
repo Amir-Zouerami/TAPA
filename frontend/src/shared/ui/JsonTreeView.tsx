@@ -113,6 +113,9 @@ function scalarTone(val: Scalar): string {
   return 'text-flame-ink';
 }
 
+/** Longer values are left off the row's data attributes; the right-click menu then offers only the path. */
+const MAX_MENU_VALUE = 200_000;
+
 const ROW_BASE =
   'group flex h-6 items-center gap-1.5 rounded pr-1.5 font-mono text-xs hover:bg-sunken/50 focus-within:bg-sunken/50';
 
@@ -152,6 +155,11 @@ function ScalarRow({ node, top, position, onCopy }: RowProps) {
       aria-posinset={position.index}
       aria-setsize={position.size}
       aria-selected={false}
+      data-json-path={node.path}
+      data-json-label={node.label}
+      data-json-value={
+        copyValue.length <= MAX_MENU_VALUE ? copyValue : undefined
+      }
       style={rowStyle(top, node.depth)}
       className={ROW_BASE}
     >
@@ -211,6 +219,8 @@ function ContainerRow({
       aria-setsize={position.size}
       aria-expanded={node.isExpanded}
       aria-selected={false}
+      data-json-path={node.path}
+      data-json-label={node.label}
       style={rowStyle(top, node.depth)}
       className={ROW_BASE}
     >

@@ -11,12 +11,14 @@ import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import { useWorkspaceProfilesStore } from '@/shared/stores/useWorkspaceProfilesStore';
 
 import { AppHeader } from './AppHeader';
+import { useWarmUp } from './useWarmUp';
 import { AppSidebar } from './AppSidebar';
 import { WS_FALLBACK } from './appConfig';
 import { useAppTheme } from './useAppTheme';
 import { AppMainView } from './AppMainView';
 import { AppOverlays } from './AppOverlays';
 import { AppStatusBar } from './AppStatusBar';
+import { useUpdateCheck } from './useUpdateCheck';
 import { useAppKeyboard } from './useAppKeyboard';
 import { TitleBar, BareTitleBar } from './TitleBar';
 
@@ -114,6 +116,9 @@ export function App({ transport = wailsTransport }: AppProps) {
     };
   }, [loadWsProfiles, transport]);
 
+  useUpdateCheck(transport, snapshot !== null);
+  useWarmUp(snapshot !== null);
+
   const { effectiveTheme, toggleTheme } = useAppTheme({
     themeSetting: snapshot?.settings.theme ?? 'dark',
     accentSetting: snapshot?.settings.accent ?? 'blue',
@@ -197,7 +202,10 @@ export function App({ transport = wailsTransport }: AppProps) {
           createBlankTab();
           break;
         case 'close_tab':
-          if (activeTabId) requestCloseTab(activeTabId);
+          // On Settings, Guide and the other pages Ctrl+W closes the page and
+          // returns to the workbench; only there does it close a request tab.
+          if (sidebarSection !== 'collections') setSidebarSection('collections');
+          else if (activeTabId) requestCloseTab(activeTabId);
           break;
         case 'reopen_tab':
           reopenClosedTab();
@@ -286,6 +294,7 @@ export function App({ transport = wailsTransport }: AppProps) {
       setCommandPaletteOpen,
       setShortcutsDialogOpen,
       setSidebarSection,
+      sidebarSection,
       stepTab,
       toggleTheme,
       toggleZenMode,

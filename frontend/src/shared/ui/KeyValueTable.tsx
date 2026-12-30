@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, Plus, EyeOff, Trash2 } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import type { KeyValue } from '@/shared/types/domain';
 import { isKeychainValue } from '@/shared/lib/secrets';
 
@@ -120,7 +121,7 @@ export function KeyValueTable({
                               updateRow(row.id, { value: '' });
                             }}
                             aria-label={`Replace stored value of ${row.key || 'row'}`}
-                            className="rounded border border-line px-2 py-0.5 text-[11px] text-muted hover:bg-sunken hover:text-ink focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
+                            className={btn.secondarySm}
                           >
                             Replace
                           </button>
@@ -206,7 +207,7 @@ export function KeyValueTable({
         <button
           type="button"
           onClick={addRow}
-          className="inline-flex items-center gap-1 rounded-md border border-line bg-sunken px-2.5 py-1 text-xs font-medium text-muted hover:border-line-strong hover:text-ink"
+          className={btn.secondarySm}
         >
           <Plus className="h-3.5 w-3.5" />
           Add Row

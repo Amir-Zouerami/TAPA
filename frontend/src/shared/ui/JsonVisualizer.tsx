@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { chip } from '@/shared/ui/buttonStyles';
+
 /**
  * Renders a user template inside `public/visualizer.html`, a sandboxed opaque-origin document with
  * its own CSP. The template is handed over with postMessage once the frame loads; the frame is
@@ -100,11 +102,7 @@ export function JsonVisualizer({ rawJson }: JsonVisualizerProps) {
           onClick={() => {
             setMode('table');
           }}
-          className={`rounded px-2.5 py-1 ${
-            mode === 'table'
-              ? 'bg-accent/15 font-semibold text-accent'
-              : 'text-subtle hover:text-ink'
-          }`}
+          className={chip(mode === 'table')}
         >
           Auto Table
         </button>
@@ -113,11 +111,7 @@ export function JsonVisualizer({ rawJson }: JsonVisualizerProps) {
           onClick={() => {
             setMode('template');
           }}
-          className={`rounded px-2.5 py-1 ${
-            mode === 'template'
-              ? 'bg-accent/15 font-semibold text-accent'
-              : 'text-subtle hover:text-ink'
-          }`}
+          className={chip(mode === 'template')}
         >
           HTML Template
         </button>

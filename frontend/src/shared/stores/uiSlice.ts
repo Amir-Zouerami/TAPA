@@ -19,6 +19,9 @@ export const createUiSlice: StateCreator<WorkspaceState, [], [], UiState> = (
   get,
 ) => ({
   sidebarSection: 'collections',
+  settingsPage: 'appearance',
+  settingsDirty: false,
+  pendingLeave: null,
   navHistory: [],
   explorerMode: 'list',
   zenMode: false,
@@ -29,6 +32,19 @@ export const createUiSlice: StateCreator<WorkspaceState, [], [], UiState> = (
   realtimeTab: 'websocket',
 
   setSidebarSection(section) {
+    const { sidebarSection, settingsDirty } = get();
+
+    // Unsaved settings: hold the move and let the dialog ask what to do.
+    if (
+      sidebarSection === 'settings' &&
+      section !== 'settings' &&
+      settingsDirty
+    ) {
+      set({ pendingLeave: section });
+
+      return;
+    }
+
     set((s) => {
       if (s.sidebarSection === section) {
         return { zenMode: false };
@@ -38,11 +54,48 @@ export const createUiSlice: StateCreator<WorkspaceState, [], [], UiState> = (
         -MAX_NAV_HISTORY,
       );
 
-      return { sidebarSection: section, navHistory: nextHistory, zenMode: false };
+      return {
+        sidebarSection: section,
+        navHistory: nextHistory,
+        zenMode: false,
+      };
     });
   },
 
+  setSettingsPage(page) {
+    set({ settingsPage: page });
+  },
+
+  openSettingsPage(page) {
+    set({ settingsPage: page });
+    get().setSidebarSection('settings');
+  },
+
+  setSettingsDirty(dirty) {
+    set({ settingsDirty: dirty });
+  },
+
+  confirmLeave() {
+    const target = get().pendingLeave;
+
+    set({ pendingLeave: null, settingsDirty: false });
+    if (target) get().setSidebarSection(target);
+  },
+
+  cancelLeave() {
+    set({ pendingLeave: null });
+  },
+
   goBackPage() {
+    const { sidebarSection, settingsDirty, navHistory } = get();
+    const previous = navHistory[navHistory.length - 1];
+
+    if (sidebarSection === 'settings' && settingsDirty && previous) {
+      set({ pendingLeave: previous });
+
+      return;
+    }
+
     set((s) => {
       const previous = s.navHistory[s.navHistory.length - 1];
 

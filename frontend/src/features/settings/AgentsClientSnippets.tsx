@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 
+import { chip } from '@/shared/ui/buttonStyles';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -97,11 +98,7 @@ export function AgentsClientSnippets() {
               onClick={() => {
                 setSnippetTab(s.id);
               }}
-              className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${
-                snippetTab === s.id
-                  ? 'bg-sunken text-ink'
-                  : 'text-muted hover:bg-sunken hover:text-ink'
-              }`}
+              className={chip(snippetTab === s.id)}
             >
               {s.label}
             </button>

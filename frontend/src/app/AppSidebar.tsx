@@ -7,6 +7,7 @@ import type { SidebarSection } from '@/shared/stores/useWorkspaceStore';
 import { CollectionsView } from '@/features/collections/CollectionsView';
 
 import { NAV_ITEMS } from './appConfig';
+import { SIDEBAR_MAX, SIDEBAR_MIN, useSidebarWidth } from './useSidebarWidth';
 
 interface AppSidebarProps {
   narrow: boolean;
@@ -41,6 +42,27 @@ export function AppSidebar({
   onSelectSection,
   kbd,
 }: AppSidebarProps) {
+  const { width, setWidth, reset } = useSidebarWidth();
+
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = width;
+    const move = (ev: PointerEvent) => {
+      setWidth(startWidth + ev.clientX - startX);
+    };
+    const stop = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+  };
+
   return (
     <>
       {narrow && (
@@ -57,8 +79,9 @@ export function AppSidebar({
         className={
           narrow
             ? 'fixed top-[38px] bottom-[28px] left-0 z-40 flex w-[268px] max-w-[85vw] flex-col gap-3 border-r border-line bg-side px-3.5 pt-[18px] pb-3 shadow-popover'
-            : 'flex w-[268px] shrink-0 flex-col gap-3 border-r border-line bg-side px-3.5 pt-[18px] pb-3'
+            : 'relative flex shrink-0 flex-col gap-3 border-r border-line bg-side px-3.5 pt-[18px] pb-3'
         }
+        style={narrow ? undefined : { width }}
       >
         <div className="flex items-center gap-2.5 px-1.5 py-0.5">
           <TapaLogo className="h-[34px] w-[34px] shrink-0 drop-shadow-[0_4px_14px_rgba(251,120,60,0.35)]" />
@@ -217,6 +240,32 @@ export function AppSidebar({
             );
           })}
         </nav>
+
+        {!narrow && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize sidebar"
+            aria-valuemin={SIDEBAR_MIN}
+            aria-valuemax={SIDEBAR_MAX}
+            aria-valuenow={width}
+            tabIndex={0}
+            onPointerDown={startDrag}
+            onDoubleClick={reset}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                setWidth(width - 16);
+              } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                setWidth(width + 16);
+              }
+            }}
+            className="group/resize absolute inset-y-0 -right-[3px] z-20 w-[6px] cursor-col-resize focus-visible:outline-none"
+          >
+            <span className="absolute inset-y-0 left-[2px] w-[2px] bg-transparent transition-colors group-hover/resize:bg-accent/60 group-focus-visible/resize:bg-accent group-active/resize:bg-accent" />
+          </div>
+        )}
       </aside>
     </>
   );

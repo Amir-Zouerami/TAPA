@@ -1,7 +1,7 @@
 export interface EditingVarState {
   name: string;
   value: string;
-  scope: 'environment' | 'global';
+  scope: 'environment' | 'collection' | 'global';
 }
 
 export interface VariableLookupInfo {
@@ -9,10 +9,18 @@ export interface VariableLookupInfo {
   value: string;
   rawValue: string;
   isSecret: boolean;
-  scope: 'environment' | 'global';
+  scope: 'environment' | 'collection' | 'global';
 }
 
+const SCOPE_HINT = {
+  environment: 'Only while this environment is the selected one.',
+  collection: 'For every request in this collection.',
+  global: 'For every request, in every environment.',
+} as const;
+
 interface VariableHoverPopoverProps {
+  /** True when the request is in a collection, so "collection" can be chosen as the place to save. */
+  hasCollection: boolean;
   templateVars: string[];
   editingVar: EditingVarState | null;
   savingVar: boolean;
@@ -23,6 +31,7 @@ interface VariableHoverPopoverProps {
 
 /** Hover/click popover allowing inline editing of `{{variables}}` from an input field. */
 export function VariableHoverPopover({
+  hasCollection,
   templateVars,
   editingVar,
   savingVar,
@@ -75,7 +84,10 @@ export function VariableHoverPopover({
                 {`{{${editingVar.name}}}`}
               </span>
               <div className="ml-auto flex gap-1">
-                {(['environment', 'global'] as const).map((scope) => (
+                {(hasCollection
+                  ? (['environment', 'collection', 'global'] as const)
+                  : (['environment', 'global'] as const)
+                ).map((scope) => (
                   <button
                     key={scope}
                     type="button"
@@ -93,6 +105,9 @@ export function VariableHoverPopover({
                 ))}
               </div>
             </div>
+            <p className="text-[11px] text-subtle">
+              {SCOPE_HINT[editingVar.scope]}
+            </p>
             <input
               type="text"
               autoFocus

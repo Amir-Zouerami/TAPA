@@ -31,35 +31,18 @@ function pickActiveEnv(snap: WorkspaceSnapshot, preferred: string): string {
     : (selectable[0]?.id ?? '');
 }
 
-function openTabFor(request: OpenTab['request']): OpenTab {
-  return {
-    id: request.id,
-    request,
-    dirty: false,
-    pinned: false,
-    isNew: false,
-    orphaned: false,
-    result: null,
-    executingId: null,
-    error: null,
-  };
-}
-
 /**
- * Rebuilds the tab strip for a fresh launch: persisted tabs (including unsaved
- * drafts) first, then the first saved request as a fallback so the workbench
- * is never empty on a populated workspace.
+ * Rebuilds the tab strip for a fresh launch from the persisted session
+ * (including unsaved drafts). A first launch opens nothing, so the workbench
+ * shows Tappy's "No request tab open." until the user opens something.
  */
 function initialTabState(snap: WorkspaceSnapshot): {
   tabs: OpenTab[];
   activeTabId: string | null;
 } {
   const session = loadSession();
-  let tabs = restoreTabs(session.tabs, snap);
+  const tabs = restoreTabs(session.tabs, snap);
 
-  const first = snap.requests[0];
-
-  if (tabs.length === 0 && first) tabs = [openTabFor(first)];
 
   const activeTabId = tabs.some((t) => t.id === session.activeTabId)
     ? session.activeTabId

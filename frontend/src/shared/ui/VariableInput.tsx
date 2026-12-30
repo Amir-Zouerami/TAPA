@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { errorMessage } from '@/shared/lib/errors';
+import type { KeyValue } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import {
   applySuggestion,
@@ -79,13 +80,14 @@ export function VariableInput({
 }: VariableInputProps) {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const pendingCaret = useRef<number | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [hovered, setHovered] = useState(false);
   const [editingVar, setEditingVar] = useState<{
     name: string;
     value: string;
-    scope: 'environment' | 'global';
+    scope: 'environment' | 'collection' | 'global';
   } | null>(null);
   const [savingVar, setSavingVar] = useState(false);
 
@@ -121,6 +123,19 @@ export function VariableInput({
       };
     }
 
+    const collectionRow = collections
+      ?.find((c) => c.id === collectionId)
+      ?.variables.find((v) => v.enabled && v.key === name);
+    if (collectionRow) {
+      return {
+        defined: true,
+        value: collectionRow.isSecret ? '••••••••' : collectionRow.value,
+        rawValue: collectionRow.value,
+        scope: 'collection' as const,
+        isSecret: Boolean(collectionRow.isSecret),
+      };
+    }
+
     const globalEnv = environments?.find((e) => e.isGlobal);
     const globalRow = globalEnv?.variables.find(
       (v) => v.enabled && v.key === name,
@@ -148,34 +163,15 @@ export function VariableInput({
   const handleSaveVar = async () => {
     if (!editingVar || !transport) return;
 
-    const targetEnv =
-      editingVar.scope === 'global'
-        ? environments?.find((e) => e.isGlobal)
-        : environments?.find((e) => e.id === activeEnvId && !e.isGlobal);
-
-    if (!targetEnv) {
-      showToast(
-        editingVar.scope === 'global'
-          ? 'No global environment exists yet.'
-          : 'Select an active environment first.',
-        'error',
-      );
-      return;
-    }
-
-    setSavingVar(true);
-    try {
-      const existing = targetEnv.variables.find(
-        (v) => v.key === editingVar.name,
-      );
-      const nextVariables = existing
-        ? targetEnv.variables.map((v) =>
+    const upsert = (rows: KeyValue[]): KeyValue[] =>
+      rows.some((v) => v.key === editingVar.name)
+        ? rows.map((v) =>
             v.key === editingVar.name
               ? { ...v, value: editingVar.value, enabled: true }
               : v,
           )
         : [
-            ...targetEnv.variables,
+            ...rows,
             {
               id: `kv-${crypto.randomUUID()}`,
               key: editingVar.name,
@@ -184,19 +180,81 @@ export function VariableInput({
             },
           ];
 
-      await transport.saveEnvironment({
-        ...targetEnv,
-        variables: nextVariables,
-      });
+    setSavingVar(true);
+    try {
+      let where: string;
+
+      if (editingVar.scope === 'collection') {
+        const col = collections?.find((c) => c.id === collectionId);
+
+        if (!col) {
+          showToast('This request is not in a collection yet.', 'error');
+
+          return;
+        }
+
+        await transport.saveCollection({
+          ...col,
+          variables: upsert(col.variables),
+        });
+        where = `the collection "${col.name}"`;
+      } else if (editingVar.scope === 'global') {
+        // The Globals are created the first time something is saved to them.
+        const globalEnv = environments?.find((e) => e.isGlobal) ?? {
+          id: '',
+          name: 'Globals',
+          isGlobal: true,
+          variables: [],
+          updatedAt: new Date().toISOString(),
+        };
+
+        await transport.saveEnvironment({
+          ...globalEnv,
+          variables: upsert(globalEnv.variables),
+        });
+        where = 'Globals';
+      } else {
+        const env = environments?.find(
+          (e) => e.id === activeEnvId && !e.isGlobal,
+        );
+
+        if (!env) {
+          showToast('Select an active environment first.', 'error');
+
+          return;
+        }
+
+        await transport.saveEnvironment({
+          ...env,
+          variables: upsert(env.variables),
+        });
+        where = `the environment "${env.name}"`;
+      }
+
       await refreshSnapshot();
       setEditingVar(null);
-      showToast(`Saved {{${editingVar.name}}} to ${targetEnv.name}`, 'success');
+      showToast(`Saved {{${editingVar.name}}} to ${where}`, 'success');
     } catch (err) {
       showToast(errorMessage(err, 'Could not save variable'), 'error');
     } finally {
       setSavingVar(false);
     }
   };
+
+  // Clicking anywhere outside closes the value editor, like the highlight does.
+  const editorOpen = editingVar !== null;
+  useEffect(() => {
+    if (!editorOpen) return;
+
+    const onMouseDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setEditingVar(null);
+    };
+
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [editorOpen]);
 
   // Restore the caret after React applied the inserted text.
   const placeCaret = useEffectEvent(() => {
@@ -279,6 +337,7 @@ export function VariableInput({
 
   return (
     <div
+      ref={wrapRef}
       className="relative min-w-0 flex-1"
       onMouseEnter={() => {
         setHovered(true);
@@ -333,9 +392,7 @@ export function VariableInput({
                 setMenu({ ...menu, active: index });
               }}
               className={`flex cursor-pointer items-center justify-between gap-3 px-2.5 py-1 ${
-                index === menu.active
-                  ? 'bg-accent/15 text-ink'
-                  : 'text-muted'
+                index === menu.active ? 'bg-accent/15 text-ink' : 'text-muted'
               }`}
             >
               <span className="truncate font-mono">{item.name}</span>
@@ -348,6 +405,9 @@ export function VariableInput({
       )}
       {templateVars.length > 0 && (hovered || editingVar !== null) && !menu && (
         <VariableHoverPopover
+          hasCollection={Boolean(
+            collections?.some((c) => c.id === collectionId),
+          )}
           templateVars={templateVars}
           editingVar={editingVar}
           savingVar={savingVar}

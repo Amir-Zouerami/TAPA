@@ -4,6 +4,7 @@ import { SecretInput } from '@/shared/ui/SecretInput';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import type { UserSettings, StorageBackend } from '@/shared/types/domain';
 
+import { YourDataSection } from './YourDataSection';
 import {
   LABEL_CLASS,
   SECTION_CLASS,
@@ -39,7 +40,7 @@ function ClearableSecret({
   onToggleClear,
 }: ClearableSecretProps) {
   return (
-    <div className="flex flex-col gap-1 text-xs sm:col-span-2">
+    <div className="flex flex-col gap-1.5 sm:col-span-2">
       <span className={LABEL_CLASS}>{label}</span>
       <div className="flex items-center gap-2">
         <SecretInput
@@ -103,14 +104,16 @@ export function StorageSyncSection({
   onTestPostgres,
 }: StorageSectionProps) {
   return (
-    <section className={`flex flex-col gap-3 ${SECTION_CLASS}`}>
-      <div className="flex items-center gap-2 text-xs font-semibold text-ink uppercase">
+    <section className={`flex flex-col gap-5 ${SECTION_CLASS}`}>
+      <YourDataSection sqlite={settings.storageBackend === 'sqlite'} />
+
+      <div className="flex items-center gap-2 text-[12.5px] font-bold tracking-[0.05em] text-ink uppercase">
         <Database className="h-4 w-4 text-accent" />
         Storage Engine & BYOB Sync
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1 text-xs">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
           <span className={LABEL_CLASS}>Workspace Storage Backend</span>
           <CustomSelect<StorageBackend>
             ariaLabel="Workspace Storage Backend"
@@ -123,7 +126,7 @@ export function StorageSyncSection({
           />
         </div>
 
-        <label className="flex flex-col gap-1 text-xs">
+        <label className="flex flex-col gap-1.5">
           <span className={LABEL_CLASS}>BYOB Sync Endpoint URL</span>
           <input
             type="url"
@@ -160,8 +163,8 @@ export function StorageSyncSection({
       </div>
 
       {settings.storageBackend === 'postgres' && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2.5">
             <SecretInput
               ariaLabel="PostgreSQL connection string"
               value={settings.postgresDsn ?? ''}
@@ -170,7 +173,7 @@ export function StorageSyncSection({
                 patch({ postgresDsn });
               }}
               className="flex-1"
-              inputClassName={`${MONO_INPUT_CLASS} text-xs`}
+              inputClassName={MONO_INPUT_CLASS}
             />
             <button
               type="button"
@@ -183,10 +186,7 @@ export function StorageSyncSection({
           </div>
 
           {pgStatus && (
-            <span
-              role="status"
-              className="font-mono text-[11px] text-subtle"
-            >
+            <span role="status" className="font-mono text-[12px] text-muted">
               {pgStatus}
             </span>
           )}

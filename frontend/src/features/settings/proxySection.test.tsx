@@ -17,6 +17,7 @@ function settings(over: Partial<UserSettings> = {}): UserSettings {
     verifySslDefault: true,
     followRedirects: true,
     maxRedirects: 10,
+    checkForUpdates: true,
     storageBackend: 'sqlite',
     keybindings: [],
     ...over,

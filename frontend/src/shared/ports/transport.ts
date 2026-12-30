@@ -1,5 +1,6 @@
 import type {
   Folder,
+  AppInfo,
   Collection,
   Environment,
   HttpRequest,
@@ -8,7 +9,9 @@ import type {
   UserSettings,
   AgentSession,
   LaunchAction,
+  UpdateStatus,
   StreamSession,
+  RestoreOutcome,
   DeepLinkAction,
   GRPCMethodInfo,
   LoadTestConfig,
@@ -31,6 +34,7 @@ import type {
   WorkspaceListState,
   SavedLoadTestReport,
   CollectionRunReport,
+  SecretsExportOutcome,
   GraphQLSchemaSummary,
 } from '@/shared/types/domain';
 
@@ -146,6 +150,12 @@ export interface WorkspaceTransport {
   exportCollectionPostman(collectionId: string): Promise<string>;
   exportCollectionOpenApiYaml(collectionId: string): Promise<string>;
   exportDatabaseBackup(): Promise<string>;
+  /** Asks for a backup file and queues it to replace the data on the next start. */
+  restoreDatabaseBackup(): Promise<RestoreOutcome>;
+  /** Saves every keychain secret, in plain text, to a file the user picks. Values stay in the backend. */
+  exportSecretsToFile(): Promise<SecretsExportOutcome>;
+  /** Shows TAPA's data folder in the file manager. */
+  openDataFolder(): Promise<void>;
   getSecretStorageStatus(): Promise<{ degraded: boolean; message: string }>;
   importTapaArchive(rawJson: string): Promise<WorkspaceSnapshot>;
 
@@ -259,6 +269,14 @@ export interface WorkspaceTransport {
   ): Promise<number>;
 
   consumePendingLaunchAction(): Promise<LaunchAction>;
+  getAppInfo(): Promise<AppInfo>;
+  /**
+   * Asks the release feed for a newer version. An automatic check (`manual`
+   * false) is skipped by the backend when the user turned checks off.
+   */
+  checkForUpdates(manual: boolean): Promise<UpdateStatus>;
+  /** Opens the newest release page in the default browser. */
+  openReleasePage(): Promise<void>;
   startOAuth2Pkce(
     collectionId: string,
     activeEnvId: string,

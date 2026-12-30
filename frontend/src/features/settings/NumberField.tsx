@@ -18,8 +18,8 @@ export function NumberField({
   onCommit,
 }: NumberFieldProps) {
   return (
-    <label className="flex flex-col gap-1 text-xs">
-      <span className="font-medium text-muted">{label}</span>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-[12.5px] font-semibold text-muted">{label}</span>
       <NumberInput
         label={label}
         value={value}

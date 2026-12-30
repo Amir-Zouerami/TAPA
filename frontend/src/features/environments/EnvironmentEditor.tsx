@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Save, Trash2, Upload, Download, KeyRound } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import type { Environment } from '@/shared/types/domain';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { KeyValueTable } from '@/shared/ui/KeyValueTable';
@@ -31,8 +32,7 @@ interface Revealed {
   value: string;
 }
 
-const BUTTON =
-  'inline-flex items-center gap-1 rounded border border-line px-2.5 py-1 text-xs text-muted hover:bg-sunken focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none';
+const BUTTON = btn.secondarySm;
 
 /**
  * Editor for one environment. Its draft lives in the parent (store) so it is
@@ -101,27 +101,21 @@ export function EnvironmentEditor({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <input
-            type="text"
-            aria-label="Environment name"
-            value={env.name}
-            onChange={(e) => {
-              onChange({ ...env, name: e.target.value });
-            }}
-            className="rounded border border-line bg-canvas px-2.5 py-1 text-sm font-semibold text-ink focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
-          />
-
-          <label className="flex items-center gap-1.5 text-xs text-muted">
+          {env.isGlobal ? (
+            <span className="text-[14px] font-semibold text-ink">
+              {env.name}
+            </span>
+          ) : (
             <input
-              type="checkbox"
-              checked={Boolean(env.isGlobal)}
+              type="text"
+              aria-label="Environment name"
+              value={env.name}
               onChange={(e) => {
-                onChange({ ...env, isGlobal: e.target.checked });
+                onChange({ ...env, name: e.target.value });
               }}
-              className="accent-accent"
+              className="h-9 rounded-lg border border-transparent bg-sunken px-3 text-[14px] font-semibold text-ink outline-none focus:border-accent/60"
             />
-            Global Scope
-          </label>
+          )}
 
           {dirty && (
             <span className="rounded bg-warn-soft px-2 py-0.5 text-[10px] font-medium text-warn-ink">
@@ -133,7 +127,7 @@ export function EnvironmentEditor({
         <div className="flex flex-wrap items-center gap-1.5">
           {!env.isGlobal && !isActive && (
             <button type="button" onClick={onSetActive} className={BUTTON}>
-              Set Active
+              Make this the active environment
             </button>
           )}
 
@@ -165,20 +159,20 @@ export function EnvironmentEditor({
             onClick={() => {
               void onSave().catch(() => undefined);
             }}
-            className="inline-flex items-center gap-1 rounded bg-accent px-3 py-1 text-xs font-semibold text-white hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:outline-none"
+            className={btn.primarySm}
           >
             <Save className="h-3.5 w-3.5" />
             Save
           </button>
 
-          {canDelete && (
+          {canDelete && !env.isGlobal && (
             <button
               type="button"
               aria-label="Delete Environment"
               onClick={() => {
                 setConfirmDelete(true);
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-danger/45 px-2.5 text-[12px] font-semibold text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline-none"
+              className={btn.dangerSm}
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete</span>
@@ -218,7 +212,7 @@ export function EnvironmentEditor({
             <button
               type="button"
               onClick={applyDotEnv}
-              className="rounded bg-accent px-3 py-1 text-xs font-semibold text-white"
+              className={btn.primarySm}
             >
               Apply .env
             </button>
@@ -309,7 +303,11 @@ export function EnvironmentEditor({
         keyPlaceholder="Variable Name"
         valuePlaceholder="Value"
         allowSecretToggle
-        emptyLabel="No variables defined in this environment"
+        emptyLabel={
+          env.isGlobal
+            ? 'No global variables yet. Add one to make it available in every request.'
+            : 'No variables in this environment yet.'
+        }
       />
 
       <p className="flex items-center gap-1 text-[11px] text-subtle">

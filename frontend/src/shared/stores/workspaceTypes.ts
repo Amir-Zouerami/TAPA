@@ -1,3 +1,4 @@
+import type { SettingsPageId } from '@/shared/lib/settingsPages';
 import type { WorkspaceTransport } from '@/shared/ports/transport';
 import type {
   HttpRequest,
@@ -70,6 +71,12 @@ export interface WorkspaceCoreState {
 
 export interface UiState {
   sidebarSection: SidebarSection;
+  /** Which Settings page is showing, so the palette and links can open one directly. */
+  settingsPage: SettingsPageId;
+  /** True while Settings holds edits that were not saved; leaving the page then asks first. */
+  settingsDirty: boolean;
+  /** The page the user tried to go to while Settings had unsaved edits, until they decide. */
+  pendingLeave: SidebarSection | null;
   navHistory: SidebarSection[];
   explorerMode: ExplorerMode;
   zenMode: boolean;
@@ -84,6 +91,12 @@ export interface UiState {
   realtimeTab: RealtimeSubTab;
 
   setSidebarSection: (section: SidebarSection) => void;
+  openSettingsPage: (page: SettingsPageId) => void;
+  setSettingsPage: (page: SettingsPageId) => void;
+  setSettingsDirty: (dirty: boolean) => void;
+  /** Goes where the user was heading before the unsaved-settings question. */
+  confirmLeave: () => void;
+  cancelLeave: () => void;
   goBackPage: () => void;
   setExplorerMode: (mode: ExplorerMode) => void;
   toggleZenMode: () => void;
@@ -129,7 +142,17 @@ export interface TabsState {
 }
 
 export interface ExecutionState {
+  /** The never-saved tab waiting for the user to pick a collection, or null. */
+  savePromptTabId: string | null;
+  /** Saves the active tab; a tab that was never saved asks where it goes first. */
   saveActiveRequest: () => Promise<void>;
+  closeSavePrompt: () => void;
+  /** Files the prompted tab under the chosen collection and folder, then saves it. */
+  saveNewRequestTo: (
+    collectionId: string,
+    folderId: string,
+    name: string,
+  ) => Promise<void>;
   formatActiveBody: () => Promise<void>;
   executeActiveRequest: () => Promise<void>;
   cancelActiveExecution: () => Promise<void>;

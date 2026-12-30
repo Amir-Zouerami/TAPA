@@ -1,5 +1,7 @@
 import { Component, type ReactNode, type ErrorInfo } from 'react';
 
+import { btn } from '@/shared/ui/buttonStyles';
+
 import { TappyMascot } from './TappyMascot';
 
 interface ErrorBoundaryProps {
@@ -44,7 +46,7 @@ export class ErrorBoundary extends Component<
             onClick={() => {
               this.setState({ error: null });
             }}
-            className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+            className={btn.primary}
           >
             Recover View
           </button>

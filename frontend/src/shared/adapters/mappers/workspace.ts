@@ -110,6 +110,20 @@ export function mapExample(ex: DomainModels.RequestExample): RequestExample {
     headers: arr(ex.headers).map(mapKeyValue),
     body: ex.body,
     createdAt: ex.createdAt,
+    statusText: ex.statusText,
+    protocol: ex.protocol,
+    contentType: ex.contentType,
+    cookies: arr(ex.cookies).map(mapKeyValue),
+    sizeBytes: ex.sizeBytes,
+    durationMs: ex.durationMs,
+    request: ex.request
+      ? {
+          method: ex.request.method,
+          url: ex.request.url,
+          headers: arr(ex.request.headers).map(mapKeyValue),
+          body: ex.request.body ?? '',
+        }
+      : undefined,
   };
 }
 
@@ -123,6 +137,20 @@ export function toWailsExample(
     statusCode: ex.statusCode,
     headers: ex.headers.map(toWailsKeyValue),
     body: ex.body,
+    statusText: ex.statusText,
+    protocol: ex.protocol,
+    contentType: ex.contentType,
+    cookies: (ex.cookies ?? []).map(toWailsKeyValue),
+    sizeBytes: ex.sizeBytes,
+    durationMs: ex.durationMs,
+    request: ex.request
+      ? new DomainModels.ExampleRequest({
+          method: ex.request.method,
+          url: ex.request.url,
+          headers: ex.request.headers.map(toWailsKeyValue),
+          body: ex.request.body,
+        })
+      : undefined,
   });
 }
 

@@ -1,7 +1,9 @@
-import { Keyboard } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
+import { SwitchRow } from '@/shared/ui/Switch';
 import { SecretInput } from '@/shared/ui/SecretInput';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { formatChord, chordFromEvent } from '@/shared/lib/keybindings';
 import type {
   ThemeMode,
   ProxyMode,
@@ -46,7 +48,7 @@ export function AppearanceSection({ settings, patch }: SectionProps) {
   return (
     <section className={`flex flex-col gap-6 ${SECTION_CLASS}`}>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <div className="flex flex-col gap-1.5 text-xs">
+        <div className="flex flex-col gap-1.5">
           <span className={LABEL_CLASS}>Theme</span>
           <CustomSelect<ThemeMode>
             ariaLabel="Surface Theme"
@@ -116,7 +118,7 @@ export function AppearanceSection({ settings, patch }: SectionProps) {
 export function TransportSection({ settings, patch }: SectionProps) {
   return (
     <section
-      className={`grid grid-cols-1 gap-4 sm:grid-cols-3 ${SECTION_CLASS}`}
+      className={`grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3 ${SECTION_CLASS}`}
     >
       <NumberField
         label="Max History Entries (default 300)"
@@ -145,8 +147,9 @@ export function TransportSection({ settings, patch }: SectionProps) {
         }}
       />
 
-      <div className="flex flex-col gap-1 text-xs sm:col-span-3">
+      <div className="flex flex-col gap-1.5 sm:col-span-3">
         <span className={LABEL_CLASS}>Proxy</span>
+        <div className="max-w-[360px]">
         <CustomSelect<ProxyMode>
           ariaLabel="Proxy mode"
           value={settings.proxyMode ?? 'system'}
@@ -156,14 +159,15 @@ export function TransportSection({ settings, patch }: SectionProps) {
           }}
           menuMinWidth="260px"
         />
-        <span className="text-[12px] text-muted">
+        </div>
+        <p className="mt-1.5 max-w-[620px] text-[13px] leading-relaxed text-muted">
           {PROXY_HINTS[settings.proxyMode ?? 'system']}
-        </span>
+        </p>
       </div>
 
       {(settings.proxyMode ?? 'system') === 'custom' && (
         <>
-          <div className="flex flex-col gap-1 text-xs sm:col-span-3">
+          <div className="flex flex-col gap-1.5 sm:col-span-3">
             <span className={LABEL_CLASS}>
               Proxy URL (http, https or socks5; may contain credentials)
             </span>
@@ -179,7 +183,7 @@ export function TransportSection({ settings, patch }: SectionProps) {
             />
           </div>
 
-          <label className="flex flex-col gap-1 text-xs sm:col-span-3">
+          <label className="flex flex-col gap-1.5 sm:col-span-3">
             <span className={LABEL_CLASS}>
               Bypass proxy for (comma separated hosts, *.domain, or CIDR)
             </span>
@@ -197,29 +201,24 @@ export function TransportSection({ settings, patch }: SectionProps) {
         </>
       )}
 
-      <label className="flex items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
-          checked={settings.verifySslDefault}
-          onChange={(e) => {
-            patch({ verifySslDefault: e.target.checked });
-          }}
-          className="accent-accent"
-        />
-        Verify SSL certificates by default
-      </label>
-
-      <label className="flex items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      <div className="sm:col-span-3">
+        <SwitchRow
+          label="Follow redirects"
+          description="Redirect hops are shown in the Network tab."
           checked={settings.followRedirects}
-          onChange={(e) => {
-            patch({ followRedirects: e.target.checked });
+          onChange={(followRedirects) => {
+            patch({ followRedirects });
           }}
-          className="accent-accent"
         />
-        Follow HTTP redirects by default
-      </label>
+        <SwitchRow
+          label="Verify TLS certificates"
+          description="Turn off only for local development servers."
+          checked={settings.verifySslDefault}
+          onChange={(verifySslDefault) => {
+            patch({ verifySslDefault });
+          }}
+        />
+      </div>
     </section>
   );
 }
@@ -238,40 +237,90 @@ const PROXY_HINTS: Record<ProxyMode, string> = {
     'Send requests through this proxy. Requests to localhost and loopback addresses are not proxied.',
 };
 
-/** Editable keyboard shortcut list. */
+/** Keyboard shortcut list: press Change, then the new keys. */
 export function KeybindingsSection({ settings, patch }: SectionProps) {
-  return (
-    <section className={SECTION_CLASS}>
-      <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-ink uppercase">
-        <Keyboard className="h-4 w-4 text-accent" />
-        Keyboard Shortcuts (Active Dynamically)
-      </div>
+  const [recording, setRecording] = useState<string | null>(null);
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {settings.keybindings.map((kb) => (
-          <div
-            key={kb.action}
-            className="flex items-center justify-between rounded border border-line/70 bg-canvas px-3 py-1.5 text-xs"
-          >
-            <span className="text-muted">{kb.label}</span>
-            <input
-              type="text"
-              aria-label={`Shortcut for ${kb.label}`}
-              value={kb.shortcut}
-              onChange={(e) => {
-                patch({
-                  keybindings: settings.keybindings.map((item) =>
-                    item.action === kb.action
-                      ? { ...item, shortcut: e.target.value }
-                      : item,
-                  ),
-                });
-              }}
-              className="w-28 rounded border border-line bg-surface px-2 py-0.5 text-center font-mono text-[11px] text-ink focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
-            />
-          </div>
-        ))}
-      </div>
+  useEffect(() => {
+    if (recording === null) return;
+
+    // Tells the global shortcut handler to stand aside while keys are being recorded.
+    document.body.dataset.recordingShortcut = '1';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        setRecording(null);
+        return;
+      }
+
+      const chord = chordFromEvent(e);
+      if (!chord) return;
+
+      patch({
+        keybindings: settings.keybindings.map((item) =>
+          item.action === recording ? { ...item, shortcut: chord } : item,
+        ),
+      });
+      setRecording(null);
+    };
+
+    window.addEventListener('keydown', onKeyDown, { capture: true });
+    return () => {
+      delete document.body.dataset.recordingShortcut;
+      window.removeEventListener('keydown', onKeyDown, { capture: true });
+    };
+  }, [recording, settings.keybindings, patch]);
+
+  return (
+    <section className={`flex flex-col gap-4 ${SECTION_CLASS}`}>
+      <p className="text-[13px] text-muted">
+        Click Change, then press the new keys. Press Esc to cancel.
+      </p>
+      <table className="w-full border-collapse text-[13px]">
+        <thead>
+          <tr>
+            <th className="border-b border-line px-2 py-2 text-left text-[10.5px] font-bold tracking-[0.07em] text-muted uppercase">
+              Action
+            </th>
+            <th className="border-b border-line px-2 py-2 text-left text-[10.5px] font-bold tracking-[0.07em] text-muted uppercase">
+              Shortcut
+            </th>
+            <th className="border-b border-line" />
+          </tr>
+        </thead>
+        <tbody>
+          {settings.keybindings.map((kb) => (
+            <tr key={kb.action} className="hover:bg-sunken/55">
+              <td className="border-b border-line px-2 py-2.5 text-ink">
+                {kb.label}
+              </td>
+              <td className="border-b border-line px-2 py-2.5">
+                {recording === kb.action ? (
+                  <span className="text-[12.5px] text-accent">
+                    Press the new keys…
+                  </span>
+                ) : (
+                  <kbd className="cl-kbd">{formatChord(kb.shortcut)}</kbd>
+                )}
+              </td>
+              <td className="border-b border-line px-2 py-2.5 text-right">
+                <button
+                  type="button"
+                  aria-label={`Change shortcut for ${kb.label}`}
+                  onClick={() => {
+                    setRecording(recording === kb.action ? null : kb.action);
+                  }}
+                  className="inline-flex h-[30px] items-center rounded-[9px] px-3 text-[12px] font-bold text-muted hover:text-ink"
+                >
+                  {recording === kb.action ? 'Cancel' : 'Change'}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }

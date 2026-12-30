@@ -84,6 +84,7 @@ export interface UserSettings {
   verifySslDefault: boolean;
   followRedirects: boolean;
   maxRedirects: number;
+  checkForUpdates: boolean;
   storageBackend: StorageBackend;
   postgresDsn?: string;
   proxyMode?: ProxyMode;
@@ -92,4 +93,37 @@ export interface UserSettings {
   byobSyncUrl?: string;
   agent?: AgentSettings;
   keybindings: Keybinding[];
+}
+
+/** The running TAPA build. */
+export interface AppInfo {
+  version: string;
+  os: string;
+  arch: string;
+}
+
+/** What happened when the user asked to restore from a backup file. */
+export interface RestoreOutcome {
+  /** True when a backup was checked and queued; it replaces the data on the next start. */
+  staged: boolean;
+  file: string;
+}
+
+/** What exporting the keychain secrets wrote. */
+export interface SecretsExportOutcome {
+  /** Where the file went; empty when the user cancelled. */
+  path: string;
+  count: number;
+  missing: number;
+}
+
+/** Outcome of asking the release feed whether a newer TAPA exists. */
+export interface UpdateStatus {
+  current: string;
+  latest: string;
+  available: boolean;
+  /** True when checks are turned off and an automatic check sent nothing. */
+  skipped: boolean;
+  url: string;
+  notes: string;
 }

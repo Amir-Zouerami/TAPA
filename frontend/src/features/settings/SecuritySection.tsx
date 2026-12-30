@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Trash2, RefreshCw, ShieldCheck, ShieldAlert } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
-const btnSecondary =
-  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[12.5px] font-semibold text-ink transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45';
+const btnSecondary = btn.secondarySm;
 
 /** Settings > Security page matching the flat Campfire Lantern inset-divider layout. */
 export function SecuritySection() {
@@ -190,9 +190,11 @@ export function SecuritySection() {
           Safe defaults
         </div>
         <div className="mt-0.5 text-[12.5px] text-muted">
-          Secrets are excluded from <code className="font-mono text-ink">.env</code>{' '}
-          exports by default, scrubbed from history and agent outputs, and
-          never stored in plaintext SQLite rows.
+          Secret values are never written to your database. They live in your
+          operating system's keychain. Exporting a <code className="font-mono text-ink">.env</code>{' '}
+          file leaves secrets out unless you choose to include them, and
+          secrets are masked in request history and in anything an agent can
+          read.
         </div>
       </div>
     </div>

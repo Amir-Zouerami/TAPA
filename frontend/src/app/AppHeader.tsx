@@ -87,10 +87,10 @@ export function AppHeader({
         type="button"
         data-tour="palette"
         onClick={onOpenCommandPalette}
-        className="hidden h-[34px] items-center gap-2 rounded-lg px-3 text-[12.5px] font-semibold text-muted transition-colors hover:bg-sunken hover:text-ink sm:inline-flex"
+        className="hidden h-[34px] items-center gap-2 rounded-lg px-3 text-[12.5px] font-semibold whitespace-nowrap text-muted transition-colors hover:bg-sunken hover:text-ink sm:inline-flex"
       >
         <CommandIcon className="h-3.5 w-3.5" />
-        <span>Search or run a command</span>
+        <span className="hidden md:inline">Search or run a command</span>
         <kbd className="cl-kbd">{kbd('command_palette_alt')}</kbd>
       </button>
 

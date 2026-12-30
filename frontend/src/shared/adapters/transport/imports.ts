@@ -2,6 +2,7 @@ import type { WorkspaceTransport } from '@/shared/ports/transport';
 
 import { mapRequest } from '../mappers/request';
 import { mapSnapshot, mapCollection } from '../mappers/workspace';
+import * as HostService from '../../../../bindings/github.com/Amir-Zouerami/TAPA/internal/services/hostservice';
 import * as StreamService from '../../../../bindings/github.com/Amir-Zouerami/TAPA/internal/services/streamservice';
 import * as ImportExportService from '../../../../bindings/github.com/Amir-Zouerami/TAPA/internal/services/importexportservice';
 import * as WorkspaceDataService from '../../../../bindings/github.com/Amir-Zouerami/TAPA/internal/services/workspacedataservice';
@@ -27,6 +28,9 @@ export const importsTransport: Pick<
   | 'exportCollectionPostman'
   | 'exportCollectionOpenApiYaml'
   | 'exportDatabaseBackup'
+  | 'restoreDatabaseBackup'
+  | 'exportSecretsToFile'
+  | 'openDataFolder'
   | 'exportTapaArchive'
   | 'clearExternalSecretCache'
   | 'importCapturedTraffic'
@@ -93,6 +97,20 @@ export const importsTransport: Pick<
 
   exportDatabaseBackup() {
     return WorkspaceDataService.ExportDatabaseBackup();
+  },
+
+  async restoreDatabaseBackup() {
+    const r = await WorkspaceDataService.RestoreDatabaseBackup();
+    return { staged: r.staged, file: r.file ?? '' };
+  },
+
+  async exportSecretsToFile() {
+    const r = await ImportExportService.ExportSecretsToFile();
+    return { path: r.path ?? '', count: r.count, missing: r.missing };
+  },
+
+  async openDataFolder() {
+    await HostService.OpenDataFolder();
   },
 
   exportTapaArchive() {

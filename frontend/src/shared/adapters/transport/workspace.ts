@@ -59,6 +59,9 @@ export const workspaceTransport: Pick<
   | 'saveSettings'
   | 'listAgentAudit'
   | 'listAgentSessions'
+  | 'getAppInfo'
+  | 'checkForUpdates'
+  | 'openReleasePage'
   | 'testPostgresConnection'
   | 'getSecretStorageStatus'
   | 'listWorkspaceCookies'
@@ -200,6 +203,27 @@ export const workspaceTransport: Pick<
 
   async parseDeepLink(rawUri) {
     return mapDeepLink(await HostService.ParseDeepLink(rawUri));
+  },
+
+  async getAppInfo() {
+    const info = await HostService.GetAppInfo();
+    return { version: info.version, os: info.os, arch: info.arch };
+  },
+
+  async checkForUpdates(manual) {
+    const s = await HostService.CheckForUpdates(manual);
+    return {
+      current: s.current,
+      latest: s.latest ?? '',
+      available: s.available,
+      skipped: s.skipped ?? false,
+      url: s.url ?? '',
+      notes: s.notes ?? '',
+    };
+  },
+
+  async openReleasePage() {
+    await HostService.OpenReleasePage();
   },
 
   async consumePendingLaunchAction() {

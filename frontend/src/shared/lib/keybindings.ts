@@ -401,3 +401,24 @@ export function matchesKeyChord(e: KeyboardEvent, chord: string): boolean {
 
   return eventKey === key;
 }
+
+/**
+ * Turns a key press into a stored chord such as `Mod+Shift+E`, or '' while only
+ * modifier keys are down. The inverse of `matchesKeyChord`.
+ */
+export function chordFromEvent(e: KeyboardEvent): string {
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return '';
+
+  const parts: string[] = [];
+  if (e.ctrlKey || e.metaKey) parts.push('Mod');
+  if (e.altKey) parts.push('Alt');
+  if (e.shiftKey) parts.push('Shift');
+
+  let key = e.key;
+  if (e.code.startsWith('Digit')) key = e.code.slice(5);
+  else if (key.length === 1) key = key.toUpperCase();
+  else if (key === ' ') key = 'Space';
+  parts.push(key);
+
+  return parts.join('+');
+}

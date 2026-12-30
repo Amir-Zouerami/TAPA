@@ -43,56 +43,98 @@ export const createExecutionSlice: StateCreator<
     }
   }
 
-  return {
-    async saveActiveRequest() {
-      const state = get();
-      const { transport, snapshot, showToast } = state;
-      const tab = activeTab(state);
+  /** Writes one tab's request to its collection, after the target was chosen. */
+  async function persistTab(tabId: string): Promise<void> {
+    const state = get();
+    const { transport, snapshot, showToast } = state;
+    const tab = state.tabs.find((t) => t.id === tabId);
 
-      if (!transport || !tab) return;
+    if (!transport || !tab) return;
 
-      const parentCol = snapshot?.collections.find(
-        (c) => c.id === tab.request.collectionId,
+    const parentCol = snapshot?.collections.find(
+      (c) => c.id === tab.request.collectionId,
+    );
+
+    if (parentCol?.syncMode === 'readonly') {
+      showToast(
+        `"${parentCol.name}" is Read-Only (Schematica contract)`,
+        'error',
       );
 
-      if (parentCol?.syncMode === 'readonly') {
-        showToast(
-          `"${parentCol.name}" is Read-Only (Schematica contract)`,
-          'error',
-        );
+      return;
+    }
+
+    if (snapshot && !parentCol) {
+      showToast('Pick an existing collection before saving', 'error');
+
+      return;
+    }
+
+    const requestSent = tab.request;
+
+    try {
+      const saved = await transport.saveRequest(requestSent);
+
+      patchTab(tab.id, (t) =>
+        // Preserve edits typed while saveRequest was in flight.
+        t.request !== requestSent
+          ? { ...t, dirty: true, isNew: false, orphaned: false }
+          : {
+              ...t,
+              request: saved,
+              dirty: false,
+              isNew: false,
+              orphaned: false,
+            },
+      );
+
+      await get().refreshSnapshot();
+      showToast(`Saved "${saved.name}"`, 'success');
+    } catch (err) {
+      showToast(errorMessage(err, 'Failed to save request'), 'error');
+    }
+  }
+
+  return {
+    savePromptTabId: null,
+
+    async saveActiveRequest() {
+      const state = get();
+      const tab = activeTab(state);
+
+      if (!state.transport || !tab) return;
+
+      // A request that was never saved has no home yet: ask where it goes.
+      if (tab.isNew && state.snapshot) {
+        set({ savePromptTabId: tab.id });
 
         return;
       }
 
-      if (snapshot && !parentCol) {
-        showToast('Pick an existing collection before saving', 'error');
+      await persistTab(tab.id);
+    },
 
-        return;
-      }
+    closeSavePrompt() {
+      set({ savePromptTabId: null });
+    },
 
-      const requestSent = tab.request;
+    async saveNewRequestTo(collectionId, folderId, name) {
+      const tabId = get().savePromptTabId;
 
-      try {
-        const saved = await transport.saveRequest(requestSent);
+      set({ savePromptTabId: null });
+      if (!tabId) return;
 
-        patchTab(tab.id, (t) =>
-          // Preserve edits typed while saveRequest was in flight.
-          t.request !== requestSent
-            ? { ...t, dirty: true, isNew: false, orphaned: false }
-            : {
-                ...t,
-                request: saved,
-                dirty: false,
-                isNew: false,
-                orphaned: false,
-              },
-        );
+      patchTab(tabId, (t) => ({
+        ...t,
+        request: {
+          ...t.request,
+          collectionId,
+          folderId,
+          name: name.trim() || t.request.name,
+        },
+      }));
 
-        await get().refreshSnapshot();
-        showToast(`Saved "${saved.name}"`, 'success');
-      } catch (err) {
-        showToast(errorMessage(err, 'Failed to save request'), 'error');
-      }
+      await persistTab(tabId);
     },
 
     async formatActiveBody() {

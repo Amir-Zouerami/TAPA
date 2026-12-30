@@ -1,85 +1,22 @@
-import { useState } from 'react';
 import { Save } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
+import { SETTINGS_PAGES } from '@/shared/lib/settingsPages';
 import { DEFAULT_AGENT_SETTINGS } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
+import { HelpSection } from './HelpSection';
+import { errorMessage } from './settingsLogic';
 import { AgentsSection } from './AgentsSection';
 import { SecuritySection } from './SecuritySection';
-import { applyEdits, errorMessage } from './settingsLogic';
-import { useSettingsDraftStore } from './useSettingsDraftStore';
+import { WorkspaceSection } from './WorkspaceSection';
+import { useDraftSettings, saveSettingsDraft } from './useSettingsSave';
 import {
   TransportSection,
   AppearanceSection,
   KeybindingsSection,
   StorageSyncSection,
 } from './SettingsSections';
-
-type SettingsPageId =
-  | 'appearance'
-  | 'requests'
-  | 'workspace'
-  | 'storage'
-  | 'keybindings'
-  | 'security'
-  | 'agents'
-  | 'help';
-
-const SETTINGS_PAGES: ReadonlyArray<{
-  id: SettingsPageId;
-  label: string;
-  eyebrow: string;
-  description: string;
-}> = [
-  {
-    id: 'appearance',
-    label: 'Appearance',
-    eyebrow: 'Settings',
-    description: 'Theme, accent colour, and font sizes.',
-  },
-  {
-    id: 'requests',
-    label: 'Requests',
-    eyebrow: 'Settings',
-    description: 'Default timeouts, redirects, TLS verification, proxy, and history cap.',
-  },
-  {
-    id: 'workspace',
-    label: 'Workspace',
-    eyebrow: 'Settings',
-    description: 'Active workspace details and colour settings.',
-  },
-  {
-    id: 'storage',
-    label: 'Storage & history',
-    eyebrow: 'Settings',
-    description: 'Choose SQLite or PostgreSQL and configure encrypted BYOB sync.',
-  },
-  {
-    id: 'keybindings',
-    label: 'Keyboard shortcuts',
-    eyebrow: 'Settings',
-    description: 'Customize VS Code-style chords across TAPA.',
-  },
-  {
-    id: 'security',
-    label: 'Security',
-    eyebrow: 'Settings',
-    description: 'How secrets and credentials are stored on this machine.',
-  },
-  {
-    id: 'agents',
-    label: 'Agents (MCP)',
-    eyebrow: 'Settings',
-    description: 'What external agents may do in TAPA.',
-  },
-  {
-    id: 'help',
-    label: 'Help & about',
-    eyebrow: 'Support',
-    description: 'Documentation, version info, and guided tour.',
-  },
-];
 
 /**
  * Split-page Preferences matching Campfire Lantern 2.0: left section list,
@@ -88,47 +25,32 @@ const SETTINGS_PAGES: ReadonlyArray<{
 export function SettingsView() {
   const snapshot = useWorkspaceStore((s) => s.snapshot);
   const transport = useWorkspaceStore((s) => s.transport);
-  const refreshSnapshot = useWorkspaceStore((s) => s.refreshSnapshot);
   const showToast = useWorkspaceStore((s) => s.showToast);
-  const setSidebarSection = useWorkspaceStore((s) => s.setSidebarSection);
+  const activePage = useWorkspaceStore((s) => s.settingsPage);
+  const setActivePage = useWorkspaceStore((s) => s.setSettingsPage);
 
-  const draft = useSettingsDraftStore();
-  const [activePage, setActivePage] = useState<SettingsPageId>('appearance');
+  const { settings, changes, draft } = useDraftSettings();
+  const refreshSnapshot = useWorkspaceStore((s) => s.refreshSnapshot);
+  const setSettingsDirty = useWorkspaceStore((s) => s.setSettingsDirty);
   const [pgStatus, setPgStatus] = useState<string | null>(null);
 
-  if (!snapshot) return null;
+  const dirty = changes.length > 0;
 
-  const settings = applyEdits(snapshot.settings, draft.edits);
-  const dirty =
-    Object.keys(draft.edits).length > 0 ||
-    draft.byobToken !== '' ||
-    draft.byobPassphrase !== '' ||
-    draft.clearByobToken ||
-    draft.clearByobPassphrase;
+  // Tells the app there are unsaved settings, so leaving this page asks first.
+  useEffect(() => {
+    setSettingsDirty(dirty);
+  }, [dirty, setSettingsDirty]);
+  useEffect(
+    () => () => {
+      setSettingsDirty(false);
+    },
+    [setSettingsDirty],
+  );
+
+  if (!snapshot || !settings) return null;
 
   const handleSave = async () => {
-    if (!transport) return;
-
-    try {
-      if (draft.clearByobToken) {
-        await transport.setByobToken('');
-      } else if (draft.byobToken.trim()) {
-        await transport.setByobToken(draft.byobToken.trim());
-      }
-
-      if (draft.clearByobPassphrase) {
-        await transport.setByobPassphrase('');
-      } else if (draft.byobPassphrase.trim()) {
-        await transport.setByobPassphrase(draft.byobPassphrase.trim());
-      }
-
-      await transport.saveSettings(settings);
-      await refreshSnapshot();
-      draft.reset();
-      showToast('Preferences saved', 'success');
-    } catch (err) {
-      showToast(errorMessage(err, 'Failed to save settings'), 'error');
-    }
+    await saveSettingsDraft();
   };
 
   const handleDisableAgentsNow = async () => {
@@ -248,18 +170,7 @@ export function SettingsView() {
             <TransportSection settings={settings} patch={draft.patch} />
           )}
 
-          {activePage === 'workspace' && (
-            <div className="space-y-4 text-[14px] text-muted">
-              <p>
-                Active workspace:{' '}
-                <strong className="text-ink">Default Workspace</strong>.
-              </p>
-              <p>
-                Multi-workspace switching and per-workspace colour tinting for
-                the status bar are scheduled for Phase 3.
-              </p>
-            </div>
-          )}
+          {activePage === 'workspace' && <WorkspaceSection />}
 
           {activePage === 'storage' && (
             <StorageSyncSection
@@ -297,36 +208,7 @@ export function SettingsView() {
           )}
 
           {activePage === 'help' && (
-            <div className="space-y-5">
-              <div>
-                <h2 className="text-[16px] font-extrabold text-ink">
-                  TAPA — The Actual Postman Alternative
-                </h2>
-                <p className="mt-1 text-[13.5px] text-muted">
-                  Your APIs. Your machine. Local-first HTTP and realtime client.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.dispatchEvent(new CustomEvent('tapa:replay-welcome'));
-                  }}
-                  className="h-9 rounded-[9px] border border-line-strong px-4 text-[13px] font-semibold text-ink hover:bg-sunken"
-                >
-                  Replay welcome tour
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSidebarSection('guide');
-                  }}
-                  className="h-9 rounded-[9px] border border-line-strong px-4 text-[13px] font-semibold text-ink hover:bg-sunken"
-                >
-                  Open Guide
-                </button>
-              </div>
-            </div>
+            <HelpSection settings={settings} patch={draft.patch} />
           )}
         </div>
       </div>

@@ -61,3 +61,34 @@ export function getShikiHighlighter(): Promise<HighlighterCore> {
 
   return highlighterPromise;
 }
+
+/**
+ * A line or two per language. Highlighting it once makes Shiki compile that
+ * language's grammar, which is the slow part of the first real highlight.
+ */
+const WARM_UP_SAMPLES: Record<TapaCodeLang, string> = {
+  json: '{"id": 1, "name": "tapa", "ok": true, "tags": [null, 2.5]}',
+  xml: '<?xml version="1.0"?><root a="1"><item>text</item></root>',
+  html: '<!doctype html><html><body><p class="x">hi</p></body></html>',
+  yaml: 'name: tapa\nitems:\n  - 1\n  - two\n',
+  bash: "curl -X POST 'https://example.com' -H 'A: b' -d '{}'",
+  javascript:
+    "fetch('https://example.com', { method: 'POST', headers: { a: 'b' } }).then((r) => r.json());",
+  typescript: 'const n: number = 1;\nfunction f(a: string): void {}',
+  go: 'package main\nfunc main() { client := &http.Client{} }',
+  csharp: 'var client = new HttpClient();\nawait client.GetAsync("x");',
+  python: 'import requests\nr = requests.get("https://example.com")',
+  rust: 'fn main() { let c = reqwest::Client::new(); }',
+};
+
+export const WARM_UP_LANGS = Object.keys(WARM_UP_SAMPLES) as TapaCodeLang[];
+
+/** Creates the highlighter (once) and compiles one language's grammar. */
+export async function warmUpLanguage(lang: TapaCodeLang): Promise<void> {
+  const highlighter = await getShikiHighlighter();
+
+  highlighter.codeToHtml(WARM_UP_SAMPLES[lang], {
+    lang,
+    theme: 'lantern-dark',
+  });
+}

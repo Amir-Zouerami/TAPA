@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import { isKeychainValue } from '@/shared/lib/secrets';
 
 interface SecretInputProps {
@@ -48,7 +49,7 @@ export function SecretInput({
             onChange('');
           }}
           aria-label={`Replace stored ${ariaLabel}`}
-          className="rounded border border-line px-2 py-1 text-[11px] text-muted hover:bg-sunken hover:text-ink focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
+          className={btn.secondarySm}
         >
           Replace
         </button>

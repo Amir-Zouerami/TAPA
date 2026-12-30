@@ -83,6 +83,18 @@ function withQueryParams(request: HttpRequest): HttpRequest {
  */
 const MAX_CLOSED_TABS = 15;
 
+/**
+ * Where a tab action sends the user: the workbench. From Settings with unsaved
+ * edits it only raises the "save changes?" question and leaves the page alone.
+ */
+function toWorkbench(s: WorkspaceState): Partial<WorkspaceState> {
+  if (s.sidebarSection === 'settings' && s.settingsDirty) {
+    return { pendingLeave: 'collections', zenMode: false };
+  }
+
+  return { sidebarSection: 'collections', zenMode: false };
+}
+
 export const createTabsSlice: StateCreator<
   WorkspaceState,
   [],
@@ -102,7 +114,7 @@ export const createTabsSlice: StateCreator<
     const isSaved = snapshot?.requests.some((r) => r.id === request.id);
 
     set((s) => {
-      const chrome = { sidebarSection: 'collections', zenMode: false } as const;
+      const chrome = toWorkbench(s);
 
       if (s.tabs.some((t) => t.id === request.id)) {
         return { activeTabId: request.id, ...chrome };
@@ -137,8 +149,7 @@ export const createTabsSlice: StateCreator<
     set((s) => ({
       tabs: [...s.tabs, newTab(blank, { dirty: true, isNew: true })],
       activeTabId: blank.id,
-      sidebarSection: 'collections',
-      zenMode: false,
+      ...toWorkbench(s),
     }));
   },
 
@@ -215,8 +226,7 @@ export const createTabsSlice: StateCreator<
         return {
           closedTabs: remainingClosed,
           activeTabId: last.id,
-          sidebarSection: 'collections',
-          zenMode: false,
+          ...toWorkbench(s),
         };
       }
 
@@ -224,8 +234,7 @@ export const createTabsSlice: StateCreator<
         tabs: [...s.tabs, last],
         closedTabs: remainingClosed,
         activeTabId: last.id,
-        sidebarSection: 'collections',
-        zenMode: false,
+        ...toWorkbench(s),
       };
     });
   },
@@ -243,8 +252,7 @@ export const createTabsSlice: StateCreator<
 
       return {
         activeTabId: next.id,
-        sidebarSection: 'collections',
-        zenMode: false,
+        ...toWorkbench(s),
       };
     });
   },
@@ -257,8 +265,7 @@ export const createTabsSlice: StateCreator<
 
       return {
         activeTabId: target.id,
-        sidebarSection: 'collections',
-        zenMode: false,
+        ...toWorkbench(s),
       };
     });
   },

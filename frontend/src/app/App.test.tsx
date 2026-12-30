@@ -60,6 +60,7 @@ const sampleSettings: UserSettings = {
   verifySslDefault: true,
   followRedirects: true,
   maxRedirects: 10,
+  checkForUpdates: true,
   storageBackend: 'sqlite',
   keybindings: [],
 };
@@ -171,6 +172,10 @@ function createMockTransport(): WorkspaceTransport {
     getSecretStorageStatus: () =>
       Promise.resolve({ degraded: false, message: '' }),
     exportDatabaseBackup: () => Promise.resolve('/tmp/backup.sqlite'),
+    restoreDatabaseBackup: () => Promise.resolve({ staged: false, file: '' }),
+    exportSecretsToFile: () =>
+      Promise.resolve({ path: '', count: 0, missing: 0 }),
+    openDataFolder: () => Promise.resolve(),
     importWsdlFile: () => Promise.resolve(sampleCollection),
     importWsdlUrl: () => Promise.resolve(sampleCollection),
     connectSocketIo: () =>
@@ -349,6 +354,18 @@ function createMockTransport(): WorkspaceTransport {
       Promise.resolve({ running: false, port: 8888, baseUrl: '', entries: [] }),
     importCapturedTraffic: () => Promise.resolve(0),
     consumePendingLaunchAction: () => Promise.resolve({ kind: 'none' }),
+    getAppInfo: () =>
+      Promise.resolve({ version: '1.0.0', os: 'linux', arch: 'amd64' }),
+    checkForUpdates: () =>
+      Promise.resolve({
+        current: '1.0.0',
+        latest: '',
+        available: false,
+        skipped: true,
+        url: '',
+        notes: '',
+      }),
+    openReleasePage: () => Promise.resolve(),
     startOAuth2Pkce: () => Promise.resolve('mock-pkce-token'),
     introspectGraphql: () =>
       Promise.resolve({ queryType: 'Query', mutationType: '', types: [] }),
