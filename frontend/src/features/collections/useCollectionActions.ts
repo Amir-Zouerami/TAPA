@@ -13,16 +13,9 @@ import { SAFE_METHODS } from './constants';
 import { useCollectionsUi } from './useCollectionsUi';
 import { nextCollectionName, collectFolderSubtreeIds } from './treeIndex';
 
-/** Count of open tabs with unsaved edits among the given request ids. */
-function countDirtyTabs(match: (req: HttpRequest) => boolean): number {
-  return useWorkspaceStore
-    .getState()
-    .tabs.filter((t) => t.dirty && match(t.request)).length;
-}
-
 /**
- * Mutations behind the collections explorer: create, delete (two-click
- * confirm), rename, move, auto-sync and run. Deletes hit the backend first and
+ * Mutations behind the collections explorer: create, delete (the
+ * rows ask first), rename, move, auto-sync and run. Deletes hit the backend first and
  * only then close tabs, so a failed delete never discards unsaved edits.
  */
 export function useCollectionActions() {
@@ -43,26 +36,10 @@ export function useCollectionActions() {
   const markAutoSynced = useCollectionsUi((s) => s.markAutoSynced);
   const setColStale = useCollectionsUi((s) => s.setColStale);
 
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [runningColId, setRunningColId] = useState<string | null>(null);
   const [runReport, setRunReport] = useState<CollectionRunReport | null>(null);
   const syncingRef = useRef(new Set<string>());
   const runIdRef = useRef<string | null>(null);
-
-  /** Returns true once the user has confirmed (second click). */
-  const confirmOnSecondClick = (id: string, dirtyWarning: string | null) => {
-    if (confirmDeleteId === id) {
-      setConfirmDeleteId(null);
-
-      return true;
-    }
-
-    setConfirmDeleteId(id);
-
-    if (dirtyWarning) showToast(dirtyWarning, 'info');
-
-    return false;
-  };
 
   const createCollection = async () => {
     if (!transport || !snapshot) return;
@@ -175,14 +152,6 @@ export function useCollectionActions() {
   const deleteCollection = async (col: Collection) => {
     if (!transport) return;
 
-    const dirty = countDirtyTabs((r) => r.collectionId === col.id);
-    const warning =
-      dirty > 0
-        ? `${String(dirty)} open tab(s) with unsaved changes will be discarded. Click delete again to confirm.`
-        : null;
-
-    if (!confirmOnSecondClick(col.id, warning)) return;
-
     try {
       await transport.deleteCollection(col.id);
 
@@ -200,14 +169,6 @@ export function useCollectionActions() {
   const deleteRequest = async (req: HttpRequest) => {
     if (!transport) return;
 
-    const dirty = countDirtyTabs((r) => r.id === req.id);
-    const warning =
-      dirty > 0
-        ? 'This request has unsaved changes that will be discarded. Click delete again to confirm.'
-        : null;
-
-    if (!confirmOnSecondClick(req.id, warning)) return;
-
     try {
       await transport.deleteRequest(req.id);
       closeTabIfPresent(req.id);
@@ -219,8 +180,6 @@ export function useCollectionActions() {
 
   const deleteFolder = async (folder: Folder) => {
     if (!transport || !snapshot) return;
-
-    if (!confirmOnSecondClick(folder.id, null)) return;
 
     // Nested folders go with it, so open tabs must drop every stale folderId.
     const removedIds = collectFolderSubtreeIds(snapshot.folders, folder.id);
@@ -245,6 +204,41 @@ export function useCollectionActions() {
       await refreshSnapshot();
     } catch (err) {
       showToast(errorMessage(err, 'Failed to rename folder'), 'error');
+    }
+  };
+
+  const renameCollection = async (col: Collection, name: string) => {
+    const nextName = name.trim();
+
+    if (!transport || !nextName || nextName === col.name) return;
+
+    try {
+      await transport.saveCollection({ ...col, name: nextName });
+      await refreshSnapshot();
+    } catch (err) {
+      showToast(errorMessage(err, 'Failed to rename collection'), 'error');
+    }
+  };
+
+  const renameRequest = async (req: HttpRequest, name: string) => {
+    const nextName = name.trim();
+
+    if (!transport || !nextName || nextName === req.name) return;
+
+    if (isReadOnly(req.collectionId)) {
+      showToast(
+        'This collection is read-only, so its requests cannot be renamed.',
+        'error',
+      );
+
+      return;
+    }
+
+    try {
+      await transport.saveRequest({ ...req, name: nextName });
+      await refreshSnapshot();
+    } catch (err) {
+      showToast(errorMessage(err, 'Failed to rename request'), 'error');
     }
   };
 
@@ -394,10 +388,6 @@ export function useCollectionActions() {
   };
 
   return {
-    confirmDeleteId,
-    clearConfirm: (id: string) => {
-      if (confirmDeleteId === id) setConfirmDeleteId(null);
-    },
     runningColId,
     runReport,
     closeRunReport: () => {
@@ -412,6 +402,8 @@ export function useCollectionActions() {
     deleteRequest,
     deleteFolder,
     renameFolder,
+    renameCollection,
+    renameRequest,
     dropRequest,
     toggleCollection,
     runCollection,

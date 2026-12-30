@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { CloudUpload, CloudDownload } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import type { SyncConflict } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { useAsyncAction } from './useAsyncAction';
 import { OK_TEXT, WARN_TEXT, SECTION_CARD, PRIMARY_BUTTON } from './styles';
 
-const OUTLINE_BUTTON =
-  'rounded border border-line px-3 py-1.5 text-xs hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50';
+const OUTLINE_BUTTON = btn.secondarySm;
 
 function isSameConflict(a: SyncConflict, b: SyncConflict) {
   return a.entityType === b.entityType && a.entityId === b.entityId;
@@ -121,7 +121,7 @@ export function ByobSyncSection() {
             type="button"
             disabled={pending}
             onClick={pull}
-            className={`inline-flex items-center gap-1.5 text-muted ${OUTLINE_BUTTON}`}
+            className={OUTLINE_BUTTON}
           >
             <CloudDownload className="h-3.5 w-3.5" />
             Pull
@@ -131,7 +131,7 @@ export function ByobSyncSection() {
             type="button"
             disabled={pending}
             onClick={push}
-            className={`inline-flex items-center gap-1.5 ${PRIMARY_BUTTON}`}
+            className={PRIMARY_BUTTON}
           >
             <CloudUpload className="h-3.5 w-3.5" />
             Push
@@ -181,7 +181,7 @@ export function ByobSyncSection() {
                       onClick={() => {
                         resolve(c, 'local');
                       }}
-                      className={`${OUTLINE_BUTTON} px-2 py-1 text-[11px] ${OK_TEXT}`}
+                      className={`${OUTLINE_BUTTON} ${OK_TEXT}`}
                     >
                       Keep Local
                     </button>
@@ -192,7 +192,7 @@ export function ByobSyncSection() {
                       onClick={() => {
                         resolve(c, 'remote');
                       }}
-                      className={`${OUTLINE_BUTTON} px-2 py-1 text-[11px] ${WARN_TEXT}`}
+                      className={`${OUTLINE_BUTTON} ${WARN_TEXT}`}
                     >
                       Take Remote
                     </button>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyRound } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import { errorMessage } from '@/shared/lib/errors';
 import { SecretInput } from '@/shared/ui/SecretInput';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
@@ -228,7 +229,7 @@ export function RequestAuthPanel({
               onClick={() => {
                 void handleStartPkce();
               }}
-              className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-3 py-1.5 font-medium text-ink hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40"
+              className={btn.secondary}
             >
               <KeyRound className={`h-3.5 w-3.5 ${toneText.warn}`} />
               {pkceBusy

@@ -213,7 +213,7 @@ export function ImportExportSection() {
             accept=".json,.yaml,.yml"
             disabled={pending}
             onFile={importOpenApiFile}
-            className="inline-flex items-center gap-2 rounded-md border border-line bg-sunken px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+            className={SECONDARY_BUTTON}
           >
             <FolderDown className="h-3.5 w-3.5" />
             Upload OpenAPI JSON / YAML
@@ -278,7 +278,7 @@ export function ImportExportSection() {
               onFile={(file) => {
                 importExtraFile(kind, file);
               }}
-              className="rounded border border-line bg-canvas px-2.5 py-1 text-muted hover:border-accent"
+              className={CHIP_BUTTON}
             >
               {label}
             </FilePickerButton>

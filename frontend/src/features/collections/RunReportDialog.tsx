@@ -1,3 +1,4 @@
+import { btn } from '@/shared/ui/buttonStyles';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
 import { ModalDialog } from '@/shared/ui/ModalDialog';
 import { AssertionRow } from '@/shared/ui/AssertionList';
@@ -50,11 +51,7 @@ export function RunReportDialog({ report, onClose }: RunReportDialogProps) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-md border border-line px-2.5 py-1 text-xs text-muted hover:bg-sunken"
-        >
+        <button type="button" onClick={onClose} className={btn.secondary}>
           Close
         </button>
       </div>
@@ -65,51 +62,54 @@ export function RunReportDialog({ report, onClose }: RunReportDialogProps) {
             key={`${String(item.iteration ?? 0)}:${item.requestId}`}
             className="rounded-md border border-line bg-canvas px-3 py-2 text-xs"
           >
-          <div className="flex items-center justify-between">
-            <div className="flex min-w-0 items-center gap-2">
-              {item.iteration !== undefined && (
-                <span
-                  className="shrink-0 rounded bg-sunken px-1.5 py-0.5 font-mono text-[10px] text-muted"
-                  title={`Data row ${String(item.iteration)}`}
-                >
-                  #{item.iteration}
+            <div className="flex items-center justify-between">
+              <div className="flex min-w-0 items-center gap-2">
+                {item.iteration !== undefined && (
+                  <span
+                    className="shrink-0 rounded bg-sunken px-1.5 py-0.5 font-mono text-[10px] text-muted"
+                    title={`Data row ${String(item.iteration)}`}
+                  >
+                    #{item.iteration}
+                  </span>
+                )}
+                <MethodBadge method={item.method} compact />
+                <span className="truncate font-medium text-ink">
+                  {item.requestName}
                 </span>
-              )}
-              <MethodBadge method={item.method} compact />
-              <span className="truncate font-medium text-ink">
-                {item.requestName}
-              </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-3 font-mono">
+                {item.error ? (
+                  <span className="text-danger-ink">{item.error}</span>
+                ) : (
+                  <>
+                    <span className={statusTone(item.statusCode)}>
+                      {item.statusCode}
+                    </span>
+                    <span className="text-subtle">
+                      {item.durationMs.toFixed(0)} ms
+                    </span>
+                    <span className="text-muted">
+                      {item.passedAssertions}/
+                      {item.passedAssertions + item.failedAssertions}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3 font-mono">
-              {item.error ? (
-                <span className="text-danger-ink">{item.error}</span>
-              ) : (
-                <>
-                  <span className={statusTone(item.statusCode)}>
-                    {item.statusCode}
-                  </span>
-                  <span className="text-subtle">
-                    {item.durationMs.toFixed(0)} ms
-                  </span>
-                  <span className="text-muted">
-                    {item.passedAssertions}/
-                    {item.passedAssertions + item.failedAssertions}
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-
-          {item.assertions.some((a) => !a.passed) && (
-            <div className="mt-1 flex flex-col divide-y divide-line border-t border-line">
-              {item.assertions
-                .filter((a) => !a.passed)
-                .map((a, i) => (
-                  <AssertionRow key={`${a.name}-${String(i)}`} assertion={a} />
-                ))}
-            </div>
-          )}
+            {item.assertions.some((a) => !a.passed) && (
+              <div className="mt-1 flex flex-col divide-y divide-line border-t border-line">
+                {item.assertions
+                  .filter((a) => !a.passed)
+                  .map((a, i) => (
+                    <AssertionRow
+                      key={`${a.name}-${String(i)}`}
+                      assertion={a}
+                    />
+                  ))}
+              </div>
+            )}
           </div>
         ))}
       </div>

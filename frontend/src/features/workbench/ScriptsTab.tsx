@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 
+import { chip } from '@/shared/ui/buttonStyles';
 import type { HttpRequest } from '@/shared/types/domain';
 import { LazyCodeEditor } from '@/shared/ui/LazyCodeEditor';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
@@ -132,7 +133,7 @@ export function ScriptsTab({ request, theme, fontSize }: ScriptsTabProps) {
                   onClick={() => {
                     setView(v);
                   }}
-                  className={`rounded-md px-3 py-1 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${view === v ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
+                  className={chip(view === v)}
                 >
                   {v === 'builder' ? 'Builder' : 'Code'}
                 </button>

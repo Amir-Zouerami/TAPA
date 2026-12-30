@@ -4,6 +4,8 @@ import { errorMessage } from '@/shared/lib/errors';
 import type { ExecutionResult } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
+import { useExamplePromptStore } from './examplePromptStore';
+
 /**
  * Save, delete and push actions for saved response examples. `busy` blocks
  * re-entry so a double click cannot create duplicates.
@@ -34,7 +36,8 @@ export function useExamplesActions(requestId: string, collectionId: string) {
     }
   };
 
-  const saveExample = async (res: ExecutionResult) => {
+  /** Starts saving: after the binary/truncated warning, asks the user to name the example. */
+  const saveExample = (res: ExecutionResult) => {
     if (res.isBinary || res.bodyTruncated) {
       const what = res.isBinary ? 'binary placeholder' : 'truncated body';
 
@@ -43,23 +46,7 @@ export function useExamplesActions(requestId: string, collectionId: string) {
       }
     }
 
-    await guarded(
-      async () => {
-        await transport?.saveExample({
-          id: '',
-          requestId,
-          name: `${String(res.statusCode)} Example`,
-          statusCode: res.statusCode,
-          headers: res.headers,
-          body: res.body,
-          createdAt: new Date().toISOString(),
-        });
-        await refreshSnapshot();
-      },
-      'Saved response example',
-      'success',
-      'Failed to save example',
-    );
+    useExamplePromptStore.getState().ask({ result: res, requestId });
   };
 
   const deleteExample = (exampleId: string) =>

@@ -1,10 +1,11 @@
+import { chip } from '@/shared/ui/buttonStyles';
 import { ModalDialog } from '@/shared/ui/ModalDialog';
 import { CodeHighlight } from '@/shared/ui/CodeHighlight';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { CODEGEN_TARGETS } from './constants';
-import { focusRing, buttonPrimary, buttonSecondary } from './styles';
+import { buttonPrimary, buttonSecondary } from './styles';
 
 interface CodegenDialogProps {
   target: string;
@@ -65,11 +66,7 @@ export function CodegenDialog({
               onClick={() => {
                 onSelectTarget(t.id);
               }}
-              className={`rounded px-2.5 py-1 text-xs ${focusRing} ${
-                target === t.id
-                  ? 'bg-accent font-semibold text-on-accent'
-                  : 'text-muted hover:bg-sunken'
-              }`}
+              className={chip(target === t.id)}
             >
               {t.label}
             </button>

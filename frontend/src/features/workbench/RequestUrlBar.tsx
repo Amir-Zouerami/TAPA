@@ -189,7 +189,7 @@ export function RequestUrlBar({
                 : 'Send the request first to save an example'
             }
             onClick={() => {
-              if (tab.result) void saveExample(tab.result);
+              if (tab.result) saveExample(tab.result);
             }}
             className={buttonSecondary}
             aria-label="Save example"

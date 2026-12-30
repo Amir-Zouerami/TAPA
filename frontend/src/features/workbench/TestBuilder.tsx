@@ -1,5 +1,6 @@
 import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 
+import { Switch } from '@/shared/ui/Switch';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import type { ResponseField } from '@/shared/lib/responseSchema';
 import {
@@ -186,20 +187,13 @@ function TestRow({ test, fields, canUp, canDown, onEdit, onMove, onDelete }: Tes
   return (
     <li className={`flex flex-col gap-2 py-3 ${test.enabled ? '' : 'opacity-60'}`}>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={test.enabled}
-          aria-label={`${test.enabled ? 'Disable' : 'Enable'} test ${label}`}
-          onClick={() => {
-            onEdit((t) => ({ ...t, enabled: !t.enabled }));
+        <Switch
+          checked={test.enabled}
+          label={`${test.enabled ? 'Disable' : 'Enable'} test ${label}`}
+          onChange={(enabled) => {
+            onEdit((t) => ({ ...t, enabled }));
           }}
-          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${test.enabled ? 'bg-accent' : 'bg-line-strong'}`}
-        >
-          <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${test.enabled ? 'left-[18px]' : 'left-0.5'}`}
-          />
-        </button>
+        />
 
         <input
           type="text"

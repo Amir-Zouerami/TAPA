@@ -1,21 +1,24 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
+  Copy,
   Plus,
   Pencil,
+  Trash2,
   ChevronDown,
   ChevronRight,
   Folder as FolderIcon,
 } from 'lucide-react';
 
 import { MethodBadge } from '@/shared/ui/MethodBadge';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { RowMenu, type RowMenuItem } from '@/shared/ui/RowMenu';
 import type { Folder, HttpRequest } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
-import { RowDeleteButton } from './RowDeleteButton';
+import { RowActions } from './RowActions';
+import { InlineRename } from './InlineRename';
 import { useCollectionsUi } from './useCollectionsUi';
-import { RowDuplicateButton } from './RowDuplicateButton';
 import type { CollectionActions } from './useCollectionActions';
-import { ROW_ACTION_BUTTON, ROW_ACTION_REVEAL } from './constants';
 import { getChildren, matchesQuery, type TreeIndex } from './treeIndex';
 
 interface FolderBranchProps {
@@ -75,22 +78,42 @@ function FolderNode({ folder, index, colId, query, actions }: FolderNodeProps) {
   const dragging = useCollectionsUi((s) => s.draggingReqId);
 
   const [renaming, setRenaming] = useState(false);
-  const [draftName, setDraftName] = useState(folder.name);
-  const cancelledRef = useRef(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const isOpen = expanded ?? Boolean(query);
 
-  const finishRename = (save: boolean) => {
-    // Escape unmounts the input, which can fire blur; the ref keeps that blur
-    // from saving a rename the user just cancelled.
-    if (!renaming) return;
-
-    setRenaming(false);
-
-    if (save && !cancelledRef.current) {
-      void actions.renameFolder(folder, draftName);
-    }
-  };
+  const menuItems: RowMenuItem[] = [
+    {
+      label: 'Rename',
+      icon: <Pencil className="h-3.5 w-3.5" />,
+      onSelect: () => {
+        setRenaming(true);
+      },
+    },
+    {
+      label: 'New request in folder',
+      icon: <Plus className="h-3.5 w-3.5" />,
+      onSelect: () => {
+        createBlankTab(colId, folder.id);
+      },
+    },
+    {
+      label: 'Duplicate',
+      icon: <Copy className="h-3.5 w-3.5" />,
+      separated: true,
+      onSelect: () => {
+        void actions.duplicateFolder(folder);
+      },
+    },
+    {
+      label: 'Delete',
+      icon: <Trash2 className="h-3.5 w-3.5" />,
+      danger: true,
+      onSelect: () => {
+        setConfirmDelete(true);
+      },
+    },
+  ];
 
   return (
     <div
@@ -103,38 +126,32 @@ function FolderNode({ folder, index, colId, query, actions }: FolderNodeProps) {
         void actions.dropRequest(colId, folder.id);
       }}
     >
-      <div className="group flex items-center gap-1 rounded px-1.5 py-1 text-xs hover:bg-sunken/60">
+      <div className="group relative flex items-center gap-1 rounded px-1.5 py-1 text-xs hover:bg-sunken/60">
         {renaming ? (
           <div className="flex min-w-0 flex-1 items-center gap-1.5">
             <FolderIcon className="h-3.5 w-3.5 shrink-0 text-warn-ink" />
-            <input
-              autoFocus
-              type="text"
-              aria-label="Folder name"
-              value={draftName}
-              onChange={(e) => {
-                setDraftName(e.target.value);
+            <InlineRename
+              initial={folder.name}
+              ariaLabel="Folder name"
+              onCommit={(name) => {
+                setRenaming(false);
+                void actions.renameFolder(folder, name);
               }}
-              onBlur={() => {
-                finishRename(true);
+              onCancel={() => {
+                setRenaming(false);
               }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  finishRename(true);
-                } else if (e.key === 'Escape') {
-                  cancelledRef.current = true;
-                  finishRename(false);
-                }
-              }}
-              className="w-full rounded border border-accent bg-canvas px-1 py-0.5 text-xs text-ink outline-none"
             />
           </div>
         ) : (
           <button
             type="button"
             aria-expanded={isOpen}
+            title={folder.name}
             onClick={() => {
               setFolderExpanded(folder.id, !isOpen);
+            }}
+            onDoubleClick={() => {
+              setRenaming(true);
             }}
             className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-muted focus-visible:outline-2 focus-visible:outline-accent"
           >
@@ -148,49 +165,24 @@ function FolderNode({ folder, index, colId, query, actions }: FolderNodeProps) {
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            cancelledRef.current = false;
-            setDraftName(folder.name);
-            setRenaming(true);
-          }}
-          className={`${ROW_ACTION_BUTTON} ${ROW_ACTION_REVEAL}`}
-          aria-label="Rename folder"
-          title="Rename Folder"
-        >
-          <Pencil className="h-3 w-3" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            createBlankTab(colId, folder.id);
-          }}
-          className={`${ROW_ACTION_BUTTON} ${ROW_ACTION_REVEAL}`}
-          aria-label="New request in folder"
-          title="New Request in Folder"
-        >
-          <Plus className="h-3 w-3" />
-        </button>
-
-        <RowDuplicateButton
-          noun="folder"
-          onDuplicate={() => {
-            void actions.duplicateFolder(folder);
-          }}
-        />
-
-        <RowDeleteButton
-          noun="folder"
-          confirming={actions.confirmDeleteId === folder.id}
-          onDelete={() => {
-            void actions.deleteFolder(folder);
-          }}
-          onBlur={() => {
-            actions.clearConfirm(folder.id);
-          }}
-        />
+        <RowActions>
+          <button
+            type="button"
+            onClick={() => {
+              createBlankTab(colId, folder.id);
+            }}
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-subtle hover:bg-line hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            aria-label="New request in folder"
+            title="New Request in Folder"
+          >
+            <Plus className="h-3 w-3" />
+          </button>
+          <RowMenu
+            label={`Actions for folder ${folder.name}`}
+            items={menuItems}
+            alwaysVisible
+          />
+        </RowActions>
       </div>
 
       {isOpen && (
@@ -202,6 +194,21 @@ function FolderNode({ folder, index, colId, query, actions }: FolderNodeProps) {
           actions={actions}
         />
       )}
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`Delete folder "${folder.name}"?`}
+        description="This deletes the folder with everything inside it. Open tabs for those requests close, and unsaved edits in them are lost."
+        tone="danger"
+        confirmLabel="Delete folder"
+        onConfirm={() => {
+          setConfirmDelete(false);
+          void actions.deleteFolder(folder);
+        }}
+        onCancel={() => {
+          setConfirmDelete(false);
+        }}
+      />
     </div>
   );
 }
@@ -214,10 +221,38 @@ interface RequestRowProps {
 function RequestRow({ req, actions }: RequestRowProps) {
   const openRequestTab = useWorkspaceStore((s) => s.openRequestTab);
   const setDragging = useCollectionsUi((s) => s.setDragging);
+  const [renaming, setRenaming] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const menuItems: RowMenuItem[] = [
+    {
+      label: 'Rename',
+      icon: <Pencil className="h-3.5 w-3.5" />,
+      onSelect: () => {
+        setRenaming(true);
+      },
+    },
+    {
+      label: 'Duplicate',
+      icon: <Copy className="h-3.5 w-3.5" />,
+      onSelect: () => {
+        void actions.duplicateRequest(req);
+      },
+    },
+    {
+      label: 'Delete',
+      icon: <Trash2 className="h-3.5 w-3.5" />,
+      danger: true,
+      separated: true,
+      onSelect: () => {
+        setConfirmDelete(true);
+      },
+    },
+  ];
 
   return (
     <div
-      draggable
+      draggable={!renaming}
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', req.id);
         e.dataTransfer.effectAllowed = 'move';
@@ -226,34 +261,60 @@ function RequestRow({ req, actions }: RequestRowProps) {
       onDragEnd={() => {
         setDragging(null);
       }}
-      className="group flex items-center gap-1.5 rounded px-1.5 py-1 text-xs hover:bg-sunken/70"
+      className="group relative flex items-center gap-1.5 rounded px-1.5 py-1 text-xs hover:bg-sunken/70"
     >
-      <button
-        type="button"
-        onClick={() => {
-          openRequestTab(req);
-        }}
-        className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        <MethodBadge method={req.method} compact />
-        <span className="truncate text-ink">{req.name}</span>
-      </button>
+      {renaming ? (
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <MethodBadge method={req.method} compact />
+          <InlineRename
+            initial={req.name}
+            ariaLabel="Request name"
+            onCommit={(name) => {
+              setRenaming(false);
+              void actions.renameRequest(req, name);
+            }}
+            onCancel={() => {
+              setRenaming(false);
+            }}
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          title={req.name}
+          onClick={() => {
+            openRequestTab(req);
+          }}
+          onDoubleClick={() => {
+            setRenaming(true);
+          }}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <MethodBadge method={req.method} compact />
+          <span className="truncate text-ink">{req.name}</span>
+        </button>
+      )}
 
-      <RowDuplicateButton
-        noun="request"
-        onDuplicate={() => {
-          void actions.duplicateRequest(req);
-        }}
-      />
+      <RowActions>
+        <RowMenu
+          label={`Actions for request ${req.name}`}
+          items={menuItems}
+          alwaysVisible
+        />
+      </RowActions>
 
-      <RowDeleteButton
-        noun="request"
-        confirming={actions.confirmDeleteId === req.id}
-        onDelete={() => {
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`Delete "${req.name}"?`}
+        description="This deletes the request. If it is open in a tab, the tab closes and unsaved edits are lost."
+        tone="danger"
+        confirmLabel="Delete request"
+        onConfirm={() => {
+          setConfirmDelete(false);
           void actions.deleteRequest(req);
         }}
-        onBlur={() => {
-          actions.clearConfirm(req.id);
+        onCancel={() => {
+          setConfirmDelete(false);
         }}
       />
     </div>

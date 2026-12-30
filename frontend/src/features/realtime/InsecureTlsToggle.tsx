@@ -1,3 +1,5 @@
+import { Switch } from '@/shared/ui/Switch';
+
 interface InsecureTlsToggleProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -13,16 +15,13 @@ export function InsecureTlsToggle({
   onChange,
 }: InsecureTlsToggleProps) {
   return (
-    <label className="flex items-center gap-1.5 text-[11px] text-muted">
-      <input
-        type="checkbox"
+    <div className="flex items-center gap-2.5 text-[12.5px] text-muted">
+      <Switch
         checked={checked}
-        onChange={(e) => {
-          onChange(e.target.checked);
-        }}
-        className="accent-accent"
+        onChange={onChange}
+        label="Skip certificate verification (self-signed dev servers only)"
       />
-      Skip certificate verification (self-signed dev servers only)
-    </label>
+      <span>Skip certificate verification (self-signed dev servers only)</span>
+    </div>
   );
 }

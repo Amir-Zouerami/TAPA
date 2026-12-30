@@ -1,3 +1,5 @@
+import { useEffect, useEffectEvent } from 'react';
+
 import { errorMessage } from '@/shared/lib/errors';
 import type { ExecutionResult } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -29,7 +31,7 @@ export function useJqFilter(tabId: string, result: ExecutionResult) {
     const executedAt = result.executedAt;
 
     if (!ui.jqExpr.trim()) {
-      patch(tabId, { jq: { executedAt, body: null, err: null } });
+      patch(tabId, { jq: { executedAt, body: null, err: null }, jqRan: false });
 
       return;
     }
@@ -37,7 +39,7 @@ export function useJqFilter(tabId: string, result: ExecutionResult) {
     try {
       const body = await runFilter(ui.jqExpr);
 
-      patch(tabId, { jq: { executedAt, body, err: null } });
+      patch(tabId, { jq: { executedAt, body, err: null }, jqRan: true });
     } catch (err) {
       patch(tabId, {
         jq: {
@@ -45,14 +47,33 @@ export function useJqFilter(tabId: string, result: ExecutionResult) {
           body: null,
           err: errorMessage(err, 'Invalid jq query'),
         },
+        jqRan: true,
       });
     }
   };
+
+  // A new response arrives for a request that already has a filter: apply the filter to it,
+  // so re-sending keeps the filtered view instead of dropping back to the whole body.
+  const applyToNewResponse = useEffectEvent(() => {
+    if (
+      !ui.jqRan ||
+      ui.jqExpr.trim() === '' ||
+      ui.jq?.executedAt === result.executedAt
+    ) {
+      return;
+    }
+
+    void run();
+  });
+  useEffect(() => {
+    applyToNewResponse();
+  }, [result.executedAt]);
 
   const reset = () => {
     patch(tabId, {
       jqExpr: '',
       jq: { executedAt: result.executedAt, body: null, err: null },
+      jqRan: false,
     });
   };
 
@@ -61,6 +82,8 @@ export function useJqFilter(tabId: string, result: ExecutionResult) {
     setExpr: (jqExpr: string) => {
       patch(tabId, { jqExpr });
     },
+    /** A filter is set but has not produced its answer for this response yet. */
+    pending: ui.jqRan && ui.jqExpr.trim() !== '' && current === null,
     filteredBody: current?.body ?? null,
     error: current?.err ?? null,
     run,

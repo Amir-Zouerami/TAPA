@@ -1,5 +1,6 @@
 import { Copy, Filter, Search } from 'lucide-react';
 
+import { chip } from '@/shared/ui/buttonStyles';
 import type { TapaCodeLang } from '@/shared/lib/shiki';
 import { JsonTreeView } from '@/shared/ui/JsonTreeView';
 import { CodeHighlight } from '@/shared/ui/CodeHighlight';
@@ -12,7 +13,9 @@ import { useJqFilter } from './useJqFilter';
 import { tryPrettyJson } from './prettyJson';
 import { withPreviewCsp } from './htmlPreview';
 import { INLINE_BODY_LIMIT_LABEL } from './constants';
+import { ResponsePanelLoading } from './ResponseLoading';
 import { VirtualizedRawText } from './VirtualizedRawText';
+import { useResponseContextMenu } from './useResponseContextMenu';
 import { toneBox, toneText, focusRing, buttonSecondary } from './styles';
 import {
   useInspectorUi,
@@ -58,6 +61,8 @@ export function ResponseBodyView({
   const patch = useInspectorUi((s) => s.patch);
   const jq = useJqFilter(tabId, result);
   const bodyMode = ui.bodyMode;
+  // A filter is set and has not answered for this response yet: show placeholders, not the unfiltered body.
+  const showBody = !jq.pending;
   const displayBody = jq.filteredBody ?? result.body;
   const language = detectLanguage(result.contentType);
   const prettyBody =
@@ -65,6 +70,8 @@ export function ResponseBodyView({
       ? tryPrettyJson(displayBody)
       : displayBody;
   const fillsHeight = bodyMode === 'tree' || bodyMode === 'raw';
+
+  const { onContextMenu, overlay } = useResponseContextMenu(result, prettyBody);
 
   const notify = (msg: string) => {
     showToast(msg, 'info');
@@ -88,11 +95,7 @@ export function ResponseBodyView({
               onClick={() => {
                 patch(tabId, { bodyMode: mode });
               }}
-              className={`rounded px-2 py-0.5 text-[11px] capitalize ${focusRing} ${
-                bodyMode === mode
-                  ? 'bg-accent/15 font-semibold text-accent'
-                  : 'text-subtle hover:text-ink'
-              }`}
+              className={`${chip(bodyMode === mode)} capitalize`}
             >
               {mode}
             </button>
@@ -159,6 +162,7 @@ export function ResponseBodyView({
       </div>
 
       <div
+        onContextMenu={onContextMenu}
         className={`flex-1 ${fillsHeight ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto'}`}
       >
         <div
@@ -177,7 +181,9 @@ export function ResponseBodyView({
             </div>
           )}
 
-          {bodyMode === 'pretty' && (
+          {!showBody && <ResponsePanelLoading />}
+
+          {showBody && bodyMode === 'pretty' && (
             <CodeHighlight
               code={prettyBody}
               lang={language}
@@ -186,13 +192,13 @@ export function ResponseBodyView({
             />
           )}
 
-          {bodyMode === 'raw' && (
+          {showBody && bodyMode === 'raw' && (
             <div className="min-h-0 flex-1 overflow-auto">
               <VirtualizedRawText text={displayBody} fontSize={fontSize} />
             </div>
           )}
 
-          {bodyMode === 'tree' && (
+          {showBody && bodyMode === 'tree' && (
             <div className="min-h-0 flex-1 overflow-hidden">
               <JsonTreeView rawJson={displayBody} onCopy={notify} />
             </div>
@@ -200,14 +206,14 @@ export function ResponseBodyView({
 
           {bodyMode === 'visual' && <JsonVisualizer rawJson={displayBody} />}
 
-          {bodyMode === 'hex' && (
+          {showBody && bodyMode === 'hex' && (
             <pre className="font-mono text-xs text-muted">
               {result.bodyHexPreview ||
                 'Hex preview available for binary payloads.'}
             </pre>
           )}
 
-          {bodyMode === 'preview' && (
+          {showBody && bodyMode === 'preview' && (
             <iframe
               title="Response HTML Preview"
               sandbox=""
@@ -217,6 +223,7 @@ export function ResponseBodyView({
           )}
         </div>
       </div>
+      {overlay}
     </>
   );
 }

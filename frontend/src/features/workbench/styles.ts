@@ -1,3 +1,5 @@
+import { btn } from '@/shared/ui/buttonStyles';
+
 /**
  * Shared Tailwind class strings for the workbench using Campfire Lantern 2.0
  * tokens so both dark and light modes keep crisp contrast and flat hierarchy.
@@ -7,11 +9,11 @@ export const focusRing =
 
 export const fieldClass = `rounded-lg border border-transparent bg-sunken px-3 py-1.5 font-mono text-ink outline-none transition-colors focus:border-accent/60 focus:bg-[color-mix(in_srgb,var(--cl-accent)_7%,transparent)] ${focusRing}`;
 
-export const buttonSecondary = `inline-flex h-[30px] items-center gap-1.5 rounded-[9px] border border-line-strong px-2.5 text-[12px] font-semibold text-ink transition-colors hover:bg-sunken disabled:opacity-50 ${focusRing}`;
+export const buttonSecondary = btn.secondarySm;
 
-export const buttonPrimary = `inline-flex h-[38px] items-center gap-2 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-extrabold text-white shadow-[0_6px_18px_color-mix(in_srgb,var(--cl-send-a)_35%,transparent)] transition-all hover:brightness-110 active:translate-y-0 disabled:opacity-50 ${focusRing}`;
+export const buttonPrimary = `${btn.primary} !h-[38px] px-4 text-[13px] font-extrabold`;
 
-export const buttonDanger = `inline-flex h-[38px] items-center gap-1.5 rounded-[9px] border border-danger/50 bg-danger-soft px-4 text-[13px] font-bold text-danger-ink transition-colors hover:bg-danger/20 disabled:opacity-50 ${focusRing}`;
+export const buttonDanger = `${btn.danger} !h-[38px] bg-danger-soft`;
 
 export const sectionHeading =
   'mb-1.5 text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase';

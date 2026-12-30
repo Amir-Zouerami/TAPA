@@ -11,6 +11,7 @@ import { Tabs, tabId, panelId } from './Tabs';
 import { ResponseBodyView } from './ResponseBodyView';
 import { ResponseMetricsBar } from './ResponseMetricsBar';
 import { ResponseHeadersTab } from './ResponseHeadersTab';
+import { ResponseBodyLoading, ResponsePanelLoading } from './ResponseLoading';
 import {
   useInspectorUi,
   type ResponseTab,
@@ -55,21 +56,7 @@ export function ResponseInspector({
       0,
   );
 
-  if (executing) {
-    return (
-      <div
-        role="status"
-        className="flex h-full items-center justify-center text-xs text-subtle"
-      >
-        <div className="flex flex-col items-center gap-2">
-          <TappyMascot mood="thinking" className="h-16 w-16" />
-          <span>Executing request...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
+  if (error && !executing) {
     return (
       <div
         role="alert"
@@ -86,7 +73,7 @@ export function ResponseInspector({
     );
   }
 
-  if (!result) {
+  if (!result && !executing) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-1.5 text-center text-xs text-subtle">
         <span>
@@ -102,11 +89,20 @@ export function ResponseInspector({
   const tabs: readonly { id: ResponseTab; label: string }[] = [
     { id: 'body', label: 'Body' },
     { id: 'waterfall', label: 'Waterfall' },
-    { id: 'headers', label: `Headers (${String(result.headers.length)})` },
+    {
+      id: 'headers',
+      label:
+        executing || !result
+          ? 'Headers'
+          : `Headers (${String(result.headers.length)})`,
+    },
     { id: 'audit', label: 'Wire Audit' },
     {
       id: 'tests',
-      label: `Tests (${String(result.scriptOutput.assertions.length)})`,
+      label:
+        executing || !result
+          ? 'Tests'
+          : `Tests (${String(result.scriptOutput.assertions.length)})`,
     },
     { id: 'examples', label: `Examples (${String(exampleCount)})` },
   ];
@@ -114,12 +110,16 @@ export function ResponseInspector({
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <ResponseMetricsBar
-        result={result}
+        result={executing ? null : result}
+        loading={executing}
+        hadTests={(result?.scriptOutput.assertions.length ?? 0) > 0}
         requestId={requestId}
         collectionId={collectionId}
       />
 
-      {method === 'QUERY' &&
+      {!executing &&
+        result &&
+        method === 'QUERY' &&
         (result.statusCode === 405 || result.statusCode === 501) && (
           <div className="mx-5 mb-2 rounded-md border-l-[3px] border-warn bg-warn-soft px-3 py-2 text-[12px] text-warn-ink">
             This server returned {result.statusCode} for HTTP QUERY (RFC 10008).
@@ -144,25 +144,39 @@ export function ResponseInspector({
         aria-labelledby={tabId(ID_PREFIX, ui.tab)}
         className="flex min-h-0 flex-1 flex-col overflow-auto"
       >
-        {ui.tab === 'body' && (
-          <ResponseBodyView
-            tabId={requestTabId}
-            result={result}
-            theme={theme}
-            fontSize={fontSize}
-          />
-        )}
-
-        {ui.tab === 'waterfall' && <WaterfallTab result={result} />}
-
-        {ui.tab === 'headers' && <ResponseHeadersTab result={result} />}
-
-        {ui.tab === 'audit' && <WireAuditTab result={result} />}
-
-        {ui.tab === 'tests' && <TestsTab result={result} />}
-
         {ui.tab === 'examples' && (
           <ExamplesTab requestId={requestId} collectionId={collectionId} />
+        )}
+
+        {ui.tab !== 'examples' && (executing || !result) && (
+          <>
+            {ui.tab === 'body' ? (
+              <ResponseBodyLoading tabId={requestTabId} />
+            ) : (
+              <ResponsePanelLoading />
+            )}
+          </>
+        )}
+
+        {!executing && result && (
+          <>
+            {ui.tab === 'body' && (
+              <ResponseBodyView
+                tabId={requestTabId}
+                result={result}
+                theme={theme}
+                fontSize={fontSize}
+              />
+            )}
+
+            {ui.tab === 'waterfall' && <WaterfallTab result={result} />}
+
+            {ui.tab === 'headers' && <ResponseHeadersTab result={result} />}
+
+            {ui.tab === 'audit' && <WireAuditTab result={result} />}
+
+            {ui.tab === 'tests' && <TestsTab result={result} />}
+          </>
         )}
       </div>
     </div>

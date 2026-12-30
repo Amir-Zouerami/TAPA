@@ -1,3 +1,4 @@
+import { SwitchRow } from '@/shared/ui/Switch';
 import { NumberInput } from '@/shared/ui/NumberInput';
 import type { HttpRequest } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -49,25 +50,18 @@ export function TransportTab({ request }: { request: HttpRequest }) {
         />
       </label>
 
-      {TOGGLES.map(({ key, label }) => (
-        <label
-          key={key}
-          className="flex items-center gap-2 text-muted"
-        >
-          <input
-            type="checkbox"
+      <div className="sm:col-span-2">
+        {TOGGLES.map(({ key, label }) => (
+          <SwitchRow
+            key={key}
+            label={label}
             checked={Boolean(request[key])}
-            onChange={(e) => {
-              updateActiveRequest((prev) => ({
-                ...prev,
-                [key]: e.target.checked,
-              }));
+            onChange={(checked) => {
+              updateActiveRequest((prev) => ({ ...prev, [key]: checked }));
             }}
-            className="accent-accent"
           />
-          {label}
-        </label>
-      ))}
+        ))}
+      </div>
 
       <label className="flex flex-col gap-1 sm:col-span-2">
         <span className="text-muted">Proxy URL Override</span>

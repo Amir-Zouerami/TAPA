@@ -56,8 +56,6 @@ export function CollectionsView() {
         name: draft.name,
         syncMode: draft.syncMode,
         sharedAuth: draft.sharedAuth,
-        sharedHeaders: draft.sharedHeaders,
-        variables: draft.variables,
       });
 
       setEditingColId(null);

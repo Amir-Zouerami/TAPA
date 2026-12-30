@@ -4,7 +4,6 @@ import { Eye, EyeOff } from 'lucide-react';
 import { ModalDialog } from '@/shared/ui/ModalDialog';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import type { Collection } from '@/shared/types/domain';
-import { KeyValueTable } from '@/shared/ui/KeyValueTable';
 
 interface CollectionSettingsDialogProps {
   collection: Collection;
@@ -13,7 +12,7 @@ interface CollectionSettingsDialogProps {
 }
 
 const INPUT_CLASS =
-  'rounded border border-line bg-canvas px-2.5 py-1.5 text-ink outline-none focus:border-accent focus-visible:outline-2 focus-visible:outline-accent';
+  'h-9 rounded-lg border border-transparent bg-sunken px-3 text-[13px] text-ink outline-none focus:border-accent/60 focus-visible:outline-2 focus-visible:outline-accent';
 
 /**
  * Edits the user-facing fields of one collection. The parent merges the draft
@@ -37,23 +36,23 @@ export function CollectionSettingsDialog({
       onClose={onClose}
       className="max-w-xl"
     >
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h3 className="text-sm font-semibold text-ink">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <h3 className="text-[15px] font-extrabold text-ink">
           Collection Settings — {collection.name}
         </h3>
 
         <button
           type="button"
           onClick={onClose}
-          className="rounded border border-line px-2.5 py-1 text-xs text-muted"
+          className="h-9 rounded-[9px] border border-line-strong px-3.5 text-[13px] font-bold text-ink hover:bg-sunken"
         >
           Cancel
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 text-xs">
-        <label className="flex flex-col gap-1">
-          <span className="font-medium text-muted">Name</span>
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5 text-[13px]">
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[12.5px] font-semibold text-muted">Name</span>
           <input
             type="text"
             value={draft.name}
@@ -65,8 +64,8 @@ export function CollectionSettingsDialog({
         </label>
 
         {draft.schematicaInstanceId && (
-          <div className="flex flex-col gap-1">
-            <span className="font-medium text-muted">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12.5px] font-semibold text-muted">
               Schematica Sync Mode
             </span>
             <CustomSelect
@@ -88,15 +87,15 @@ export function CollectionSettingsDialog({
           </div>
         )}
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="collection-shared-token"
-            className="font-medium text-muted"
+            className="text-[12.5px] font-semibold text-muted"
           >
             Shared Bearer Token (inherited by requests)
           </label>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <input
               id="collection-shared-token"
               type={revealToken ? 'text' : 'password'}
@@ -128,70 +127,48 @@ export function CollectionSettingsDialog({
               }}
               aria-label={revealToken ? 'Hide token' : 'Show token'}
               aria-pressed={revealToken}
-              className="rounded p-1.5 text-subtle hover:bg-sunken hover:text-ink"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-sunken hover:text-ink"
             >
               {revealToken ? (
-                <EyeOff className="h-3.5 w-3.5" />
+                <EyeOff className="h-4 w-4" />
               ) : (
-                <Eye className="h-3.5 w-3.5" />
+                <Eye className="h-4 w-4" />
               )}
             </button>
           </div>
 
           {otherAuth && (
-            <p className="flex items-center gap-2 text-warn-ink">
-              Shared auth is currently {authType} and cannot be edited here.
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warn-soft px-3.5 py-3 text-warn-ink">
+              <span>
+                Shared auth is currently <b>{authType}</b> and cannot be edited
+                here.
+              </span>
               <button
                 type="button"
                 onClick={() => {
                   setDraft({ ...draft, sharedAuth: { type: 'none' } });
                 }}
-                className="rounded border border-line px-2 py-0.5 text-muted hover:bg-sunken"
+                className="inline-flex h-8 shrink-0 items-center rounded-[9px] border border-warn-ink/40 px-3 text-[12.5px] font-bold text-warn-ink hover:bg-surface/40"
               >
                 Clear shared auth
               </button>
-            </p>
+            </div>
           )}
         </div>
 
-        <div>
-          <h4 className="mb-1.5 font-semibold text-muted">
-            Shared Headers
-          </h4>
-          <KeyValueTable
-            rows={draft.sharedHeaders}
-            onChange={(sharedHeaders) => {
-              setDraft({ ...draft, sharedHeaders });
-            }}
-            keyPlaceholder="Header"
-            emptyLabel="No collection headers"
-            allowSecretToggle
-          />
-        </div>
-
-        <div>
-          <h4 className="mb-1.5 font-semibold text-muted">
-            Collection Variables
-          </h4>
-          <KeyValueTable
-            rows={draft.variables}
-            onChange={(variables) => {
-              setDraft({ ...draft, variables });
-            }}
-            keyPlaceholder="Variable"
-            emptyLabel="No collection variables"
-            allowSecretToggle
-          />
-        </div>
+        <p className="text-[12.5px] text-muted">
+          Variables and shared headers have their own page: Environments →
+          Collections.
+        </p>
       </div>
 
-      <div className="flex justify-end border-t border-line px-4 py-2.5">
+      <div className="flex justify-end border-t border-line px-5 py-3.5">
         <button
           type="button"
           onClick={() => {
             onSave(draft);
           }}
-          className="rounded-md bg-accent px-3.5 py-1.5 text-xs font-semibold text-on-accent"
+          className="h-9 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white hover:brightness-110"
         >
           Save Collection
         </button>

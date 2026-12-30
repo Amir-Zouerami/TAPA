@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Trash2, RefreshCw } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import { errorMessage } from '@/shared/lib/errors';
 import type { WorkspaceCookie } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -101,7 +102,7 @@ export function WorkspaceCookieJarPanel() {
               onClick={() => {
                 void handleClear();
               }}
-              className={`inline-flex items-center gap-1 rounded border border-danger/40 px-2 py-1 text-[11px] text-danger-ink hover:bg-danger-soft ${focusRing}`}
+              className={btn.dangerSm}
             >
               <Trash2 className="h-3 w-3" />
               Clear Jar

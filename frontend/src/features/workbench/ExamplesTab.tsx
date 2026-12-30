@@ -35,10 +35,7 @@ export function ExamplesTab({ requestId, collectionId }: ExamplesTabProps) {
         </div>
       ) : (
         examples.map((ex) => (
-          <div
-            key={ex.id}
-            className="rounded border border-line bg-canvas p-3"
-          >
+          <div key={ex.id} className="rounded border border-line bg-canvas p-3">
             <div className="mb-1 flex items-center justify-between gap-2">
               <span className="font-semibold text-ink">{ex.name}</span>
 
@@ -78,6 +75,45 @@ export function ExamplesTab({ requestId, collectionId }: ExamplesTabProps) {
                 </button>
               </div>
             </div>
+
+            <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-muted">
+              {ex.statusText && (
+                <span>{ex.statusText.replace(/^\d+\s*/, '')}</span>
+              )}
+              {ex.contentType && <span>· {ex.contentType}</span>}
+              {ex.sizeBytes !== undefined && ex.sizeBytes > 0 && (
+                <span>· {(ex.sizeBytes / 1024).toFixed(1)} KB</span>
+              )}
+              {ex.durationMs !== undefined && ex.durationMs > 0 && (
+                <span>· {Math.round(ex.durationMs)} ms</span>
+              )}
+              <span>· saved {new Date(ex.createdAt).toLocaleString()}</span>
+            </div>
+
+            {ex.request && (
+              <details className="mb-2">
+                <summary className="cursor-pointer text-[12px] font-semibold text-muted hover:text-ink">
+                  Request: {ex.request.method} {ex.request.url}
+                </summary>
+                <pre className="mt-1 max-h-32 overflow-auto font-mono text-[11px] text-muted">
+                  {ex.request.headers
+                    .map((h) => `${h.key}: ${h.value}\n`)
+                    .join('')}
+                  {ex.request.body ? `\n${ex.request.body}` : ''}
+                </pre>
+              </details>
+            )}
+
+            {ex.headers.length > 0 && (
+              <details className="mb-2">
+                <summary className="cursor-pointer text-[12px] font-semibold text-muted hover:text-ink">
+                  Response headers ({ex.headers.length})
+                </summary>
+                <pre className="mt-1 max-h-32 overflow-auto font-mono text-[11px] text-muted">
+                  {ex.headers.map((h) => `${h.key}: ${h.value}\n`).join('')}
+                </pre>
+              </details>
+            )}
 
             <pre className="max-h-40 overflow-auto font-mono text-[11px] text-muted">
               {ex.body}

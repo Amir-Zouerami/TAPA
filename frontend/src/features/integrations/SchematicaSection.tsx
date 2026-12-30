@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Link2, Trash2, RefreshCw } from 'lucide-react';
 
+import { btn } from '@/shared/ui/buttonStyles';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import type {
   ContractDiffEntry,
@@ -191,7 +192,7 @@ export function SchematicaSection() {
             type="button"
             disabled={pending}
             onClick={addInstance}
-            className={`inline-flex shrink-0 items-center gap-1 ${PRIMARY_BUTTON}`}
+            className={PRIMARY_BUTTON}
           >
             <Plus className="h-3.5 w-3.5" />
             Add
@@ -231,7 +232,7 @@ export function SchematicaSection() {
                   onClick={() => {
                     loadProjects(inst.id);
                   }}
-                  className="inline-flex items-center gap-1 rounded border border-line px-2 py-1 text-xs text-muted hover:bg-sunken disabled:opacity-50"
+                  className={btn.secondarySm}
                 >
                   <RefreshCw className="h-3 w-3" />
                   Browse Projects
@@ -274,7 +275,7 @@ export function SchematicaSection() {
                         onClick={() => {
                           pullProject(inst.id, proj.id);
                         }}
-                        className="rounded border border-line bg-surface px-2.5 py-1 text-xs text-ink hover:border-accent disabled:opacity-50"
+                        className={btn.secondarySm}
                       >
                         Pull {proj.name}
                         {proj.endpointCount > 0
@@ -289,7 +290,7 @@ export function SchematicaSection() {
                           onClick={() => {
                             diffProject(inst.id, proj, linkedCol.id);
                           }}
-                          className={`rounded border border-line px-2 py-1 text-xs hover:bg-sunken disabled:opacity-50 ${WARN_TEXT}`}
+                          className={`${btn.secondarySm} ${WARN_TEXT}`}
                         >
                           Diff
                         </button>

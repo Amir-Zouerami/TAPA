@@ -17,6 +17,8 @@ export interface InspectorUiState {
   bodyMode: BodyViewMode;
   jqExpr: string;
   jq: JqOutcome | null;
+  /** A filter has been run for this request, so a new response gets it applied automatically. */
+  jqRan: boolean;
 }
 
 export const DEFAULT_INSPECTOR_UI: InspectorUiState = {
@@ -24,6 +26,7 @@ export const DEFAULT_INSPECTOR_UI: InspectorUiState = {
   bodyMode: 'pretty',
   jqExpr: '',
   jq: null,
+  jqRan: false,
 };
 
 interface InspectorUiStore {
