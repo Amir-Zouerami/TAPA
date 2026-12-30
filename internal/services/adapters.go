@@ -15,4 +15,5 @@ type Adapters struct {
 	Interchange ports.Interchange
 	Tools       ports.HTTPTools
 	Storage     ports.StorageProbe
+	Updates     ports.UpdateChecker
 }

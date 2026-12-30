@@ -167,3 +167,31 @@ type SessionLister interface {
 	List() []domain.AgentSession
 	DisconnectAll() int
 }
+
+// UpdateChecker looks up the newest published TAPA release.
+type UpdateChecker interface {
+	Latest(ctx context.Context) (domain.ReleaseInfo, error)
+}
+
+// URLOpener opens a web address in the user's default browser. Only the host process holds one;
+// the UI can ask for the release page but never hands over an address of its own.
+type URLOpener interface {
+	OpenURL(url string) error
+}
+
+// FilePicker asks the user to choose an existing file (a native "Open" dialog). The path never
+// comes from the caller. It returns an empty path and no error when the user cancels.
+type FilePicker interface {
+	PickFile(ctx context.Context, title string, extensions []string) (path string, err error)
+}
+
+// FolderOpener shows a folder in the system file manager. Only the host process holds one.
+type FolderOpener interface {
+	OpenFolder(path string) error
+}
+
+// RestoreStager is an optional capability of a WorkspaceStore: check a backup file and stage it
+// to replace the database the next time the app starts.
+type RestoreStager interface {
+	StageRestore(ctx context.Context, src string) error
+}

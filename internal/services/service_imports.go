@@ -2,10 +2,13 @@ package services
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/Amir-Zouerami/TAPA/internal/domain"
 	"github.com/Amir-Zouerami/TAPA/internal/ports"
@@ -313,4 +316,140 @@ func (s *ImportExportService) ImportTapaArchiveFile(ctx context.Context, path st
 	}
 
 	return s.ImportTapaArchive(ctx, string(raw))
+}
+
+// exportedSecret is one line of the secrets file: where the secret belongs and its plain value.
+type exportedSecret struct {
+	In      string `json:"in"`
+	What    string `json:"what"`
+	Value   string `json:"value,omitempty"`
+	Problem string `json:"problem,omitempty"`
+}
+
+// ExportSecretsToFile writes every secret TAPA keeps in the OS keychain, with its place in the
+// workspace, to a file the user chooses. It is plain text on purpose: it is how someone takes their
+// secrets to another machine or password manager, since no other export includes them. The values
+// never reach the web view; only the saved path and the counts come back.
+func (s *ImportExportService) ExportSecretsToFile(ctx context.Context) (domain.SecretsExportOutcome, error) {
+	if s.files == nil {
+		return domain.SecretsExportOutcome{}, errors.New("saving files is not available in this environment")
+	}
+
+	vault := s.vlt(ctx)
+	if !vault.available() {
+		return domain.SecretsExportOutcome{}, errors.New("no secret store is configured")
+	}
+
+	owners, err := s.loadSecretOwners(ctx)
+	if err != nil {
+		return domain.SecretsExportOutcome{}, err
+	}
+
+	envs, err := s.ws(ctx).ListEnvironments(ctx)
+	if err != nil {
+		return domain.SecretsExportOutcome{}, err
+	}
+
+	var (
+		items   []exportedSecret
+		outcome domain.SecretsExportOutcome
+	)
+
+	collect := func(place string, slots []secretSlot) {
+		for _, slot := range slots {
+			if slot.value == nil || *slot.value != domain.KeychainPlaceholder {
+				continue
+			}
+
+			item := exportedSecret{In: place, What: slot.label}
+
+			value, err := vault.fetch(ctx, slot.label, slot.key)
+			if err != nil {
+				item.Problem = err.Error()
+				outcome.Missing++
+			} else {
+				item.Value = value
+				outcome.Count++
+			}
+
+			items = append(items, item)
+		}
+	}
+
+	// Settings-level secrets live in the keychain too: sync credentials, the PostgreSQL connection
+	// string and each Schematica server's access token.
+	for _, app := range []struct{ in, what, key string }{
+		{"Sync", "BYOB sync token", byobTokenKey},
+		{"Sync", "BYOB encryption passphrase", byobPassphraseKey},
+		{"Storage", "PostgreSQL connection string", domain.PostgresDSNSecretKey},
+	} {
+		if vault.has(ctx, app.key) {
+			collect(app.in, []secretSlot{{label: app.what, key: app.key, value: placeholderValue()}})
+		}
+	}
+
+	if instances, err := s.ws(ctx).ListSchematicaInstances(ctx); err == nil {
+		for _, inst := range instances {
+			key := schematicaTokenKey(inst.ID)
+			if vault.has(ctx, key) {
+				collect(fmt.Sprintf("Schematica server %q", inst.Name), []secretSlot{{label: "access token", key: key, value: placeholderValue()}})
+			}
+		}
+	}
+
+	for i := range envs {
+		env := envs[i]
+		place := fmt.Sprintf("Environment %q", env.Name)
+
+		if env.IsGlobal {
+			place = "Globals"
+		}
+
+		collect(place, envSecretSlots(&env))
+	}
+
+	for i := range owners.cols {
+		col := owners.cols[i]
+		collect(fmt.Sprintf("Collection %q", col.Name), collectionSlots(&col, false))
+	}
+
+	for i := range owners.folders {
+		f := owners.folders[i]
+		collect(fmt.Sprintf("Folder %q", f.Name), folderSlots(&f, false))
+	}
+
+	for i := range owners.reqs {
+		r := owners.reqs[i]
+		collect(fmt.Sprintf("Request %q", r.Name), requestSlots(&r, false))
+	}
+
+	data, err := json.MarshalIndent(map[string]any{
+		"warning":    "This file holds your secrets as plain text. Keep it somewhere safe and delete it once the secrets are in your password manager or on the other machine.",
+		"exportedAt": time.Now().UTC().Format(time.RFC3339),
+		"secrets":    items,
+	}, "", "  ")
+	if err != nil {
+		return domain.SecretsExportOutcome{}, err
+	}
+
+	path, err := s.files.SaveFile(ctx, "tapa-secrets-"+time.Now().UTC().Format("2006-01-02")+".json", data)
+	if err != nil {
+		return domain.SecretsExportOutcome{}, err
+	}
+
+	if path == "" {
+		return domain.SecretsExportOutcome{}, nil
+	}
+
+	outcome.Path = path
+
+	return outcome, nil
+}
+
+// placeholderValue is a slot value marking "this one is in the keychain", for secrets that have no
+// database row to read the marker from.
+func placeholderValue() *string {
+	v := domain.KeychainPlaceholder
+
+	return &v
 }

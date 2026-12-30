@@ -127,7 +127,11 @@ func main() {
 		},
 	})
 
-	services.AttachFileSaver(appService, filedialog.New(app))
+	dialogs := filedialog.New(app)
+	services.AttachFileSaver(appService, dialogs)
+	services.AttachFilePicker(appService, dialogs)
+	services.AttachURLOpener(appService, app.Browser)
+	services.AttachFolderOpener(appService, folderOpener{app})
 	services.AttachLoadTestSink(appService, func(ev domain.LoadTestProgressEvent) {
 		app.Event.Emit("tapa:loadtest", ev)
 	})
@@ -168,4 +172,11 @@ func main() {
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// folderOpener shows a folder in the system file manager.
+type folderOpener struct{ app *application.App }
+
+func (f folderOpener) OpenFolder(path string) error {
+	return f.app.Browser.OpenFile(path)
 }

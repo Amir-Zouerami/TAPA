@@ -11,6 +11,7 @@ import (
 	"github.com/Amir-Zouerami/TAPA/internal/adapters/realtime"
 	"github.com/Amir-Zouerami/TAPA/internal/adapters/schematica"
 	"github.com/Amir-Zouerami/TAPA/internal/adapters/toolkit"
+	"github.com/Amir-Zouerami/TAPA/internal/adapters/updates"
 	"github.com/Amir-Zouerami/TAPA/internal/services"
 )
 
@@ -27,5 +28,6 @@ func Adapters() services.Adapters {
 		Interchange: toolkit.Interchange{},
 		Tools:       toolkit.HTTPTools{},
 		Storage:     toolkit.StorageProbe{},
+		Updates:     updates.NewChecker(),
 	}
 }

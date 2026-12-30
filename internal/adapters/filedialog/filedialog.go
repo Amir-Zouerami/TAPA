@@ -18,6 +18,7 @@ import (
 type Saver struct {
 	app    *application.App
 	prompt func(suggestedName string) (string, error)
+	pick   func(title string, extensions []string) (string, error)
 }
 
 // New returns a Saver bound to app.
@@ -31,7 +32,39 @@ func New(app *application.App) *Saver {
 				CanCreateDirectories(true).
 				PromptForSingleSelection()
 		},
+		pick: func(title string, extensions []string) (string, error) {
+			dlg := app.Dialog.OpenFile().SetTitle(title).CanChooseFiles(true).CanChooseDirectories(false)
+			if len(extensions) > 0 {
+				patterns := make([]string, len(extensions))
+				for i, ext := range extensions {
+					patterns[i] = "*." + strings.TrimPrefix(ext, ".")
+				}
+
+				dlg = dlg.AddFilter(strings.Join(extensions, ", "), strings.Join(patterns, ";"))
+			}
+
+			return dlg.PromptForSingleSelection()
+		},
 	}
+}
+
+// PickFile asks the user to choose an existing file. An empty path with a nil error means the
+// user cancelled.
+func (s *Saver) PickFile(ctx context.Context, title string, extensions []string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+
+	path, err := s.pick(title, extensions)
+	if err != nil {
+		if errors.Is(err, context.Canceled) || isCancel(err) {
+			return "", nil
+		}
+
+		return "", fmt.Errorf("show open dialog: %w", err)
+	}
+
+	return path, nil
 }
 
 // SaveFile asks the user for a destination and writes data there. The file is private to the user

@@ -50,8 +50,26 @@ func ScrubFolder(f domain.Folder) domain.Folder {
 
 // ScrubExample returns a copy of a saved response example safe to export or return to agents.
 func ScrubExample(ex domain.RequestExample) domain.RequestExample {
+	ex = ScrubExampleRequest(ex)
 	ex.Headers = scrubKeyValues(ex.Headers, true)
 	ex.Body = scrubBody(ex.Body, domain.BodyRaw)
+
+	return ex
+}
+
+// ScrubExampleRequest hides credentials in the request half of an example's snapshot and in its
+// cookies, leaving the response status, headers and body as they were saved. It is applied when an
+// example is stored, so the request that earned the response never persists a password or token.
+func ScrubExampleRequest(ex domain.RequestExample) domain.RequestExample {
+	ex.Cookies = scrubKeyValues(ex.Cookies, true)
+
+	if ex.Request != nil {
+		req := *ex.Request
+		req.URL = ScrubURL(req.URL)
+		req.Headers = scrubKeyValues(req.Headers, true)
+		req.Body = scrubBody(req.Body, domain.BodyRaw)
+		ex.Request = &req
+	}
 
 	return ex
 }

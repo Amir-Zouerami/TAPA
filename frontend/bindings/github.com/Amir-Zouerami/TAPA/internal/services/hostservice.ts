@@ -15,20 +15,57 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 import * as domain$0 from "../domain/models.js";
 
 /**
- * ConsumePendingLaunchAction pops and processes any startup tapa:// URI or .tapa archive path.
+ * CheckForUpdates asks the release feed whether a newer TAPA exists. An automatic check
+ * (manual=false) does nothing when the user has turned update checks off; a manual one always
+ * runs because the user just asked for it.
  */
-export function ConsumePendingLaunchAction(): $CancellablePromise<domain$0.LaunchAction> {
-    return $Call.ByID(305046359).then(($result: any) => {
+export function CheckForUpdates(manual: boolean): $CancellablePromise<domain$0.UpdateStatus> {
+    return $Call.ByID(4211021854, manual).then(($result: any) => {
         return $$createType0($result);
     });
 }
 
-export function ParseDeepLink(rawURI: string): $CancellablePromise<domain$0.DeepLinkAction> {
-    return $Call.ByID(1299457044, rawURI).then(($result: any) => {
+/**
+ * ConsumePendingLaunchAction pops and processes any startup tapa:// URI or .tapa archive path.
+ */
+export function ConsumePendingLaunchAction(): $CancellablePromise<domain$0.LaunchAction> {
+    return $Call.ByID(305046359).then(($result: any) => {
         return $$createType1($result);
     });
 }
 
+/**
+ * GetAppInfo reports the running version and platform.
+ */
+export function GetAppInfo(): $CancellablePromise<domain$0.AppInfo> {
+    return $Call.ByID(2714814784).then(($result: any) => {
+        return $$createType2($result);
+    });
+}
+
+/**
+ * OpenDataFolder shows the folder that holds TAPA's data (database, backups) in the file manager.
+ */
+export function OpenDataFolder(): $CancellablePromise<void> {
+    return $Call.ByID(1239784923);
+}
+
+/**
+ * OpenReleasePage shows the newest release (or the releases list) in the default browser. The
+ * address comes from the release feed, never from the caller, and must be on TAPA's own page.
+ */
+export function OpenReleasePage(): $CancellablePromise<void> {
+    return $Call.ByID(9566839);
+}
+
+export function ParseDeepLink(rawURI: string): $CancellablePromise<domain$0.DeepLinkAction> {
+    return $Call.ByID(1299457044, rawURI).then(($result: any) => {
+        return $$createType3($result);
+    });
+}
+
 // Private type creation functions
-const $$createType0 = domain$0.LaunchAction.createFrom;
-const $$createType1 = domain$0.DeepLinkAction.createFrom;
+const $$createType0 = domain$0.UpdateStatus.createFrom;
+const $$createType1 = domain$0.LaunchAction.createFrom;
+const $$createType2 = domain$0.AppInfo.createFrom;
+const $$createType3 = domain$0.DeepLinkAction.createFrom;

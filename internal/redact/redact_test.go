@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/Amir-Zouerami/TAPA/internal/domain"
 	"github.com/Amir-Zouerami/TAPA/internal/redact"
@@ -102,4 +103,49 @@ func TestScrubEntities_CollectionFolderRequestExampleVariablesURL(t *testing.T) 
 	assert.False(t, redact.IsSensitiveName("author"))
 	assert.True(t, redact.IsSensitiveName("authorization"))
 	assert.False(t, redact.IsSensitiveName(""))
+}
+
+func TestScrubExampleCoversTheWholeSnapshot(t *testing.T) {
+	ex := domain.RequestExample{
+		Name:       "200 OK",
+		StatusCode: 200,
+		Headers:    []domain.KeyValue{{Key: "Set-Cookie", Value: "sid=abc", Enabled: true}},
+		Cookies:    []domain.KeyValue{{Key: "session", Value: "abc123", Enabled: true, IsSecret: true}},
+		Body:       `{"ok":true}`,
+		Request: &domain.ExampleRequest{
+			Method:  "GET",
+			URL:     "https://api.example.com/x?token=hunter2",
+			Headers: []domain.KeyValue{{Key: "Authorization", Value: "Bearer hunter2", Enabled: true}},
+		},
+	}
+
+	got := redact.ScrubExample(ex)
+
+	require.NotNil(t, got.Request)
+	assert.Equal(t, redact.Placeholder, got.Request.Headers[0].Value)
+	assert.NotContains(t, got.Request.URL, "hunter2")
+	assert.Equal(t, redact.Placeholder, got.Cookies[0].Value)
+	assert.Equal(t, "Bearer hunter2", ex.Request.Headers[0].Value, "the original is left alone")
+	assert.Equal(t, "GET", got.Request.Method)
+}
+
+func TestScrubExampleRequestLeavesTheResponseAlone(t *testing.T) {
+	ex := domain.RequestExample{
+		Headers: []domain.KeyValue{{Key: "X-Trace", Value: "t-1", Enabled: true}},
+		Body:    `{"id":7}`,
+		Cookies: []domain.KeyValue{{Key: "sid", Value: "abc", Enabled: true, IsSecret: true}},
+		Request: &domain.ExampleRequest{
+			Method: "POST",
+			URL:    "https://api.example.com/login",
+			Body:   `{"user":"ada","password":"hunter2"}`,
+		},
+	}
+
+	got := redact.ScrubExampleRequest(ex)
+
+	assert.NotContains(t, got.Request.Body, "hunter2")
+	assert.Contains(t, got.Request.Body, "ada")
+	assert.Equal(t, redact.Placeholder, got.Cookies[0].Value)
+	assert.Equal(t, `{"id":7}`, got.Body)
+	assert.Equal(t, "t-1", got.Headers[0].Value)
 }

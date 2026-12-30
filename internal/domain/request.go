@@ -241,6 +241,26 @@ type RequestExample struct {
 	Headers    []KeyValue `json:"headers"`
 	Body       string     `json:"body"`
 	CreatedAt  time.Time  `json:"createdAt"`
+
+	// The rest is the snapshot of the exchange at the moment it was saved: what the server
+	// answered beyond status, headers and body, and the request as it went over the wire
+	// (credentials already redacted by the wire audit). All optional, so examples saved by
+	// earlier versions still load.
+	StatusText  string          `json:"statusText,omitempty"`
+	Protocol    string          `json:"protocol,omitempty"`
+	ContentType string          `json:"contentType,omitempty"`
+	Cookies     []KeyValue      `json:"cookies,omitempty"`
+	SizeBytes   int64           `json:"sizeBytes,omitempty"`
+	DurationMs  float64         `json:"durationMs,omitempty"`
+	Request     *ExampleRequest `json:"request,omitempty"`
+}
+
+// ExampleRequest is the request half of a saved example: what was sent to get the response.
+type ExampleRequest struct {
+	Method  string     `json:"method"`
+	URL     string     `json:"url"`
+	Headers []KeyValue `json:"headers,omitempty"`
+	Body    string     `json:"body,omitempty"`
 }
 
 // WorkspaceCookie represents an RFC 6265 cookie stored in TAPA's persistent session cookie jar.

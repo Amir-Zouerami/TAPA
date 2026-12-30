@@ -16,6 +16,7 @@ import (
 
 	"github.com/Amir-Zouerami/TAPA/internal/domain"
 	"github.com/Amir-Zouerami/TAPA/internal/ports"
+	"github.com/Amir-Zouerami/TAPA/internal/redact"
 )
 
 // maxBackups is how many database backups are kept; older ones are deleted.
@@ -306,6 +307,9 @@ func (s *WorkspaceDataService) SaveExample(ctx context.Context, ex domain.Reques
 	if ex.ID == "" {
 		ex.ID = newID("ex-")
 	}
+
+	// The snapshot's request and cookies carry credentials; they are never stored as typed.
+	ex = redact.ScrubExampleRequest(ex)
 
 	saved, err := s.ws(ctx).SaveExample(ctx, ex)
 	if err == nil {
@@ -658,4 +662,33 @@ func normalizeProxySettings(st *domain.UserSettings) error {
 	}
 
 	return nil
+}
+
+// RestoreDatabaseBackup asks the user to choose a backup file, checks it, and queues it to replace
+// the current workspace's database the next time TAPA starts. Nothing changes now, and the data it
+// replaces is kept as a backup file of its own. It returns a zero outcome when the user cancels.
+func (s *WorkspaceDataService) RestoreDatabaseBackup(ctx context.Context) (domain.RestoreOutcome, error) {
+	if s.picker == nil {
+		return domain.RestoreOutcome{}, errors.New("choosing a file is not available in this environment")
+	}
+
+	stager, ok := s.ws(ctx).(ports.RestoreStager)
+	if !ok {
+		return domain.RestoreOutcome{}, errors.New("the active storage backend cannot be restored from a backup file")
+	}
+
+	path, err := s.picker.PickFile(ctx, "Choose a TAPA backup to restore", []string{"sqlite"})
+	if err != nil {
+		return domain.RestoreOutcome{}, err
+	}
+
+	if path == "" {
+		return domain.RestoreOutcome{}, nil
+	}
+
+	if err := stager.StageRestore(ctx, path); err != nil {
+		return domain.RestoreOutcome{}, err
+	}
+
+	return domain.RestoreOutcome{Staged: true, File: path}, nil
 }

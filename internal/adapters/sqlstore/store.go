@@ -47,6 +47,10 @@ type Store struct {
 	db      *sqlx.DB
 	backend domain.StorageBackend
 
+	// restoreStage stages a backup file to replace this database on the next start. Only the
+	// SQLite opener sets it.
+	restoreStage func(ctx context.Context, src string) error
+
 	// settingsMirror is the local bootstrap SQLite store. When set, user settings (including the
 	// backend choice and DSN placeholder) are per-machine and live only there.
 	settingsMirror *Store
@@ -61,6 +65,21 @@ func New(ctx context.Context, db *sqlx.DB, backend domain.StorageBackend) (*Stor
 	}
 
 	return s, nil
+}
+
+// SetRestoreStager installs how this store stages a restore from a backup file.
+func (s *Store) SetRestoreStager(stage func(ctx context.Context, src string) error) {
+	s.restoreStage = stage
+}
+
+// StageRestore checks the backup file at src and stages it to replace this database the next time
+// TAPA starts. Nothing changes until then. Only the SQLite backend can restore this way.
+func (s *Store) StageRestore(ctx context.Context, src string) error {
+	if s.restoreStage == nil {
+		return errors.New("restoring from a backup file is only available for the SQLite backend; restore a PostgreSQL workspace with pg_restore")
+	}
+
+	return s.restoreStage(ctx, src)
 }
 
 // AttachSettingsMirror makes the local bootstrap SQLite store the single source of truth for

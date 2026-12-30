@@ -189,6 +189,38 @@ export class AgentSettings {
 }
 
 /**
+ * AppInfo describes the running application.
+ */
+export class AppInfo {
+    "version": string;
+    "os": string;
+    "arch": string;
+
+    /** Creates a new AppInfo instance. */
+    constructor($$source: Partial<AppInfo> = {}) {
+        if (!("version" in $$source)) {
+            this["version"] = "";
+        }
+        if (!("os" in $$source)) {
+            this["os"] = "";
+        }
+        if (!("arch" in $$source)) {
+            this["arch"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AppInfo instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AppInfo {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AppInfo($$parsedSource as Partial<AppInfo>);
+    }
+}
+
+/**
  * AssertionResult captures the outcome of a single post-response test assertion.
  */
 export class AssertionResult {
@@ -714,6 +746,40 @@ export class Environment {
             $$parsedSource["variables"] = $$createField3_0($$parsedSource["variables"]);
         }
         return new Environment($$parsedSource as Partial<Environment>);
+    }
+}
+
+/**
+ * ExampleRequest is the request half of a saved example: what was sent to get the response.
+ */
+export class ExampleRequest {
+    "method": string;
+    "url": string;
+    "headers"?: KeyValue[];
+    "body"?: string;
+
+    /** Creates a new ExampleRequest instance. */
+    constructor($$source: Partial<ExampleRequest> = {}) {
+        if (!("method" in $$source)) {
+            this["method"] = "";
+        }
+        if (!("url" in $$source)) {
+            this["url"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ExampleRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ExampleRequest {
+        const $$createField2_0 = $$createType3;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("headers" in $$parsedSource) {
+            $$parsedSource["headers"] = $$createField2_0($$parsedSource["headers"]);
+        }
+        return new ExampleRequest($$parsedSource as Partial<ExampleRequest>);
     }
 }
 
@@ -2086,6 +2152,20 @@ export class RequestExample {
     "body": string;
     "createdAt": string;
 
+    /**
+     * The rest is the snapshot of the exchange at the moment it was saved: what the server
+     * answered beyond status, headers and body, and the request as it went over the wire
+     * (credentials already redacted by the wire audit). All optional, so examples saved by
+     * earlier versions still load.
+     */
+    "statusText"?: string;
+    "protocol"?: string;
+    "contentType"?: string;
+    "cookies"?: KeyValue[];
+    "sizeBytes"?: number;
+    "durationMs"?: number;
+    "request"?: ExampleRequest | null;
+
     /** Creates a new RequestExample instance. */
     constructor($$source: Partial<RequestExample> = {}) {
         if (!("id" in $$source)) {
@@ -2118,9 +2198,17 @@ export class RequestExample {
      */
     static createFrom($$source: any = {}): RequestExample {
         const $$createField4_0 = $$createType3;
+        const $$createField10_0 = $$createType3;
+        const $$createField13_0 = $$createType40;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("headers" in $$parsedSource) {
             $$parsedSource["headers"] = $$createField4_0($$parsedSource["headers"]);
+        }
+        if ("cookies" in $$parsedSource) {
+            $$parsedSource["cookies"] = $$createField10_0($$parsedSource["cookies"]);
+        }
+        if ("request" in $$parsedSource) {
+            $$parsedSource["request"] = $$createField13_0($$parsedSource["request"]);
         }
         return new RequestExample($$parsedSource as Partial<RequestExample>);
     }
@@ -2172,6 +2260,38 @@ export class ResolvedVariable {
 }
 
 /**
+ * RestoreOutcome says what happened when the user asked to restore from a backup file.
+ */
+export class RestoreOutcome {
+    /**
+     * Staged is true when a backup was checked and queued; it replaces the data on the next start.
+     */
+    "staged": boolean;
+
+    /**
+     * File is the backup that was chosen. Empty when the user cancelled.
+     */
+    "file"?: string;
+
+    /** Creates a new RestoreOutcome instance. */
+    constructor($$source: Partial<RestoreOutcome> = {}) {
+        if (!("staged" in $$source)) {
+            this["staged"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new RestoreOutcome instance from a string or object.
+     */
+    static createFrom($$source: any = {}): RestoreOutcome {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new RestoreOutcome($$parsedSource as Partial<RestoreOutcome>);
+    }
+}
+
+/**
  * SavedLoadTestReport persists a named load test report (and its config) for future comparison.
  */
 export class SavedLoadTestReport {
@@ -2210,8 +2330,8 @@ export class SavedLoadTestReport {
      * Creates a new SavedLoadTestReport instance from a string or object.
      */
     static createFrom($$source: any = {}): SavedLoadTestReport {
-        const $$createField6_0 = $$createType39;
-        const $$createField7_0 = $$createType40;
+        const $$createField6_0 = $$createType41;
+        const $$createField7_0 = $$createType42;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("config" in $$parsedSource) {
             $$parsedSource["config"] = $$createField6_0($$parsedSource["config"]);
@@ -2435,6 +2555,46 @@ export class SecretStorageStatus {
 }
 
 /**
+ * SecretsExportOutcome says what an export of the keychain secrets wrote.
+ */
+export class SecretsExportOutcome {
+    /**
+     * Path is where the file was saved; empty when the user cancelled.
+     */
+    "path"?: string;
+
+    /**
+     * Count is how many secrets were written with their values.
+     */
+    "count": number;
+
+    /**
+     * Missing is how many secrets the keychain no longer had; they are listed in the file with the reason.
+     */
+    "missing": number;
+
+    /** Creates a new SecretsExportOutcome instance. */
+    constructor($$source: Partial<SecretsExportOutcome> = {}) {
+        if (!("count" in $$source)) {
+            this["count"] = 0;
+        }
+        if (!("missing" in $$source)) {
+            this["missing"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SecretsExportOutcome instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SecretsExportOutcome {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SecretsExportOutcome($$parsedSource as Partial<SecretsExportOutcome>);
+    }
+}
+
+/**
  * StorageBackend identifies which database engine backs a workspace.
  */
 export enum StorageBackend {
@@ -2550,7 +2710,7 @@ export class StreamSession {
      * Creates a new StreamSession instance from a string or object.
      */
     static createFrom($$source: any = {}): StreamSession {
-        const $$createField7_0 = $$createType42;
+        const $$createField7_0 = $$createType44;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("events" in $$parsedSource) {
             $$parsedSource["events"] = $$createField7_0($$parsedSource["events"]);
@@ -2671,6 +2831,43 @@ export class TimingWaterfall {
 }
 
 /**
+ * UpdateStatus is the outcome of an update check.
+ */
+export class UpdateStatus {
+    "current": string;
+    "latest"?: string;
+    "available": boolean;
+
+    /**
+     * Skipped is true when the user turned update checks off and the check was not manual,
+     * so nothing was sent anywhere.
+     */
+    "skipped"?: boolean;
+    "url"?: string;
+    "notes"?: string;
+
+    /** Creates a new UpdateStatus instance. */
+    constructor($$source: Partial<UpdateStatus> = {}) {
+        if (!("current" in $$source)) {
+            this["current"] = "";
+        }
+        if (!("available" in $$source)) {
+            this["available"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new UpdateStatus instance from a string or object.
+     */
+    static createFrom($$source: any = {}): UpdateStatus {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new UpdateStatus($$parsedSource as Partial<UpdateStatus>);
+    }
+}
+
+/**
  * UserSettings stores user-configurable application, editor, storage, and transport defaults.
  */
 export class UserSettings {
@@ -2691,6 +2888,12 @@ export class UserSettings {
     "proxyUrl"?: string;
     "proxyBypass"?: string;
     "byobSyncUrl"?: string;
+
+    /**
+     * CheckForUpdates lets TAPA ask GitHub, at start-up and once a day, whether a newer release
+     * exists. It only ever reads; nothing about the user or the machine is sent.
+     */
+    "checkForUpdates": boolean;
 
     /**
      * BYOBLastRevision is the newest sync bundle revision this device pulled or pushed. The service
@@ -2735,6 +2938,9 @@ export class UserSettings {
         if (!("storageBackend" in $$source)) {
             this["storageBackend"] = StorageBackend.$zero;
         }
+        if (!("checkForUpdates" in $$source)) {
+            this["checkForUpdates"] = false;
+        }
         if (!("agent" in $$source)) {
             this["agent"] = (new AgentSettings());
         }
@@ -2749,14 +2955,14 @@ export class UserSettings {
      * Creates a new UserSettings instance from a string or object.
      */
     static createFrom($$source: any = {}): UserSettings {
-        const $$createField18_0 = $$createType43;
         const $$createField19_0 = $$createType45;
+        const $$createField20_0 = $$createType47;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("agent" in $$parsedSource) {
-            $$parsedSource["agent"] = $$createField18_0($$parsedSource["agent"]);
+            $$parsedSource["agent"] = $$createField19_0($$parsedSource["agent"]);
         }
         if ("keybindings" in $$parsedSource) {
-            $$parsedSource["keybindings"] = $$createField19_0($$parsedSource["keybindings"]);
+            $$parsedSource["keybindings"] = $$createField20_0($$parsedSource["keybindings"]);
         }
         return new UserSettings($$parsedSource as Partial<UserSettings>);
     }
@@ -2867,7 +3073,7 @@ export class WorkspaceListState {
      * Creates a new WorkspaceListState instance from a string or object.
      */
     static createFrom($$source: any = {}): WorkspaceListState {
-        const $$createField1_0 = $$createType47;
+        const $$createField1_0 = $$createType49;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("profiles" in $$parsedSource) {
             $$parsedSource["profiles"] = $$createField1_0($$parsedSource["profiles"]);
@@ -2960,14 +3166,14 @@ export class WorkspaceSnapshot {
      * Creates a new WorkspaceSnapshot instance from a string or object.
      */
     static createFrom($$source: any = {}): WorkspaceSnapshot {
-        const $$createField1_0 = $$createType49;
-        const $$createField2_0 = $$createType51;
-        const $$createField3_0 = $$createType52;
-        const $$createField4_0 = $$createType54;
-        const $$createField5_0 = $$createType56;
-        const $$createField6_0 = $$createType58;
-        const $$createField7_0 = $$createType59;
-        const $$createField8_0 = $$createType61;
+        const $$createField1_0 = $$createType51;
+        const $$createField2_0 = $$createType53;
+        const $$createField3_0 = $$createType54;
+        const $$createField4_0 = $$createType56;
+        const $$createField5_0 = $$createType58;
+        const $$createField6_0 = $$createType60;
+        const $$createField7_0 = $$createType61;
+        const $$createField8_0 = $$createType63;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("collections" in $$parsedSource) {
             $$parsedSource["collections"] = $$createField1_0($$parsedSource["collections"]);
@@ -3037,26 +3243,28 @@ const $$createType35 = $Create.Array($$createType34);
 const $$createType36 = GraphQLBody.createFrom;
 const $$createType37 = MultipartField.createFrom;
 const $$createType38 = $Create.Array($$createType37);
-const $$createType39 = LoadTestConfig.createFrom;
-const $$createType40 = LoadTestReport.createFrom;
-const $$createType41 = StreamEvent.createFrom;
-const $$createType42 = $Create.Array($$createType41);
-const $$createType43 = AgentSettings.createFrom;
-const $$createType44 = Keybinding.createFrom;
-const $$createType45 = $Create.Array($$createType44);
-const $$createType46 = WorkspaceProfile.createFrom;
+const $$createType39 = ExampleRequest.createFrom;
+const $$createType40 = $Create.Nullable($$createType39);
+const $$createType41 = LoadTestConfig.createFrom;
+const $$createType42 = LoadTestReport.createFrom;
+const $$createType43 = StreamEvent.createFrom;
+const $$createType44 = $Create.Array($$createType43);
+const $$createType45 = AgentSettings.createFrom;
+const $$createType46 = Keybinding.createFrom;
 const $$createType47 = $Create.Array($$createType46);
-const $$createType48 = Collection.createFrom;
+const $$createType48 = WorkspaceProfile.createFrom;
 const $$createType49 = $Create.Array($$createType48);
-const $$createType50 = Folder.createFrom;
+const $$createType50 = Collection.createFrom;
 const $$createType51 = $Create.Array($$createType50);
-const $$createType52 = $Create.Array($$createType23);
-const $$createType53 = RequestExample.createFrom;
-const $$createType54 = $Create.Array($$createType53);
-const $$createType55 = Environment.createFrom;
+const $$createType52 = Folder.createFrom;
+const $$createType53 = $Create.Array($$createType52);
+const $$createType54 = $Create.Array($$createType23);
+const $$createType55 = RequestExample.createFrom;
 const $$createType56 = $Create.Array($$createType55);
-const $$createType57 = HistoryEntry.createFrom;
+const $$createType57 = Environment.createFrom;
 const $$createType58 = $Create.Array($$createType57);
-const $$createType59 = UserSettings.createFrom;
-const $$createType60 = SchematicaInstance.createFrom;
-const $$createType61 = $Create.Array($$createType60);
+const $$createType59 = HistoryEntry.createFrom;
+const $$createType60 = $Create.Array($$createType59);
+const $$createType61 = UserSettings.createFrom;
+const $$createType62 = SchematicaInstance.createFrom;
+const $$createType63 = $Create.Array($$createType62);

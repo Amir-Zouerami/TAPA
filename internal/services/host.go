@@ -16,6 +16,21 @@ func AttachFileSaver(s *Suite, saver ports.FileSaver) {
 	s.setFileSaver(saver)
 }
 
+// AttachURLOpener installs the browser launcher used by OpenReleasePage.
+func AttachURLOpener(s *Suite, opener ports.URLOpener) {
+	s.opener = opener
+}
+
+// AttachFilePicker installs the native "Open" dialog used to choose a backup to restore.
+func AttachFilePicker(s *Suite, picker ports.FilePicker) {
+	s.picker = picker
+}
+
+// AttachFolderOpener installs the launcher that shows the data folder in the file manager.
+func AttachFolderOpener(s *Suite, opener ports.FolderOpener) {
+	s.folders = opener
+}
+
 // AttachWorkspaceHost installs the workspace registry and isolated store opener.
 func AttachWorkspaceHost(s *Suite, host WorkspaceHost, closeCurrent func() error) {
 	activeID := domain.DefaultWorkspaceID

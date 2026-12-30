@@ -187,6 +187,17 @@ export function ListHistory(): $CancellablePromise<domain$0.HistoryEntry[]> {
 }
 
 /**
+ * RestoreDatabaseBackup asks the user to choose a backup file, checks it, and queues it to replace
+ * the current workspace's database the next time TAPA starts. Nothing changes now, and the data it
+ * replaces is kept as a backup file of its own. It returns a zero outcome when the user cancels.
+ */
+export function RestoreDatabaseBackup(): $CancellablePromise<domain$0.RestoreOutcome> {
+    return $Call.ByID(3217104429).then(($result: any) => {
+        return $$createType13($result);
+    });
+}
+
+/**
  * RevealEnvironmentSecret returns the keychain value of a secret environment variable.
  */
 export function RevealEnvironmentSecret(envID: string, key: string): $CancellablePromise<string> {
@@ -217,7 +228,7 @@ export function SaveEnvironment(env: domain$0.Environment): $CancellablePromise<
  */
 export function SaveExample(ex: domain$0.RequestExample): $CancellablePromise<domain$0.RequestExample> {
     return $Call.ByID(1388580353, ex).then(($result: any) => {
-        return $$createType13($result);
+        return $$createType14($result);
     });
 }
 
@@ -280,4 +291,5 @@ const $$createType9 = $Create.Array($$createType8);
 const $$createType10 = domain$0.AgentSession.createFrom;
 const $$createType11 = $Create.Array($$createType10);
 const $$createType12 = $Create.Array($$createType3);
-const $$createType13 = domain$0.RequestExample.createFrom;
+const $$createType13 = domain$0.RestoreOutcome.createFrom;
+const $$createType14 = domain$0.RequestExample.createFrom;

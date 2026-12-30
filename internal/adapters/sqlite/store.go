@@ -28,6 +28,9 @@ var connectionPragmas = []string{
 // Open opens (or creates) a SQLite database at path, enables WAL mode, applies schema
 // migrations, restricts file permissions and returns a unified sqlstore.Store.
 func Open(ctx context.Context, path string) (*sqlstore.Store, error) {
+	// A restore staged during the last run replaces the database before anything opens it.
+	applyPendingRestore(ctx, path)
+
 	if err := precreateRestricted(path); err != nil {
 		return nil, fmt.Errorf("prepare sqlite file: %w", err)
 	}
@@ -57,6 +60,10 @@ func Open(ctx context.Context, path string) (*sqlstore.Store, error) {
 	}
 
 	restrictPermissions(path)
+
+	store.SetRestoreStager(func(ctx context.Context, src string) error {
+		return stageRestore(ctx, path, src)
+	})
 
 	return store, nil
 }

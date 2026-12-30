@@ -20,7 +20,7 @@ func TestHostOnlyControlsAreNotExposedAsMethods(t *testing.T) {
 	}
 
 	forbidden := []string{
-		"Shutdown", "SetPendingLaunchArgs", "SetFileSaver", "AttachFileSaver",
+		"Shutdown", "AttachURLOpener", "AttachFilePicker", "AttachFolderOpener", "SetPendingLaunchArgs", "SetFileSaver", "AttachFileSaver",
 		"AttachWorkspaceHost", "AttachEventBus", "AttachSessionLister",
 		"ResolveAgentHTTPToken", "setFileSaver", "setPendingLaunchArgs", "shutdown",
 	}

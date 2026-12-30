@@ -36,6 +36,18 @@ export function ExportCollectionPostman(collectionID: string): $CancellablePromi
 }
 
 /**
+ * ExportSecretsToFile writes every secret TAPA keeps in the OS keychain, with its place in the
+ * workspace, to a file the user chooses. It is plain text on purpose: it is how someone takes their
+ * secrets to another machine or password manager, since no other export includes them. The values
+ * never reach the web view; only the saved path and the counts come back.
+ */
+export function ExportSecretsToFile(): $CancellablePromise<domain$0.SecretsExportOutcome> {
+    return $Call.ByID(3588004038).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
  * ExportTapaArchive serializes the workspace into a portable .tapa archive with secrets redacted.
  */
 export function ExportTapaArchive(): $CancellablePromise<string> {
@@ -48,7 +60,7 @@ export function ExportTapaArchive(): $CancellablePromise<string> {
  */
 export function GetImportWarnings(): $CancellablePromise<string[]> {
     return $Call.ByID(3317809270).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
@@ -57,7 +69,7 @@ export function GetImportWarnings(): $CancellablePromise<string[]> {
  */
 export function ImportBrunoFile(raw: string, fileName: string): $CancellablePromise<domain$0.Request> {
     return $Call.ByID(903638407, raw, fileName).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType2($result);
     });
 }
 
@@ -66,7 +78,7 @@ export function ImportBrunoFile(raw: string, fileName: string): $CancellableProm
  */
 export function ImportCURL(curlCmd: string): $CancellablePromise<domain$0.Request> {
     return $Call.ByID(2571734577, curlCmd).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType2($result);
     });
 }
 
@@ -75,7 +87,7 @@ export function ImportCURL(curlCmd: string): $CancellablePromise<domain$0.Reques
  */
 export function ImportHARFile(rawJSON: string): $CancellablePromise<domain$0.Collection> {
     return $Call.ByID(3017931456, rawJSON).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -84,7 +96,7 @@ export function ImportHARFile(rawJSON: string): $CancellablePromise<domain$0.Col
  */
 export function ImportInsomniaV4(rawJSON: string): $CancellablePromise<domain$0.Collection> {
     return $Call.ByID(3511064881, rawJSON).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -93,7 +105,7 @@ export function ImportInsomniaV4(rawJSON: string): $CancellablePromise<domain$0.
  */
 export function ImportOpenAPIFile(rawSpec: string, sourceName: string): $CancellablePromise<domain$0.Collection> {
     return $Call.ByID(3687481059, rawSpec, sourceName).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -102,7 +114,7 @@ export function ImportOpenAPIFile(rawSpec: string, sourceName: string): $Cancell
  */
 export function ImportOpenAPIURL(specURL: string): $CancellablePromise<domain$0.Collection> {
     return $Call.ByID(2057128126, specURL).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -111,7 +123,7 @@ export function ImportOpenAPIURL(specURL: string): $CancellablePromise<domain$0.
  */
 export function ImportPostmanV21(rawJSON: string): $CancellablePromise<domain$0.Collection> {
     return $Call.ByID(1447243214, rawJSON).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -122,7 +134,7 @@ export function ImportPostmanV21(rawJSON: string): $CancellablePromise<domain$0.
  */
 export function ImportTapaArchive(rawJSON: string): $CancellablePromise<domain$0.WorkspaceSnapshot> {
     return $Call.ByID(1932833103, rawJSON).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType4($result);
     });
 }
 
@@ -131,7 +143,7 @@ export function ImportTapaArchive(rawJSON: string): $CancellablePromise<domain$0
  */
 export function ImportTapaArchiveFile(path: string): $CancellablePromise<domain$0.WorkspaceSnapshot> {
     return $Call.ByID(4134749249, path).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType4($result);
     });
 }
 
@@ -140,7 +152,7 @@ export function ImportTapaArchiveFile(path: string): $CancellablePromise<domain$
  */
 export function ImportWSDLFile(rawWSDL: string, sourceName: string): $CancellablePromise<domain$0.Collection> {
     return $Call.ByID(2386165747, rawWSDL, sourceName).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -149,12 +161,13 @@ export function ImportWSDLFile(rawWSDL: string, sourceName: string): $Cancellabl
  */
 export function ImportWSDLURL(wsdlURL: string): $CancellablePromise<domain$0.Collection> {
     return $Call.ByID(3127113838, wsdlURL).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
 // Private type creation functions
-const $$createType0 = $Create.Array($Create.Any);
-const $$createType1 = domain$0.Request.createFrom;
-const $$createType2 = domain$0.Collection.createFrom;
-const $$createType3 = domain$0.WorkspaceSnapshot.createFrom;
+const $$createType0 = domain$0.SecretsExportOutcome.createFrom;
+const $$createType1 = $Create.Array($Create.Any);
+const $$createType2 = domain$0.Request.createFrom;
+const $$createType3 = domain$0.Collection.createFrom;
+const $$createType4 = domain$0.WorkspaceSnapshot.createFrom;

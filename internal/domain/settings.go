@@ -88,6 +88,10 @@ type UserSettings struct {
 	ProxyBypass      string         `json:"proxyBypass,omitempty"`
 	BYOBSyncURL      string         `json:"byobSyncUrl,omitempty"`
 
+	// CheckForUpdates lets TAPA ask GitHub, at start-up and once a day, whether a newer release
+	// exists. It only ever reads; nothing about the user or the machine is sent.
+	CheckForUpdates bool `json:"checkForUpdates"`
+
 	// BYOBLastRevision is the newest sync bundle revision this device pulled or pushed. The service
 	// maintains it; values sent by the UI are ignored.
 	BYOBLastRevision int64 `json:"byobLastRevision,omitempty"`
@@ -125,6 +129,7 @@ func DefaultSettings() UserSettings {
 		VerifySSLDefault: true,
 		FollowRedirects:  true,
 		MaxRedirects:     10,
+		CheckForUpdates:  true,
 		StorageBackend:   StorageSQLite,
 		// ProxyMode stays empty on purpose: settings are loaded on top of these defaults, and a
 		// stored row from before the mode existed must still read as "custom" when it holds a

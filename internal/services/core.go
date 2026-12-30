@@ -28,6 +28,18 @@ type core struct {
 	// files shows the native save dialog; nil when the host provides none (CLI, MCP, tests).
 	files ports.FileSaver
 
+	// updates reads the newest release; opener shows its page in the browser (nil outside the desktop shell).
+	updates ports.UpdateChecker
+	opener  ports.URLOpener
+
+	// picker shows the native "Open" dialog and folders opens a folder in the file manager; both nil outside the desktop shell.
+	picker  ports.FilePicker
+	folders ports.FolderOpener
+
+	// latestRelease is the page of the newest release seen, the only address OpenReleasePage may open.
+	releaseMu     sync.Mutex
+	latestRelease string
+
 	// workspaces owns open workspace stores keyed by ID, resolved per call from ctx.
 	workspaces *workspaceRegistry
 
@@ -85,6 +97,7 @@ func newCore(
 		interchange: adapters.Interchange,
 		tools:       adapters.Tools,
 		storage:     adapters.Storage,
+		updates:     adapters.Updates,
 		inflight:    newInflightRegistry(),
 	}
 }
