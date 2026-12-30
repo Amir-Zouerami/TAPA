@@ -6,12 +6,20 @@ TAPA keeps credentials out of plain-text files and separates variables cleanly b
 
 ## Variable Scopes & Precedence
 
+Every variable lives on one page, **Environments**, with three kinds in the list on the left. Each one says in a sentence what it is and which value wins:
+
+- **Globals** — available to every request, whichever environment is selected. They always exist (TAPA creates them the first time you save one). Lowest priority.
+- **Environments** — one per server you call (Local, Staging, Production). Only the one selected in the top bar is used, and its values win over the other two.
+- **Collections** — variables and shared headers every request of one collection uses. Open a collection's **⋯ → Variables & shared headers…** to jump straight to it.
+
 When a request runs, `{{name}}` resolves from lowest to highest precedence:
 
-1. **Global** — shared across environments in the workspace.
-2. **Collection** — defined on the parent collection.
-3. **Environment** — the currently selected environment.
+1. **Global**
+2. **Collection**
+3. **Environment**
 4. **Local / Data row** — per-iteration values during data-driven collection runs.
+
+Click a `{{variable}}` in the address bar to change its value in place and choose where it is saved: the environment, the collection or the Globals.
 
 ## OS Keychain Integration
 

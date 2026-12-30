@@ -45,7 +45,7 @@ In the other direction, **Schematica can import a `.tapa` archive**: in a projec
 ## Storage Backends
 
 - **SQLite (default):** Local per-workspace database with WAL mode, `busy_timeout(5000)`, and atomic versioned migrations.
-- **PostgreSQL:** Optional shared backend configured in **Settings → Storage & history** (DSN stored in the OS keychain).
+- **PostgreSQL:** Optional shared backend configured in **Settings → Your data & storage** (DSN stored in the OS keychain).
 
 ## BYOB Sync (Bring Your Own Backend)
 

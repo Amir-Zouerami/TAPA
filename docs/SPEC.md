@@ -10,7 +10,7 @@
 
 - **Fast & Lightweight:** Sub-second cold launch, low idle memory, smooth scrolling, and non-blocking handling of large (10–50 MB+) API responses.
 - **Local-First & Full Data Ownership:** Everything works locally out of the box using an embedded **SQLite** database (WAL mode) by default, with an optional **PostgreSQL** storage backend for users/teams who prefer Postgres. No forced accounts, no cloud lock-in.
-- **Zero Telemetry & No UI AI Bloat:** No tracking, no analytics beacons, and no forced in-app AI chatbots or upsells. *(External AI/agent interoperability is supported cleanly via explicit local interfaces—see Section 10.)*
+- **Zero Telemetry & No UI AI Bloat:** No tracking, no analytics beacons (the optional, switchable update check only reads GitHub's public latest-release page), and no forced in-app AI chatbots or upsells. *(External AI/agent interoperability is supported cleanly via explicit local interfaces—see Section 10.)*
 - **Keyboard-First & Focus-Friendly:** Every common action is reachable from the keyboard via a VSCode/Raycast-style command palette (`Ctrl/Cmd + P`), customizable shortcuts, and a collapsible **Zen Mode** (`Ctrl/Cmd + B`).
 - **Cross-Platform Native Feel:** Windows, macOS, and Linux via Wails v3 (with optional responsive mobile exploration later).
 

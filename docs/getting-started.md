@@ -43,7 +43,9 @@ On first launch, TAPA greets you with a short welcome screen and an interactive 
 3. **Quick Request Filter (`Ctrl+P`)** — jump between endpoints immediately; press again to return to your previous view.
 4. **Theme Toggle** — dark mode is the default, with light and system modes available in Settings or the top bar.
 
-You can replay the welcome tour anytime from the **Help** menu.
+You can replay the welcome tour anytime from the **Help** menu. A first launch opens no request tab, so you start from the empty workbench.
+
+Press `Ctrl+K` and type to find anything, including every Settings page ("about", "proxy", "shortcuts"). If you leave Settings with changes you have not saved, TAPA names each changed setting and asks whether to save or discard them.
 
 ## Workspaces
 
@@ -67,9 +69,16 @@ Everything lives in one folder on your machine; nothing is uploaded.
 - `backups/`: snapshots from **Backup Database** (OpenAPI & Sync page); the newest 5 are kept.
 - `secrets.enc` / `secrets.key`: only present when the OS keychain was unavailable.
 
-**Back up:** click *Backup Database*, or quit TAPA and copy the whole folder.
+**Everything is under Settings → Your data & storage:**
+
+- **Export workspace** writes one portable `.tapa` file (collections, folders, requests, examples, environments, variables). **Choose .tapa file** brings one back.
+- **Back up now** saves a complete copy of the database, with history and settings, into the backups folder; **Open data folder** shows it.
+- **Restore from a backup** checks a backup file and applies it the next time TAPA starts. The data it replaces is kept as `backups/tapa-before-restore-….sqlite`, so a restore can be undone.
+- **Export secrets** writes every secret kept in your keychain to a plain-text file you choose, since no other export contains them (an environment's `.env` export with "Include secret values" also works). Treat that file like a password.
+
+You can also quit TAPA and copy the whole folder.
 **Restore / move machines:** quit TAPA, put the folder back at the path above (or copy a backup file over `tapa.sqlite` after deleting `tapa.sqlite-wal` and `tapa.sqlite-shm`), start TAPA.
-**Secrets** are kept in the OS keychain (service `tapa-api-client`), not in the database, so on a new computer they must be entered again.
+**Secrets** are kept in the OS keychain (service `tapa-api-client`), not in the database, so on a new computer they must be entered again, or brought over with **Export secrets** (see above).
 
 ## Keyboard Shortcuts
 
@@ -88,3 +97,9 @@ TAPA suppresses conflicting browser/webview defaults so desktop shortcuts feel n
 ![Settings — Appearance](images/settings-appearance-dark.png)
 
 Customize shortcuts, theme (`dark` / `light` / `system`), accent preset, UI/editor font sizes, and history limits under **Settings**.
+
+## Version and updates
+
+**Settings → Help & about** shows the TAPA version you are running. When TAPA starts, and then once a day while it stays open, it asks GitHub for the newest release and, if there is one, tells you where to download it. The request is one anonymous read of the public "latest release" page; nothing about you or your machine is sent. TAPA does not install updates itself (builds are unsigned), so **Download** opens the release page in your browser.
+
+Turn **Check for updates automatically** off in the same place and TAPA never checks on its own; **Check now** still works when you ask for it. Press `Ctrl+K` and type "about" or "update" to jump straight there: the palette also finds every Settings page.

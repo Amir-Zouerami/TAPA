@@ -107,3 +107,9 @@ This document records the locked-in technical decisions, coding standards, and a
 
 - Workspace entities (collections, requests, environments) are stored as JSON documents next to a few indexed columns; they are always read as a whole, so this is one cheap query.
 - History is the one table that grows, so it is split: `request_history` holds only plain columns (what a list reads, indexed on `pinned, executed_at`) and `history_details` holds the request snapshot and response, loaded for one entry at a time and removed by `ON DELETE CASCADE` when the entry is evicted. SQLite and Postgres migrations keep the same shape (a test compares them).
+
+## Versioning and update checks
+
+- The version lives in two places that a test keeps equal: `domain.Version` (shown in Settings → Help & about) and `version` in `build/config.yml` (names the installers). Bump both for a release, then tag `vX.Y.Z`.
+- The update check (`internal/adapters/updates`) reads GitHub's latest-release document with no identifying data. It is on by default, switchable in Settings, and the backend skips an automatic check when it is off, so the web view cannot bypass the setting. `OpenReleasePage` takes no argument and only opens a page under `domain.ReleasesURL`.
+- There is no auto-install: the builds are unsigned, installers need elevation on Windows and package managers on Linux, and replacing a running binary is fragile. The user is sent to the release page instead.

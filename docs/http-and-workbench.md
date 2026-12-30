@@ -22,6 +22,9 @@ The workbench is designed around flat, high-contrast surfaces and fast keyboard 
   - HTTP Digest
   - OAuth 2.0 (Client Credentials & Authorization Code + PKCE on `127.0.0.1`)
   - AWS SigV4
+- **Saving a new request:** `Ctrl+S` on a request that was never saved asks for a name, a collection and a folder (or **+ New folder…**, which asks for the folder's name). The pickers filter as you type, so a hundred collections or folders stay quick to search.
+- **The sidebar:** each collection, folder and request has a **⋯** menu (rename, duplicate, add, run, delete) and a **+** button on hover. Double-click a name to rename it in place. Drag the edge of the sidebar to resize it (double-click the edge to reset).
+- **Closing:** `Ctrl+W` closes the request tab; on Settings, the Guide and the other pages it closes the page and returns to the workbench.
 
 ## Response Inspector
 
@@ -33,6 +36,8 @@ Every response gives you:
 - **Wire Audit:** Exact resolved URL, method, headers, body preview, and which proxy was actually used (with credentials redacted).
 - **jq Filter:** Slice and transform JSON responses inline without leaving the app.
 - **Save to File:** Uses the native OS Save dialog to export response bodies directly to disk.
+- **Right-click menu:** on a response body, copy the selection, copy a JSON value or its path (tree view), **Set as environment variable…** (pick the environment and name; mark it secret if you like), copy the whole body, or save it to a file.
+- **Examples:** **Save example** asks for a name and keeps the whole exchange as it was: status, headers, cookies, body, size and time, and the request that produced it. The request's credentials are hidden when it is stored.
 
 ## Code Generation
 
