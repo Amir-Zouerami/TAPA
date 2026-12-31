@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Plus, Link2, Trash2, RefreshCw } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Input } from '@/shared/ui/Input';
+import { toneText } from '@/shared/ui/toneStyles';
+import { SectionCard } from '@/shared/ui/SectionCard';
+import { Button, ActionButton } from '@/shared/ui/Button';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import type {
   ContractDiffEntry,
@@ -9,13 +12,6 @@ import type {
 } from '@/shared/types/domain';
 
 import { useAsyncAction } from './useAsyncAction';
-import {
-  WARN_TEXT,
-  TEXT_INPUT,
-  DANGER_HOVER,
-  SECTION_CARD,
-  PRIMARY_BUTTON,
-} from './styles';
 
 interface DriftReport {
   instanceId: string;
@@ -146,14 +142,14 @@ export function SchematicaSection() {
   };
 
   return (
-    <section className={SECTION_CARD} aria-busy={pending}>
+    <SectionCard as="section" variant="padded" aria-busy={pending}>
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
-        <Link2 className={`h-4 w-4 ${WARN_TEXT}`} />
+        <Link2 className={`h-4 w-4 ${toneText.warn}`} />
         Connect to Schematica Instance
       </div>
 
       <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-4">
-        <input
+        <Input
           type="text"
           aria-label="Instance name"
           value={name}
@@ -161,10 +157,9 @@ export function SchematicaSection() {
             setName(e.target.value);
           }}
           placeholder="Instance Name (e.g. Prod)"
-          className={TEXT_INPUT}
         />
 
-        <input
+        <Input
           type="url"
           aria-label="Instance URL"
           value={url}
@@ -172,11 +167,11 @@ export function SchematicaSection() {
             setUrl(e.target.value);
           }}
           placeholder="https://schematica.internal"
-          className={`font-mono sm:col-span-2 ${TEXT_INPUT}`}
+          className="font-mono sm:col-span-2"
         />
 
         <div className="flex gap-2">
-          <input
+          <Input
             type="password"
             aria-label="Access token"
             autoComplete="off"
@@ -185,18 +180,17 @@ export function SchematicaSection() {
               setToken(e.target.value);
             }}
             placeholder="Access Token"
-            className={`w-full font-mono ${TEXT_INPUT}`}
+            className="w-full font-mono"
           />
 
-          <button
-            type="button"
+          <Button
             disabled={pending}
+            leadingIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={addInstance}
-            className={PRIMARY_BUTTON}
+            variant="primary"
           >
-            <Plus className="h-3.5 w-3.5" />
             Add
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -226,29 +220,27 @@ export function SchematicaSection() {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
+                <Button
                   disabled={pending}
+                  leadingIcon={<RefreshCw className="h-3 w-3" />}
                   onClick={() => {
                     loadProjects(inst.id);
                   }}
-                  className={btn.secondarySm}
+                  size="sm"
                 >
-                  <RefreshCw className="h-3 w-3" />
                   Browse Projects
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <ActionButton
                   aria-label="Delete Schematica Instance"
                   disabled={pending}
                   onClick={() => {
                     deleteInstance(inst.id);
                   }}
-                  className={`rounded p-1 text-subtle disabled:opacity-50 ${DANGER_HOVER}`}
+                  className="rounded p-1 text-subtle disabled:opacity-50 hover:text-danger-ink"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                </ActionButton>
               </div>
             </div>
 
@@ -269,31 +261,29 @@ export function SchematicaSection() {
 
                   return (
                     <div key={proj.id} className="flex items-center gap-1">
-                      <button
-                        type="button"
+                      <Button
                         disabled={pending}
                         onClick={() => {
                           pullProject(inst.id, proj.id);
                         }}
-                        className={btn.secondarySm}
+                        size="sm"
                       >
                         Pull {proj.name}
                         {proj.endpointCount > 0
                           ? ` (${String(proj.endpointCount)})`
                           : ''}
-                      </button>
+                      </Button>
 
                       {linkedCol && (
-                        <button
-                          type="button"
+                        <Button
                           disabled={pending}
                           onClick={() => {
                             diffProject(inst.id, proj, linkedCol.id);
                           }}
-                          className={`${btn.secondarySm} ${WARN_TEXT}`}
+                          size="sm"
                         >
                           Diff
-                        </button>
+                        </Button>
                       )}
                     </div>
                   );
@@ -314,15 +304,14 @@ export function SchematicaSection() {
                       {report.entries.length} changes)
                     </span>
 
-                    <button
-                      type="button"
+                    <ActionButton
                       onClick={() => {
                         closeDrift(key);
                       }}
                       className="text-subtle hover:text-ink"
                     >
                       Close
-                    </button>
+                    </ActionButton>
                   </div>
 
                   {report.entries.length === 0 ? (
@@ -333,7 +322,7 @@ export function SchematicaSection() {
                         key={`${d.path}-${String(idx)}`}
                         className="flex items-center gap-2 font-mono text-[11px]"
                       >
-                        <span className={`uppercase ${WARN_TEXT}`}>
+                        <span className={`uppercase ${toneText.warn}`}>
                           {d.kind}
                         </span>
 
@@ -350,6 +339,6 @@ export function SchematicaSection() {
           </div>
         ))}
       </div>
-    </section>
+    </SectionCard>
   );
 }

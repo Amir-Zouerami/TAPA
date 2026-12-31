@@ -1,19 +1,15 @@
 import { useState } from 'react';
 import { FileCode2, FolderDown } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
+import { SectionCard } from '@/shared/ui/SectionCard';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { useAsyncAction } from './useAsyncAction';
 import { STARTER_COLLECTION_ID } from './constants';
 import { FilePickerButton } from './FilePickerButton';
-import {
-  TEXT_INPUT,
-  CHIP_BUTTON,
-  SECTION_CARD,
-  PRIMARY_BUTTON,
-  SECONDARY_BUTTON,
-} from './styles';
 
 type ExtraImportKind = 'bruno' | 'har' | 'insomnia' | 'tapa' | 'wsdl';
 
@@ -201,7 +197,7 @@ export function ImportExportSection() {
   };
 
   return (
-    <section className={SECTION_CARD} aria-busy={pending}>
+    <SectionCard as="section" variant="padded" aria-busy={pending}>
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
         <FileCode2 className="h-4 w-4 text-accent" />
         Standalone OpenAPI 3.0 / 3.1 Explorer
@@ -213,14 +209,13 @@ export function ImportExportSection() {
             accept=".json,.yaml,.yml"
             disabled={pending}
             onFile={importOpenApiFile}
-            className={SECONDARY_BUTTON}
           >
             <FolderDown className="h-3.5 w-3.5" />
             Upload OpenAPI JSON / YAML
           </FilePickerButton>
 
           <div className="flex flex-1 items-center gap-2">
-            <input
+            <Input
               type="url"
               aria-label="OpenAPI document URL"
               value={openApiUrl}
@@ -228,17 +223,16 @@ export function ImportExportSection() {
                 setOpenApiUrl(e.target.value);
               }}
               placeholder="https://petstore3.swagger.io/api/v3/openapi.json"
-              className={`flex-1 font-mono ${TEXT_INPUT}`}
+              className="flex-1 font-mono"
             />
 
-            <button
-              type="button"
+            <Button
               disabled={pending}
               onClick={importOpenApiUrl}
-              className={PRIMARY_BUTTON}
+              variant="primary"
             >
               Load URL
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -247,17 +241,16 @@ export function ImportExportSection() {
             <span>{label}</span>
 
             {snapshot.collections.map((c) => (
-              <button
+              <Button
                 key={c.id}
-                type="button"
                 disabled={pending}
                 onClick={() => {
                   exportCollection(kind, c.id);
                 }}
-                className={CHIP_BUTTON}
+                size="sm"
               >
                 {c.name}
-              </button>
+              </Button>
             ))}
           </div>
         ))}
@@ -278,31 +271,25 @@ export function ImportExportSection() {
               onFile={(file) => {
                 importExtraFile(kind, file);
               }}
-              className={CHIP_BUTTON}
             >
               {label}
             </FilePickerButton>
           ))}
 
-          <button
-            type="button"
+          <Button
+            className="ml-auto"
             disabled={pending}
             onClick={exportTapaArchive}
-            className={`ml-auto ${SECONDARY_BUTTON}`}
+            size="sm"
           >
             Export .tapa Archive
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            disabled={pending}
-            onClick={backupDatabase}
-            className={SECONDARY_BUTTON}
-          >
+          <Button disabled={pending} onClick={backupDatabase} size="sm">
             Backup Database
-          </button>
+          </Button>
         </div>
       </div>
-    </section>
+    </SectionCard>
   );
 }

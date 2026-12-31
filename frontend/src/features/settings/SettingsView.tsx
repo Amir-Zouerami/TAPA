@@ -1,6 +1,8 @@
 import { Save } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
+import { Button } from '@/shared/ui/Button';
+import { NavItem } from '@/shared/ui/NavItem';
 import { SETTINGS_PAGES } from '@/shared/lib/settingsPages';
 import { DEFAULT_AGENT_SETTINGS } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -99,9 +101,8 @@ export function SettingsView() {
           {SETTINGS_PAGES.map((page) => {
             const on = activePage === page.id;
             return (
-              <button
+              <NavItem
                 key={page.id}
-                type="button"
                 onClick={() => {
                   setActivePage(page.id);
                 }}
@@ -112,7 +113,7 @@ export function SettingsView() {
                 }`}
               >
                 {page.label}
-              </button>
+              </NavItem>
             );
           })}
         </nav>
@@ -138,25 +139,18 @@ export function SettingsView() {
                   <span className="rounded-md bg-warn-soft px-2 py-1 text-[11px] font-semibold text-warn-ink">
                     Unsaved
                   </span>
-                  <button
-                    type="button"
-                    onClick={draft.reset}
-                    className="h-9 rounded-[9px] border border-line-strong px-3 text-[12.5px] font-semibold text-muted hover:bg-sunken hover:text-ink"
-                  >
-                    Discard
-                  </button>
+                  <Button onClick={draft.reset}>Discard</Button>
                 </>
               )}
-              <button
-                type="button"
+              <Button
+                leadingIcon={<Save className="h-3.5 w-3.5" />}
                 onClick={() => {
                   void handleSave();
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white shadow-[0_6px_18px_color-mix(in_srgb,var(--cl-send-a)_35%,transparent)] transition-all hover:brightness-110"
+                variant="primary"
               >
-                <Save className="h-3.5 w-3.5" />
                 Save
-              </button>
+              </Button>
             </div>
           </div>
 

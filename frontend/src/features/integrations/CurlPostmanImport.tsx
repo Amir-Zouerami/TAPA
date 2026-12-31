@@ -1,10 +1,12 @@
 import { useState } from 'react';
 
+import { Button } from '@/shared/ui/Button';
+import { Textarea } from '@/shared/ui/Textarea';
+import { SectionCard } from '@/shared/ui/SectionCard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { useAsyncAction } from './useAsyncAction';
 import { STARTER_COLLECTION_ID } from './constants';
-import { TEXT_AREA, SECTION_CARD, PRIMARY_BUTTON } from './styles';
 
 /**
  * Paste-in importers: a cURL command opens in a new tab, a Postman v2.1 JSON
@@ -53,12 +55,13 @@ export function CurlPostmanImport() {
 
   return (
     <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <div className={SECTION_CARD}>
+      <SectionCard variant="padded">
         <h3 className="mb-2 text-xs font-semibold text-ink uppercase">
           Import cURL Command
         </h3>
 
-        <textarea
+        <Textarea
+          variant="integration"
           rows={4}
           aria-label="cURL command"
           value={curlInput}
@@ -66,27 +69,27 @@ export function CurlPostmanImport() {
             setCurlInput(e.target.value);
           }}
           placeholder={`curl -X POST https://httpbin.org/post -H "Content-Type: application/json" -d '{"hello":"tapa"}'`}
-          className={TEXT_AREA}
         />
 
         <div className="mt-2 flex justify-end">
-          <button
-            type="button"
+          <Button
             disabled={curl.pending}
             onClick={importCurl}
-            className={PRIMARY_BUTTON}
+            size="sm"
+            variant="primary"
           >
             Open in Tab
-          </button>
+          </Button>
         </div>
-      </div>
+      </SectionCard>
 
-      <div className={SECTION_CARD}>
+      <SectionCard variant="padded">
         <h3 className="mb-2 text-xs font-semibold text-ink uppercase">
           Import Postman Collection v2.1 JSON
         </h3>
 
-        <textarea
+        <Textarea
+          variant="integration"
           rows={4}
           aria-label="Postman collection JSON"
           value={postmanRaw}
@@ -94,20 +97,19 @@ export function CurlPostmanImport() {
             setPostmanRaw(e.target.value);
           }}
           placeholder="Paste Postman v2.1 JSON export here..."
-          className={TEXT_AREA}
         />
 
         <div className="mt-2 flex justify-end">
-          <button
-            type="button"
+          <Button
             disabled={postman.pending}
             onClick={importPostman}
-            className={PRIMARY_BUTTON}
+            size="sm"
+            variant="primary"
           >
             Import Collection
-          </button>
+          </Button>
         </div>
-      </div>
+      </SectionCard>
     </section>
   );
 }

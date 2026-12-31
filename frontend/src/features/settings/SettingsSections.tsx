@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react';
 
+import { Kbd } from '@/shared/ui/Kbd';
+import { FieldLabel } from '@/shared/ui/Field';
 import { SwitchRow } from '@/shared/ui/Switch';
+import { Chip, Button } from '@/shared/ui/Button';
 import { SecretInput } from '@/shared/ui/SecretInput';
+import { SectionCard } from '@/shared/ui/SectionCard';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { Input, inputClassName } from '@/shared/ui/Input';
 import { formatChord, chordFromEvent } from '@/shared/lib/keybindings';
 import type {
   ThemeMode,
@@ -13,7 +18,8 @@ import type {
 
 import { NumberField } from './NumberField';
 import { SETTING_RANGES } from './settingsLogic';
-import { LABEL_CLASS, SECTION_CLASS, MONO_INPUT_CLASS } from './fieldStyles';
+
+const LABEL_CLASS = 'text-[12.5px] font-semibold text-muted';
 
 export { StorageSyncSection } from './StorageSyncSection';
 
@@ -46,7 +52,7 @@ export function AppearanceSection({ settings, patch }: SectionProps) {
   const activeAccent = settings.accent ?? 'blue';
 
   return (
-    <section className={`flex flex-col gap-6 ${SECTION_CLASS}`}>
+    <SectionCard as="section" variant="flat" className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <span className={LABEL_CLASS}>Theme</span>
@@ -87,38 +93,34 @@ export function AppearanceSection({ settings, patch }: SectionProps) {
           {ACCENT_SWATCHES.map((item) => {
             const selected = activeAccent === item.id;
             return (
-              <button
+              <Chip
                 key={item.id}
-                type="button"
-                aria-pressed={selected}
                 onClick={() => {
                   patch({ accent: item.id });
                 }}
-                className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[12.5px] font-semibold transition-colors ${
-                  selected
-                    ? 'border-accent bg-accent-soft text-accent-ink'
-                    : 'border-line text-muted hover:bg-sunken hover:text-ink'
-                }`}
+                pressed={selected}
               >
                 <span
                   className="h-3.5 w-3.5 rounded-full"
                   style={{ background: item.swatch }}
                 />
                 <span>{item.label}</span>
-              </button>
+              </Chip>
             );
           })}
         </div>
       </div>
-    </section>
+    </SectionCard>
   );
 }
 
 /** History retention and HTTP transport defaults. */
 export function TransportSection({ settings, patch }: SectionProps) {
   return (
-    <section
-      className={`grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3 ${SECTION_CLASS}`}
+    <SectionCard
+      as="section"
+      variant="flat"
+      className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3"
     >
       <NumberField
         label="Max History Entries (default 300)"
@@ -179,15 +181,16 @@ export function TransportSection({ settings, patch }: SectionProps) {
                 patch({ proxyUrl });
               }}
               className="flex-1"
-              inputClassName={MONO_INPUT_CLASS}
+              inputClassName={inputClassName('field', true)}
             />
           </div>
 
-          <label className="flex flex-col gap-1.5 sm:col-span-3">
+          <FieldLabel variant="stack" className="sm:col-span-3">
             <span className={LABEL_CLASS}>
               Bypass proxy for (comma separated hosts, *.domain, or CIDR)
             </span>
-            <input
+            <Input
+              mono
               type="text"
               aria-label="Proxy bypass list"
               value={settings.proxyBypass ?? ''}
@@ -195,9 +198,8 @@ export function TransportSection({ settings, patch }: SectionProps) {
               onChange={(e) => {
                 patch({ proxyBypass: e.target.value });
               }}
-              className={MONO_INPUT_CLASS}
             />
-          </label>
+          </FieldLabel>
         </>
       )}
 
@@ -219,7 +221,7 @@ export function TransportSection({ settings, patch }: SectionProps) {
           }}
         />
       </div>
-    </section>
+    </SectionCard>
   );
 }
 
@@ -274,7 +276,7 @@ export function KeybindingsSection({ settings, patch }: SectionProps) {
   }, [recording, settings.keybindings, patch]);
 
   return (
-    <section className={`flex flex-col gap-4 ${SECTION_CLASS}`}>
+    <SectionCard as="section" variant="flat" className="flex flex-col gap-4">
       <p className="text-[13px] text-muted">
         Click Change, then press the new keys. Press Esc to cancel.
       </p>
@@ -302,25 +304,25 @@ export function KeybindingsSection({ settings, patch }: SectionProps) {
                     Press the new keys…
                   </span>
                 ) : (
-                  <kbd className="cl-kbd">{formatChord(kb.shortcut)}</kbd>
+                  <Kbd>{formatChord(kb.shortcut)}</Kbd>
                 )}
               </td>
               <td className="border-b border-line px-2 py-2.5 text-right">
-                <button
-                  type="button"
+                <Button
                   aria-label={`Change shortcut for ${kb.label}`}
                   onClick={() => {
                     setRecording(recording === kb.action ? null : kb.action);
                   }}
-                  className="inline-flex h-[30px] items-center rounded-[9px] px-3 text-[12px] font-bold text-muted hover:text-ink"
+                  size="sm"
+                  variant="ghost"
                 >
                   {recording === kb.action ? 'Cancel' : 'Change'}
-                </button>
+                </Button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </section>
+    </SectionCard>
   );
 }

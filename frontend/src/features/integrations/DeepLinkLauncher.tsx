@@ -1,11 +1,14 @@
 import { useState } from 'react';
 
+import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
+import { FieldLabel } from '@/shared/ui/Field';
+import { SectionCard } from '@/shared/ui/SectionCard';
 import { normalizeHttpRequest } from '@/shared/lib/requestNormalize';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { useAsyncAction } from './useAsyncAction';
 import { parseDeepLinkAction } from './parseDeepLinkAction';
-import { TEXT_INPUT, SECTION_CARD, PRIMARY_BUTTON } from './styles';
 import { STARTER_COLLECTION_ID, DEEP_LINK_ID_SUFFIX_LENGTH } from './constants';
 
 /**
@@ -96,17 +99,20 @@ export function DeepLinkLauncher() {
   };
 
   return (
-    <section
-      className={`flex flex-wrap items-center gap-2 text-xs ${SECTION_CARD}`}
+    <SectionCard
+      as="section"
+      variant="padded"
+      className="flex flex-wrap items-center gap-2 text-xs"
     >
-      <label
+      <FieldLabel
+        variant="raw"
         htmlFor="deep-link-uri"
         className="font-semibold text-ink"
       >
         tapa:// Deep Link
-      </label>
+      </FieldLabel>
 
-      <input
+      <Input
         id="deep-link-uri"
         type="text"
         value={uri}
@@ -114,17 +120,12 @@ export function DeepLinkLauncher() {
           setUri(e.target.value);
         }}
         placeholder="tapa://request/req-httpbin-get or tapa://send?method=GET&url=https://httpbin.org/get"
-        className={`min-w-[240px] flex-1 font-mono ${TEXT_INPUT}`}
+        className="min-w-[240px] flex-1 font-mono"
       />
 
-      <button
-        type="button"
-        disabled={pending}
-        onClick={openUri}
-        className={PRIMARY_BUTTON}
-      >
+      <Button disabled={pending} onClick={openUri} variant="primary">
         Open URI
-      </button>
-    </section>
+      </Button>
+    </SectionCard>
   );
 }

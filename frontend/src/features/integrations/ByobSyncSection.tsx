@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { CloudUpload, CloudDownload } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { SectionCard } from '@/shared/ui/SectionCard';
+import { Button, ActionButton } from '@/shared/ui/Button';
 import type { SyncConflict } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { useAsyncAction } from './useAsyncAction';
-import { OK_TEXT, WARN_TEXT, SECTION_CARD, PRIMARY_BUTTON } from './styles';
-
-const OUTLINE_BUTTON = btn.secondarySm;
 
 function isSameConflict(a: SyncConflict, b: SyncConflict) {
   return a.entityType === b.entityType && a.entityId === b.entityId;
@@ -90,8 +88,10 @@ export function ByobSyncSection() {
   };
 
   return (
-    <section
-      className={`flex flex-col gap-3 ${SECTION_CARD}`}
+    <SectionCard
+      as="section"
+      variant="padded"
+      className="flex flex-col gap-3"
       aria-busy={pending}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -108,34 +108,32 @@ export function ByobSyncSection() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
             disabled={pending}
             onClick={checkConflicts}
-            className={`${OUTLINE_BUTTON} ${WARN_TEXT}`}
+            size="sm"
           >
             Check Conflicts
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
             disabled={pending}
+            leadingIcon={<CloudDownload className="h-3.5 w-3.5" />}
             onClick={pull}
-            className={OUTLINE_BUTTON}
+            size="sm"
           >
-            <CloudDownload className="h-3.5 w-3.5" />
             Pull
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
             disabled={pending}
+            leadingIcon={<CloudUpload className="h-3.5 w-3.5" />}
             onClick={push}
-            className={PRIMARY_BUTTON}
+            size="sm"
+            variant="primary"
           >
-            <CloudUpload className="h-3.5 w-3.5" />
             Push
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -144,15 +142,14 @@ export function ByobSyncSection() {
           <div className="mb-2 flex items-center justify-between font-semibold text-ink">
             <span>Sync Conflicts ({conflicts.length})</span>
 
-            <button
-              type="button"
+            <ActionButton
               onClick={() => {
                 setConflicts(null);
               }}
               className="text-subtle hover:text-ink"
             >
               Close
-            </button>
+            </ActionButton>
           </div>
 
           {conflicts.length === 0 ? (
@@ -175,27 +172,25 @@ export function ByobSyncSection() {
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
+                    <Button
                       disabled={pending}
                       onClick={() => {
                         resolve(c, 'local');
                       }}
-                      className={`${OUTLINE_BUTTON} ${OK_TEXT}`}
+                      size="sm"
                     >
                       Keep Local
-                    </button>
+                    </Button>
 
-                    <button
-                      type="button"
+                    <Button
                       disabled={pending}
                       onClick={() => {
                         resolve(c, 'remote');
                       }}
-                      className={`${OUTLINE_BUTTON} ${WARN_TEXT}`}
+                      size="sm"
                     >
                       Take Remote
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -203,6 +198,6 @@ export function ByobSyncSection() {
           )}
         </div>
       )}
-    </section>
+    </SectionCard>
   );
 }

@@ -1,5 +1,9 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 
+import { Input } from '@/shared/ui/Input';
+import { Badge } from '@/shared/ui/Badge';
+import { Button } from '@/shared/ui/Button';
+import { FieldLabel } from '@/shared/ui/Field';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { subscribeChangeEvents } from '@/shared/lib/changeEvents';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -123,11 +127,12 @@ export function AgentsSection({
             . Policy applies live on every call.
           </div>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold whitespace-nowrap ${statusClass}`}
+        <Badge
+          variant="statusPill"
+          className={`shrink-0 whitespace-nowrap ${statusClass}`}
         >
           {statusText}
-        </span>
+        </Badge>
       </div>
 
       <div className="h-px bg-line" />
@@ -205,9 +210,10 @@ export function AgentsSection({
 
       {(agent.httpEnabled ?? false) && (
         <div className="mb-3 grid grid-cols-1 gap-3 pb-2 sm:grid-cols-3">
-          <label className="flex flex-col gap-1 text-[12px]">
+          <FieldLabel variant="stackTight" className="text-[12px]">
             <span className="font-semibold text-muted">Port (127.0.0.1)</span>
-            <input
+            <Input
+              mono
               type="number"
               min={1024}
               max={65535}
@@ -218,23 +224,23 @@ export function AgentsSection({
                   httpPort: Number.isFinite(port) ? port : 18741,
                 });
               }}
-              className="h-9 rounded-lg border border-line bg-side px-2.5 font-mono text-[12.5px] text-ink outline-none focus:border-accent"
             />
-          </label>
-          <label className="flex flex-col gap-1 text-[12px] sm:col-span-2">
+          </FieldLabel>
+          <FieldLabel variant="stackTight" className="text-[12px] sm:col-span-2">
             <span className="font-semibold text-muted">Bearer token</span>
             <div className="flex gap-2">
-              <input
+              <Input
+                mono
                 type="text"
                 value={agent.httpToken ?? ''}
                 placeholder="Click Generate or enter a token"
                 onChange={(e) => {
                   updateAgent({ httpToken: e.target.value });
                 }}
-                className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-side px-2.5 font-mono text-[12.5px] text-ink outline-none focus:border-accent"
+                className="min-w-0 flex-1"
               />
-              <button
-                type="button"
+              <Button
+                disabled={!agent.httpToken}
                 onClick={() => {
                   const tok = agent.httpToken ?? '';
                   if (!tok) return;
@@ -242,34 +248,29 @@ export function AgentsSection({
                     if (ok) showToast('Bearer token copied', 'success');
                   });
                 }}
-                disabled={!agent.httpToken}
-                className="h-9 shrink-0 rounded-lg border border-line-strong px-3 text-[12px] font-semibold text-muted hover:bg-sunken hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Copy
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 onClick={() => {
                   updateAgent({ httpToken: generateBearerToken() });
                 }}
-                className="h-9 shrink-0 rounded-lg border border-line-strong px-3 text-[12px] font-semibold text-muted hover:bg-sunken hover:text-ink"
               >
                 Generate
-              </button>
+              </Button>
             </div>
-          </label>
+          </FieldLabel>
         </div>
       )}
 
       <div className="mt-2 flex flex-wrap items-center gap-3 pb-6">
-        <button
-          type="button"
-          onClick={onDisableNow}
+        <Button
           disabled={!agent.enabled}
-          className="h-9 rounded-[9px] border border-danger-ink/35 bg-danger-soft/50 px-3.5 text-[12.5px] font-semibold text-danger-ink transition-colors hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-45"
+          onClick={onDisableNow}
+          variant="danger"
         >
           Disconnect all agents
-        </button>
+        </Button>
         <span className="text-[12.5px] text-muted">
           {sessions.length > 0
             ? `${String(sessions.length)} connected client${sessions.length === 1 ? '' : 's'}.`

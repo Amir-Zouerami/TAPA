@@ -1,9 +1,10 @@
 import { Application } from '@wailsio/runtime';
 import { useRef, useState, type ReactNode } from 'react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -109,16 +110,14 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
       <Card
         title="Export your workspace"
         actions={
-          <button
-            type="button"
+          <Button
             disabled={busy}
             onClick={() => {
               void exportWorkspace();
             }}
-            className={btn.secondary}
           >
             Export workspace…
-          </button>
+          </Button>
         }
       >
         Collections, folders, requests, saved examples, environments and
@@ -132,17 +131,16 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
         title="Restore a workspace export"
         actions={
           <>
-            <button
-              type="button"
+            <Button
               disabled={busy}
               onClick={() => {
                 fileRef.current?.click();
               }}
-              className={btn.secondary}
             >
               Choose .tapa file…
-            </button>
-            <input
+            </Button>
+            <Input
+              variant="bare"
               ref={fileRef}
               type="file"
               accept=".tapa,.json,application/json"
@@ -166,18 +164,15 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
         title="Back up everything"
         actions={
           <>
-            <button
-              type="button"
+            <Button
               disabled={busy || !sqlite}
               onClick={() => {
                 void backUp();
               }}
-              className={btn.secondary}
             >
               Back up now
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               onClick={() => {
                 void transport?.openDataFolder().catch((err: unknown) => {
                   showToast(
@@ -186,10 +181,10 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
                   );
                 });
               }}
-              className={btn.ghost}
+              variant="ghost"
             >
               Open data folder
-            </button>
+            </Button>
           </>
         }
       >
@@ -201,16 +196,14 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
       <Card
         title="Restore from a backup"
         actions={
-          <button
-            type="button"
+          <Button
             disabled={busy || !sqlite}
             onClick={() => {
               void restoreBackup();
             }}
-            className={btn.secondary}
           >
             Choose backup…
-          </button>
+          </Button>
         }
       >
         Replace this workspace&apos;s data with a backup made by TAPA. TAPA
@@ -223,16 +216,14 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
       <Card
         title="Your secrets"
         actions={
-          <button
-            type="button"
+          <Button
             disabled={busy}
             onClick={() => {
               setConfirmSecrets(true);
             }}
-            className={btn.secondary}
           >
             Export secrets…
-          </button>
+          </Button>
         }
       >
         Passwords and tokens marked secret live in your system keychain, so none
@@ -274,14 +265,14 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
       />
 
       {restartNeeded && (
-        <ModalDialog
+        <DialogFrame
           label="Restart to finish restoring"
           onClose={() => {
             setRestartNeeded(false);
           }}
           className="max-w-md"
+          bodyClassName="flex flex-col gap-4 p-6"
         >
-          <div className="flex flex-col gap-4 p-6">
             <h2 className="text-[18px] font-extrabold tracking-tight text-ink">
               Restart TAPA to finish restoring
             </h2>
@@ -291,28 +282,24 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
               folder. Close TAPA now, then open it again.
             </p>
             <div className="flex justify-end gap-2.5">
-              <button
-                type="button"
+              <Button
                 onClick={() => {
                   setRestartNeeded(false);
                 }}
-                className={btn.secondary}
               >
                 Later
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 autoFocus
                 onClick={() => {
                   void Application.Quit().catch(() => undefined);
                 }}
-                className={btn.primary}
+                variant="primary"
               >
                 Quit TAPA now
-              </button>
+              </Button>
             </div>
-          </div>
-        </ModalDialog>
+        </DialogFrame>
       )}
     </section>
   );

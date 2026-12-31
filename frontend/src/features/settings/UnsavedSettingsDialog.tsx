@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { btn } from '@/shared/ui/buttonStyles';
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { Button } from '@/shared/ui/Button';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { useSettingsDraftStore } from './useSettingsDraftStore';
@@ -38,12 +38,12 @@ function UnsavedSettingsForm() {
   };
 
   return (
-    <ModalDialog
+    <DialogFrame
       label="Unsaved settings"
       onClose={cancelLeave}
       className="max-w-md"
+      bodyClassName="flex flex-col gap-4 p-6"
     >
-      <div className="flex flex-col gap-4 p-6">
         <div>
           <h2 className="text-[18px] font-extrabold tracking-tight text-ink">
             Save your settings changes?
@@ -64,35 +64,23 @@ function UnsavedSettingsForm() {
         </ul>
 
         <div className="flex flex-wrap justify-end gap-2.5">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={cancelLeave}
-            className={btn.secondary}
-          >
+          <Button disabled={busy} onClick={cancelLeave}>
             Keep editing
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={discard}
-            className={btn.danger}
-          >
+          </Button>
+          <Button disabled={busy} onClick={discard} variant="danger">
             Discard
-          </button>
-          <button
-            type="button"
-            disabled={busy}
+          </Button>
+          <Button
             autoFocus
+            disabled={busy}
             onClick={() => {
               void save();
             }}
-            className={btn.primary}
+            variant="primary"
           >
             Save
-          </button>
+          </Button>
         </div>
-      </div>
-    </ModalDialog>
+    </DialogFrame>
   );
 }

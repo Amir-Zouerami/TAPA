@@ -1,16 +1,13 @@
 import { useState } from 'react';
 
+import { Chip, Button } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
+import { SectionCard } from '@/shared/ui/SectionCard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import {
   WORKSPACE_COLOR_PRESETS,
   useWorkspaceProfilesStore,
 } from '@/shared/stores/useWorkspaceProfilesStore';
-
-import { LABEL_CLASS, SECTION_CLASS } from './fieldStyles';
-
-const BUTTON_CLASS =
-  'h-8 rounded-[9px] border border-line-strong px-3 text-[12.5px] font-semibold text-ink hover:bg-sunken';
 
 function openWorkspaceDialog(mode: 'create' | 'edit') {
   window.dispatchEvent(
@@ -48,7 +45,7 @@ export function WorkspaceSection() {
   };
 
   return (
-    <section className={`flex flex-col gap-5 ${SECTION_CLASS}`}>
+    <SectionCard as="section" variant="flat" className="flex flex-col gap-5">
       <p className="text-[13px] text-muted">
         Each workspace keeps its own collections, environments and history, and
         can have its own colour. The colour shows in the status bar so you never
@@ -62,45 +59,38 @@ export function WorkspaceSection() {
           style={{ background: active.color || 'var(--cl-accent)' }}
         />
         <b className="text-[14px] text-ink">{active.name}</b>
-        <button
-          type="button"
-          className={BUTTON_CLASS}
+        <Button
           onClick={() => {
             openWorkspaceDialog('edit');
           }}
+          size="sm"
         >
           Edit workspace…
-        </button>
-        <button
-          type="button"
-          className={BUTTON_CLASS}
+        </Button>
+        <Button
           onClick={() => {
             openWorkspaceDialog('create');
           }}
+          size="sm"
         >
           New workspace…
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className={LABEL_CLASS}>Colour</span>
+        <span className="text-[12.5px] font-semibold text-muted">Colour</span>
         <div className="flex flex-wrap gap-2">
           {WORKSPACE_COLOR_PRESETS.map((preset) => {
             const selected = active.color === preset.value;
             return (
-              <button
+              <Chip
                 key={preset.label}
-                type="button"
-                aria-pressed={selected}
                 disabled={busy}
+                outlined
                 onClick={() => {
                   void handleColor(preset.value);
                 }}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-60 ${
-                  selected
-                    ? 'border-accent bg-accent-soft text-accent-ink'
-                    : 'border-line text-muted hover:bg-sunken hover:text-ink'
-                }`}
+                pressed={selected}
               >
                 {preset.value ? (
                   <span
@@ -111,7 +101,7 @@ export function WorkspaceSection() {
                   <span className="h-3 w-3 rounded-full border border-line-strong bg-sunken" />
                 )}
                 <span>{preset.label}</span>
-              </button>
+              </Chip>
             );
           })}
         </div>
@@ -119,6 +109,6 @@ export function WorkspaceSection() {
           Auto follows your accent colour from Appearance.
         </p>
       </div>
-    </section>
+    </SectionCard>
   );
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 
-import { chip } from '@/shared/ui/buttonStyles';
+import { TabList } from '@/shared/ui/Tabs';
+import { Chip, ActionButton } from '@/shared/ui/Button';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -84,31 +85,25 @@ export function AgentsClientSnippets() {
             Paste this configuration into your client&apos;s MCP settings file.
           </p>
         </div>
-        <div
-          role="tablist"
-          aria-label="MCP client snippets"
-          className="flex items-center gap-1"
-        >
+        <TabList variant="chips" aria-label="MCP client snippets">
           {SNIPPETS.map((s) => (
-            <button
+            <Chip
               key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={snippetTab === s.id}
+              aria-pressed={snippetTab === s.id}
               onClick={() => {
                 setSnippetTab(s.id);
               }}
-              className={chip(snippetTab === s.id)}
+              pressed={snippetTab === s.id}
+              role="tab"
             >
               {s.label}
-            </button>
+            </Chip>
           ))}
-        </div>
+        </TabList>
       </div>
 
       <div className="relative mt-3 overflow-hidden rounded-lg border border-line bg-side">
-        <button
-          type="button"
+        <ActionButton
           onClick={() => {
             void handleCopySnippet();
           }}
@@ -121,7 +116,7 @@ export function AgentsClientSnippets() {
             <Copy className="h-3.5 w-3.5" />
           )}
           {copied ? 'Copied' : 'Copy'}
-        </button>
+        </ActionButton>
         <pre className="overflow-x-auto p-3.5 pr-20 font-mono text-[12px] leading-[1.55] text-ink">
           {activeSnippet?.json}
         </pre>

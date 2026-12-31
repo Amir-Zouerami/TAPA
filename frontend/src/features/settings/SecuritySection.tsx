@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Trash2, RefreshCw, ShieldCheck, ShieldAlert } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Button } from '@/shared/ui/Button';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
-
-const btnSecondary = btn.secondarySm;
 
 /** Settings > Security page matching the flat Campfire Lantern inset-divider layout. */
 export function SecuritySection() {
@@ -123,19 +121,20 @@ export function SecuritySection() {
               : 'Environment secrets, PostgreSQL DSNs, BYOB tokens, and HTTP MCP bearer tokens are stored in your OS keychain.'}
           </div>
         </div>
-        <button
-          type="button"
-          className={btnSecondary}
+        <Button
           disabled={!transport || checkingKeychain}
+          leadingIcon={
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${checkingKeychain ? 'animate-spin' : ''}`}
+            />
+          }
           onClick={() => {
             void loadKeychainStatus();
           }}
+          size="sm"
         >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${checkingKeychain ? 'animate-spin' : ''}`}
-          />
           Check
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center justify-between gap-4 py-3.5">
@@ -150,17 +149,16 @@ export function SecuritySection() {
             rotated secrets are fetched immediately.
           </div>
         </div>
-        <button
-          type="button"
-          className={btnSecondary}
+        <Button
           disabled={!transport || clearingCache}
+          leadingIcon={<Trash2 className="h-3.5 w-3.5" />}
           onClick={() => {
             void handleClearSecretCache();
           }}
+          size="sm"
         >
-          <Trash2 className="h-3.5 w-3.5" />
           Clear cache
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center justify-between gap-4 py-3.5">
@@ -172,17 +170,16 @@ export function SecuritySection() {
             Removes all session cookies stored for the current workspace.
           </div>
         </div>
-        <button
-          type="button"
-          className={btnSecondary}
+        <Button
           disabled={!transport || clearingCookies}
+          leadingIcon={<Trash2 className="h-3.5 w-3.5" />}
           onClick={() => {
             void handleClearCookies();
           }}
+          size="sm"
         >
-          <Trash2 className="h-3.5 w-3.5" />
           Clear cookies
-        </button>
+        </Button>
       </div>
 
       <div className="py-3.5">

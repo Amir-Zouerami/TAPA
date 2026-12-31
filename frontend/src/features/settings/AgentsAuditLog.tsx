@@ -1,6 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Button } from '@/shared/ui/Button';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import type { AgentAuditEntry } from '@/shared/types/domain';
 
 /** Formats an ISO timestamp for compact session/audit rows. */
@@ -50,23 +51,24 @@ export function AgentsAuditLog({
             redacted.
           </p>
         </div>
-        <button
-          type="button"
+        <Button
+          leadingIcon={
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
+            />
+          }
           onClick={onRefresh}
-          className={btn.secondarySm}
+          size="sm"
         >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
-          />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {audit.length === 0 ? (
-        <p className="mt-4 text-[12.5px] text-muted">
+        <EmptyState variant="prose" className="mt-4">
           No agent actions yet. When an MCP client calls a tool, it will appear
           here.
-        </p>
+        </EmptyState>
       ) : (
         <div className="mt-3 divide-y divide-line">
           {audit.map((entry) => (

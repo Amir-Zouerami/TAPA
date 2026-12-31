@@ -1,17 +1,15 @@
+import { Button } from '@/shared/ui/Button';
+import { SectionCard } from '@/shared/ui/SectionCard';
 import type { UserSettings } from '@/shared/types/domain';
 import { useUpdateStore } from '@/shared/stores/useUpdateStore';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
-import { SECTION_CLASS } from './fieldStyles';
 import { AgentsSwitchRow } from './AgentsSwitchRow';
 
 interface HelpSectionProps {
   settings: UserSettings;
   patch: (edits: Partial<UserSettings>) => void;
 }
-
-const BUTTON_CLASS =
-  'h-9 rounded-[9px] border border-line-strong px-4 text-[13px] font-semibold text-ink hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Version, update checks, the guided tour and a way into the Guide. */
 export function HelpSection({ settings, patch }: HelpSectionProps) {
@@ -65,36 +63,30 @@ export function HelpSection({ settings, patch }: HelpSectionProps) {
       </div>
 
       <div className="flex flex-wrap gap-2.5">
-        <button
-          type="button"
+        <Button
           onClick={() => {
             window.dispatchEvent(new CustomEvent('tapa:replay-welcome'));
           }}
-          className={BUTTON_CLASS}
         >
           Replay welcome tour
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => {
             setShortcutsDialogOpen(true);
           }}
-          className={BUTTON_CLASS}
         >
           Keyboard shortcuts
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => {
             setSidebarSection('guide');
           }}
-          className={BUTTON_CLASS}
         >
           Open Guide
-        </button>
+        </Button>
       </div>
 
-      <section className={SECTION_CLASS}>
+      <SectionCard as="section" variant="flat">
         <h3 className="text-[13px] font-extrabold text-ink">Updates</h3>
         <AgentsSwitchRow
           label="Check for updates automatically"
@@ -106,27 +98,24 @@ export function HelpSection({ settings, patch }: HelpSectionProps) {
         />
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
+          <Button
             disabled={checking || !transport}
             onClick={() => {
               void handleCheck();
             }}
-            className={BUTTON_CLASS}
           >
             {checking ? 'Checking…' : 'Check now'}
-          </button>
+          </Button>
 
           {status?.available && (
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 void handleDownload();
               }}
-              className="h-9 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white hover:brightness-110"
+              variant="primary"
             >
               Download {status.latest}
-            </button>
+            </Button>
           )}
 
           <span className="text-[12.5px] text-muted" role="status">
@@ -146,7 +135,7 @@ export function HelpSection({ settings, patch }: HelpSectionProps) {
             this version; your workspaces and settings stay where they are.
           </p>
         )}
-      </section>
+      </SectionCard>
     </div>
   );
 }

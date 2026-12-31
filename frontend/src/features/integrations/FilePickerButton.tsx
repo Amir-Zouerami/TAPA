@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 
-import { FOCUS_RING } from './styles';
+import { Input } from '@/shared/ui/Input';
+import { FieldLabel } from '@/shared/ui/Field';
+import { FOCUS_RING } from '@/shared/ui/focusRing';
+import { buttonClassName } from '@/shared/ui/Button';
 
 interface FilePickerButtonProps {
   accept: string;
   children: ReactNode;
-  className: string;
+  className?: string;
   disabled?: boolean;
   onFile: (file: File) => void;
 }
@@ -24,12 +27,22 @@ export function FilePickerButton({
   onFile,
 }: FilePickerButtonProps) {
   return (
-    <label
-      className={`cursor-pointer focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${disabled ? 'cursor-not-allowed opacity-50' : ''} ${className}`}
+    <FieldLabel
+      variant="raw"
+      className={buttonClassName(
+        'secondary',
+        'sm',
+        `focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${
+          disabled
+            ? 'cursor-not-allowed opacity-45'
+            : 'cursor-pointer hover:bg-sunken'
+        } ${className ?? ''}`,
+      )}
     >
       {children}
 
-      <input
+      <Input
+        variant="bare"
         type="file"
         accept={accept}
         disabled={disabled}
@@ -41,6 +54,6 @@ export function FilePickerButton({
           if (file) onFile(file);
         }}
       />
-    </label>
+    </FieldLabel>
   );
 }
