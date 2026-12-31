@@ -1,3 +1,4 @@
+import { Kbd } from '@/shared/ui/Kbd';
 import type { Keybinding } from '@/shared/types/domain';
 import {
   formatChord,
@@ -40,7 +41,7 @@ export function buildCoreGuideSections(
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed text-muted">
             <li>
               Create or select a request in the sidebar tree, or press{' '}
-              <kbd className="cl-kbd">Ctrl N</kbd> for a blank tab.
+              <Kbd>Ctrl N</Kbd> for a blank tab.
             </li>
             <li>
               Pick an HTTP method and type your URL. Wrap reusable values in{' '}
@@ -50,13 +51,13 @@ export function buildCoreGuideSections(
               .
             </li>
             <li>
-              Press <kbd className="cl-kbd">Ctrl ↵</kbd> to send. Your active
+              Press <Kbd>Ctrl ↵</Kbd> to send. Your active
               response tab stays selected so you never lose your place.
             </li>
             <li>
               Open the Command Palette anytime with{' '}
-              <kbd className="cl-kbd">Ctrl P</kbd> or{' '}
-              <kbd className="cl-kbd">Ctrl K</kbd>.
+              <Kbd>Ctrl P</Kbd> or{' '}
+              <Kbd>Ctrl K</Kbd>.
             </li>
           </ol>
         </>
@@ -132,12 +133,12 @@ export function buildCoreGuideSections(
             Tab shortcuts
           </h2>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
-            Switch tabs with <kbd className="cl-kbd">Ctrl Tab</kbd> /{' '}
-            <kbd className="cl-kbd">Ctrl Shift Tab</kbd> or{' '}
-            <kbd className="cl-kbd">Alt 1..9</kbd>. Close with{' '}
-            <kbd className="cl-kbd">Ctrl W</kbd> and reopen the last closed tab
+            Switch tabs with <Kbd>Ctrl Tab</Kbd> /{' '}
+            <Kbd>Ctrl Shift Tab</Kbd> or{' '}
+            <Kbd>Alt 1..9</Kbd>. Close with{' '}
+            <Kbd>Ctrl W</Kbd> and reopen the last closed tab
             (including unsaved edits) with{' '}
-            <kbd className="cl-kbd">Ctrl Shift T</kbd>.
+            <Kbd>Ctrl Shift T</Kbd>.
           </p>
         </>
       ),
@@ -163,9 +164,9 @@ export function buildCoreGuideSections(
           </h2>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
             Switch environments from the top bar menu or with{' '}
-            <kbd className="cl-kbd">Ctrl Alt 1..9</kbd>. Open the Environments
-            manager with <kbd className="cl-kbd">Ctrl 3</kbd> or{' '}
-            <kbd className="cl-kbd">Ctrl Shift E</kbd>.
+            <Kbd>Ctrl Alt 1..9</Kbd>. Open the Environments
+            manager with <Kbd>Ctrl 3</Kbd> or{' '}
+            <Kbd>Ctrl Shift E</Kbd>.
           </p>
         </>
       ),
@@ -181,7 +182,7 @@ export function buildCoreGuideSections(
       content: (
         <p className="text-[14px] leading-relaxed text-muted">
           Open <strong className="text-ink">Streams &amp; Mock</strong> with{' '}
-          <kbd className="cl-kbd">Ctrl 2</kbd> to work with WebSocket,
+          <Kbd>Ctrl 2</Kbd> to work with WebSocket,
           Server-Sent Events, Socket.IO, MQTT 5.0, gRPC (reflection or{' '}
           <code className="rounded bg-sunken px-1.5 py-0.5 text-[12.5px] text-ink">
             .proto
@@ -199,7 +200,7 @@ export function buildCoreGuideSections(
       content: (
         <p className="text-[14px] leading-relaxed text-muted">
           Visit <strong className="text-ink">OpenAPI &amp; Sync</strong> (
-          <kbd className="cl-kbd">Ctrl 5</kbd>) to import specs or cURL /
+          <Kbd>Ctrl 5</Kbd>) to import specs or cURL /
           Postman / Bruno / HAR collections, connect a Bring-Your-Own-Backend
           sync server with optional AES-256-GCM encryption, or link a Schematica
           instance.
@@ -324,9 +325,9 @@ export function buildCoreGuideSections(
                 <tr key={cmd.id}>
                   <td className="py-2 pr-4 text-ink">{cmd.label}</td>
                   <td className="py-2 text-right">
-                    <kbd className="cl-kbd">
+                    <Kbd>
                       {formatChord(resolveChord(cmd.id, bindings))}
-                    </kbd>
+                    </Kbd>
                   </td>
                 </tr>
               ),

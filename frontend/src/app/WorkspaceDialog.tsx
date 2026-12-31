@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 
+import { Input } from '@/shared/ui/Input';
+import { FieldLabel } from '@/shared/ui/Field';
+import { Chip, Button } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { DialogBody, DialogFooter } from '@/shared/ui/DialogFrame';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import {
   WORKSPACE_COLOR_PRESETS,
@@ -138,10 +142,10 @@ export function WorkspaceDialog() {
             history, and keychain secret scope.
           </p>
 
-          <div className="mt-4 flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5">
+          <DialogBody className="mt-4 flex flex-col gap-4">
+            <FieldLabel variant="stack">
               <span className="text-[12px] font-semibold text-muted">Name</span>
-              <input
+              <Input
                 type="text"
                 autoFocus
                 value={name}
@@ -155,9 +159,8 @@ export function WorkspaceDialog() {
                     void handleSubmit();
                   }
                 }}
-                className="h-9 rounded-lg border border-transparent bg-sunken px-3 text-[13.5px] text-ink outline-none focus:border-accent/60 focus:bg-[color-mix(in_srgb,var(--cl-accent)_7%,transparent)]"
               />
-            </label>
+            </FieldLabel>
 
             <div className="flex flex-col gap-2">
               <span className="text-[12px] font-semibold text-muted">
@@ -167,18 +170,13 @@ export function WorkspaceDialog() {
                 {WORKSPACE_COLOR_PRESETS.map((preset) => {
                   const selected = color === preset.value;
                   return (
-                    <button
+                    <Chip
                       key={preset.label}
-                      type="button"
-                      aria-pressed={selected}
+                      outlined
                       onClick={() => {
                         setColor(preset.value);
                       }}
-                      className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors ${
-                        selected
-                          ? 'border-accent bg-accent-soft text-accent-ink'
-                          : 'border-line text-muted hover:bg-sunken hover:text-ink'
-                      }`}
+                      pressed={selected}
                     >
                       {preset.value ? (
                         <span
@@ -189,54 +187,50 @@ export function WorkspaceDialog() {
                         <span className="h-3 w-3 rounded-full border border-line-strong bg-sunken" />
                       )}
                       <span>{preset.label}</span>
-                    </button>
+                    </Chip>
                   );
                 })}
               </div>
             </div>
-          </div>
+          </DialogBody>
 
-          <div className="mt-6 flex items-center justify-between gap-2">
+          <DialogFooter className="mt-6 flex items-center justify-between gap-2">
             {mode === 'edit' &&
             profiles.length > 1 &&
             active &&
             active.id !== 'default' ? (
-              <button
-                type="button"
+              <Button
                 disabled={busy}
                 onClick={() => {
                   setConfirmDelete(true);
                 }}
-                className="h-9 rounded-[9px] border border-danger/45 px-3 text-[12.5px] font-semibold text-danger hover:bg-danger-soft disabled:opacity-50"
+                variant="danger"
               >
                 Delete workspace
-              </button>
+              </Button>
             ) : (
               <div />
             )}
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              <Button
                 onClick={() => {
                   setMode('closed');
                 }}
-                className="h-9 rounded-[9px] border border-line-strong px-3.5 text-[13px] font-bold text-ink hover:bg-sunken"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 disabled={name.trim() === '' || busy}
                 onClick={() => {
                   void handleSubmit();
                 }}
-                className="h-9 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-50"
+                variant="primary"
               >
                 {mode === 'create' ? 'Create' : 'Save'}
-              </button>
+              </Button>
             </div>
-          </div>
+          </DialogFooter>
         </div>
       </div>
 

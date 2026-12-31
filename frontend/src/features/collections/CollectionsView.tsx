@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, ListTree, LayoutGrid } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { ActionButton } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
 import type { Collection } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -74,8 +76,7 @@ export function CollectionsView() {
         </span>
 
         <div className="flex items-center gap-1">
-          <button
-            type="button"
+          <ActionButton
             onClick={() => {
               setExplorerMode(explorerMode === 'list' ? 'map' : 'list');
             }}
@@ -96,10 +97,9 @@ export function CollectionsView() {
             ) : (
               <ListTree className="h-3.5 w-3.5" />
             )}
-          </button>
+          </ActionButton>
 
-          <button
-            type="button"
+          <ActionButton
             onClick={() => {
               void actions.createCollection();
             }}
@@ -108,12 +108,13 @@ export function CollectionsView() {
             title="New Collection"
           >
             <Plus className="h-3.5 w-3.5" />
-          </button>
+          </ActionButton>
         </div>
       </div>
 
       <div className="border-b border-line px-2.5 py-2">
-        <input
+        <Input
+          variant="bare"
           type="text"
           value={filter}
           onChange={(e) => {

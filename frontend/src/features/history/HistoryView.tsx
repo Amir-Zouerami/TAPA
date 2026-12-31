@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 
+import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { normalizeHttpRequest } from '@/shared/lib/requestNormalize';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -117,16 +118,16 @@ export function HistoryView() {
             never evicted).
           </p>
         </div>
-        <button
-          type="button"
+        <Button
+          leadingIcon={<Trash2 className="h-3.5 w-3.5" />}
           onClick={() => {
             setConfirmClear(true);
           }}
-          className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-danger/45 px-3 text-[12px] font-bold text-danger transition-colors hover:bg-danger-soft"
+          size="sm"
+          variant="danger"
         >
-          <Trash2 className="h-3.5 w-3.5" />
           Clear history
-        </button>
+        </Button>
       </div>
 
       <div className="h-px shrink-0 bg-line" />

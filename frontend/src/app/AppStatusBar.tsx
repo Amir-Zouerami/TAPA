@@ -1,3 +1,5 @@
+import { Kbd } from '@/shared/ui/Kbd';
+
 interface AppStatusBarProps {
   workspaceName: string;
   workspaceColor: string;
@@ -42,13 +44,13 @@ export function AppStatusBar({
       </div>
       <div className="hidden items-center gap-3 md:flex">
         <span className="flex items-center gap-1">
-          <kbd className="cl-kbd">{kbd('send_request')}</kbd> Send
+          <Kbd>{kbd('send_request')}</Kbd> Send
         </span>
         <span className="flex items-center gap-1">
-          <kbd className="cl-kbd">{kbd('command_palette')}</kbd> Palette
+          <Kbd>{kbd('command_palette')}</Kbd> Palette
         </span>
         <span className="flex items-center gap-1">
-          <kbd className="cl-kbd">{kbd('toggle_zen')}</kbd> Sidebar
+          <Kbd>{kbd('toggle_zen')}</Kbd> Sidebar
         </span>
       </div>
     </footer>

@@ -14,6 +14,9 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 
+import { Badge } from '@/shared/ui/Badge';
+import { TreeRow } from '@/shared/ui/TreeRow';
+import { ActionButton } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { RowMenu, type RowMenuItem } from '@/shared/ui/RowMenu';
 import type { Collection, HttpRequest } from '@/shared/types/domain';
@@ -217,8 +220,7 @@ function CollectionRow({
             />
           </div>
         ) : (
-          <button
-            type="button"
+          <TreeRow
             aria-expanded={isOpen}
             title={col.name}
             onClick={() => {
@@ -237,37 +239,33 @@ function CollectionRow({
             <span className="truncate">{col.name}</span>
 
             {col.syncMode === 'readonly' && (
-              <span className="rounded bg-warn-soft px-1 py-0.5 text-[9px] font-medium text-warn-ink">
-                RO
-              </span>
+              <Badge variant="warnTag">RO</Badge>
             )}
 
             {stale && (
-              <span
+              <Badge
                 title="Schematica was unreachable; showing cached requests"
-                className="rounded bg-warn-soft px-1 py-0.5 text-[9px] font-medium text-warn-ink"
+                variant="warnTag"
               >
                 stale
-              </span>
+              </Badge>
             )}
-          </button>
+          </TreeRow>
         )}
 
         <RowActions>
           {actions.runningColId === col.id && (
-            <button
-              type="button"
+            <ActionButton
               onClick={actions.stopRun}
               className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-danger-ink hover:bg-danger-soft"
               aria-label="Stop run"
               title="Stop Run"
             >
               <Square className="h-3 w-3" />
-            </button>
+            </ActionButton>
           )}
 
-          <button
-            type="button"
+          <ActionButton
             onClick={() => {
               createBlankTab(col.id);
             }}
@@ -276,7 +274,7 @@ function CollectionRow({
             title="Add Request"
           >
             <Plus className="h-3 w-3" />
-          </button>
+          </ActionButton>
 
           <RowMenu
             label={`Actions for ${col.name}`}

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 
+import { Input } from '@/shared/ui/Input';
+
 interface InlineRenameProps {
   initial: string;
   ariaLabel: string;
@@ -29,7 +31,8 @@ export function InlineRename({
   };
 
   return (
-    <input
+    <Input
+      variant="bare"
       autoFocus
       type="text"
       aria-label={ariaLabel}

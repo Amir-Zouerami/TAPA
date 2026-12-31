@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { Table2 } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { ActionButton } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -40,7 +42,8 @@ export function useRunDataFile(onRun: (data: string) => void) {
   };
 
   const input = (
-    <input
+    <Input
+      variant="bare"
       ref={inputRef}
       type="file"
       accept=".csv,.json,text/csv,application/json"
@@ -76,8 +79,7 @@ export function RunWithDataButton({ disabled, onRun }: RunWithDataButtonProps) {
 
   return (
     <>
-      <button
-        type="button"
+      <ActionButton
         disabled={disabled}
         onClick={open}
         className={`${ROW_ACTION_BUTTON} ${ROW_ACTION_REVEAL} disabled:cursor-not-allowed disabled:opacity-40`}
@@ -85,7 +87,7 @@ export function RunWithDataButton({ disabled, onRun }: RunWithDataButtonProps) {
         title="Run with Data File (CSV or JSON): one iteration per row, columns become {{variables}}"
       >
         <Table2 className="h-3 w-3" />
-      </button>
+      </ActionButton>
       {input}
     </>
   );

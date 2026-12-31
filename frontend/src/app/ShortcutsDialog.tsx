@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
 
+import { Kbd } from '@/shared/ui/Kbd';
+import { Button } from '@/shared/ui/Button';
+import { DialogBody, DialogFooter } from '@/shared/ui/DialogFrame';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import {
   formatChord,
@@ -58,11 +61,11 @@ export function ShortcutsDialog() {
         </h2>
         <p className="mt-1 text-[13px] text-muted">
           VS Code style. Open the command palette with{' '}
-          <kbd className="cl-kbd">Ctrl K</kbd> or{' '}
-          <kbd className="cl-kbd">Ctrl P</kbd> to run any command by name.
+          <Kbd>Ctrl K</Kbd> or{' '}
+          <Kbd>Ctrl P</Kbd> to run any command by name.
         </p>
 
-        <div className="mt-4 max-h-[55vh] overflow-y-auto pr-1">
+        <DialogBody className="mt-4 max-h-[55vh] overflow-y-auto pr-1">
           <table className="w-full border-collapse">
             <tbody>
               {entries.map((cmd) => (
@@ -72,28 +75,27 @@ export function ShortcutsDialog() {
                 >
                   <td className="py-2 text-[13px] text-ink">{cmd.label}</td>
                   <td className="py-2 text-right">
-                    <kbd className="cl-kbd">
+                    <Kbd>
                       {formatChord(resolveChord(cmd.id, bindings))}
-                    </kbd>
+                    </Kbd>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </DialogBody>
 
-        <div className="mt-5 flex justify-end">
-          <button
-            type="button"
+        <DialogFooter className="mt-5 flex justify-end">
+          <Button
             autoFocus
             onClick={() => {
               setOpen(false);
             }}
-            className="h-9 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white"
+            variant="primary"
           >
             Close
-          </button>
-        </div>
+          </Button>
+        </DialogFooter>
       </div>
     </div>
   );

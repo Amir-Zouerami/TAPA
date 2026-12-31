@@ -2,6 +2,7 @@ import { Command } from 'cmdk';
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 
+import { Kbd } from '@/shared/ui/Kbd';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
 import { SETTINGS_PAGES } from '@/shared/lib/settingsPages';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -9,6 +10,10 @@ import {
   paletteScore,
   PALETTE_ID_SEPARATOR as SEP,
 } from '@/shared/lib/paletteFilter';
+import {
+  PALETTE_ITEM_CLASS,
+  PALETTE_REQUEST_ITEM_CLASS,
+} from '@/shared/ui/MenuSurface';
 import {
   formatChord,
   resolveChord,
@@ -111,13 +116,13 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
                     onSelect={() => {
                       triggerCommand(cmd.id);
                     }}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-ink aria-selected:bg-sunken"
+                    className={PALETTE_ITEM_CLASS}
                   >
                     <span className="truncate">{cmd.label}</span>
                     {chord && (
-                      <kbd className="cl-kbd shrink-0">
+                      <Kbd className="shrink-0">
                         {formatChord(chord)}
-                      </kbd>
+                      </Kbd>
                     )}
                   </Command.Item>
                 );
@@ -137,7 +142,7 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
                     setOpen(false);
                     openSettingsPage(page.id);
                   }}
-                  className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-ink aria-selected:bg-sunken"
+                  className={PALETTE_ITEM_CLASS}
                 >
                   <span className="shrink-0">Settings → {page.label}</span>
                   <span className="truncate text-[11.5px] text-muted">
@@ -160,7 +165,7 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
                     openRequestTab(req);
                     setOpen(false);
                   }}
-                  className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px] text-ink aria-selected:bg-sunken"
+                  className={PALETTE_REQUEST_ITEM_CLASS}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <MethodBadge method={req.method} compact />
@@ -188,16 +193,16 @@ export function CommandPalette({ onRunCommand }: CommandPaletteProps) {
                       setActiveEnvId(env.id);
                       setOpen(false);
                     }}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px] text-ink aria-selected:bg-sunken"
+                    className={PALETTE_REQUEST_ITEM_CLASS}
                   >
                     <span className="flex items-center gap-2.5">
                       <span className="h-2 w-2 rounded-full bg-ok" />
                       <span>Environment: {env.name}</span>
                     </span>
                     {idx < 9 && (
-                      <kbd className="cl-kbd shrink-0">
+                      <Kbd className="shrink-0">
                         {formatChord(`Mod+Alt+${String(idx + 1)}`)}
-                      </kbd>
+                      </Kbd>
                     )}
                   </Command.Item>
                 ))}

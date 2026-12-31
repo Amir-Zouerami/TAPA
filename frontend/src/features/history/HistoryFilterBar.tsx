@@ -1,3 +1,7 @@
+import { Input } from '@/shared/ui/Input';
+import { FieldLabel } from '@/shared/ui/Field';
+import { Checkbox } from '@/shared/ui/Checkbox';
+import { ActionButton } from '@/shared/ui/Button';
 import { HTTP_METHODS } from '@/shared/types/domain';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 
@@ -15,9 +19,6 @@ const STATUS_CLASSES: readonly { value: StatusClass; label: string }[] = [
   { value: 'server', label: '5xx server error' },
   { value: 'failed', label: 'No response' },
 ];
-
-const CONTROL =
-  'rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink outline-none focus:border-accent';
 
 interface HistoryFilterBarProps {
   filters: HistoryFilters;
@@ -42,7 +43,8 @@ export function HistoryFilterBar({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <input
+        <Input
+          variant="control"
           type="text"
           value={filters.query}
           onChange={(e) => {
@@ -50,7 +52,7 @@ export function HistoryFilterBar({
           }}
           aria-label="Filter history"
           placeholder="Filter by URL, method, or status code..."
-          className={`${CONTROL} min-w-48 flex-1 px-3`}
+          className="min-w-48 flex-1 px-3"
         />
 
         <CustomSelect
@@ -76,16 +78,16 @@ export function HistoryFilterBar({
           className="w-[155px]"
         />
 
-        <label className="flex items-center gap-1.5 text-xs text-muted">
-          <input
-            type="checkbox"
+        <FieldLabel variant="inlineXs">
+          <Checkbox
+            variant="native"
             checked={filters.pinnedOnly}
             onChange={(e) => {
               set({ pinnedOnly: e.target.checked });
             }}
           />
           Pinned only
-        </label>
+        </FieldLabel>
       </div>
 
       {filtering && (
@@ -94,15 +96,14 @@ export function HistoryFilterBar({
           role="status"
         >
           Showing {shown} of {total} entries
-          <button
-            type="button"
+          <ActionButton
             onClick={() => {
               onChange(NO_HISTORY_FILTERS);
             }}
             className="text-accent hover:underline"
           >
             Clear filters
-          </button>
+          </ActionButton>
         </p>
       )}
     </div>

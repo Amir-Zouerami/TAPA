@@ -1,3 +1,5 @@
+import { Badge } from '@/shared/ui/Badge';
+import { TreeRow } from '@/shared/ui/TreeRow';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
 import type { Collection, HttpRequest } from '@/shared/types/domain';
 
@@ -25,16 +27,15 @@ export function EndpointMap({
           >
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-semibold text-ink">{col.name}</span>
-              <span className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-subtle">
+              <Badge className="font-mono text-subtle">
                 {colReqs.length} nodes
-              </span>
+              </Badge>
             </div>
 
             <div className="grid grid-cols-1 gap-1.5">
               {colReqs.map((r) => (
-                <button
+                <TreeRow
                   key={r.id}
-                  type="button"
                   onClick={() => {
                     onOpen(r);
                   }}
@@ -49,7 +50,7 @@ export function EndpointMap({
                   <span className="truncate font-mono text-[10px] text-subtle">
                     {r.url}
                   </span>
-                </button>
+                </TreeRow>
               ))}
             </div>
           </div>

@@ -9,6 +9,8 @@ import {
   Folder as FolderIcon,
 } from 'lucide-react';
 
+import { TreeRow } from '@/shared/ui/TreeRow';
+import { ActionButton } from '@/shared/ui/Button';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { RowMenu, type RowMenuItem } from '@/shared/ui/RowMenu';
@@ -143,8 +145,7 @@ function FolderNode({ folder, index, colId, query, actions }: FolderNodeProps) {
             />
           </div>
         ) : (
-          <button
-            type="button"
+          <TreeRow
             aria-expanded={isOpen}
             title={folder.name}
             onClick={() => {
@@ -162,12 +163,11 @@ function FolderNode({ folder, index, colId, query, actions }: FolderNodeProps) {
             )}
             <FolderIcon className="h-3.5 w-3.5 shrink-0 text-warn-ink" />
             <span className="truncate font-medium">{folder.name}</span>
-          </button>
+          </TreeRow>
         )}
 
         <RowActions>
-          <button
-            type="button"
+          <ActionButton
             onClick={() => {
               createBlankTab(colId, folder.id);
             }}
@@ -176,7 +176,7 @@ function FolderNode({ folder, index, colId, query, actions }: FolderNodeProps) {
             title="New Request in Folder"
           >
             <Plus className="h-3 w-3" />
-          </button>
+          </ActionButton>
           <RowMenu
             label={`Actions for folder ${folder.name}`}
             items={menuItems}
@@ -279,8 +279,7 @@ function RequestRow({ req, actions }: RequestRowProps) {
           />
         </div>
       ) : (
-        <button
-          type="button"
+        <TreeRow
           title={req.name}
           onClick={() => {
             openRequestTab(req);
@@ -292,7 +291,7 @@ function RequestRow({ req, actions }: RequestRowProps) {
         >
           <MethodBadge method={req.method} compact />
           <span className="truncate text-ink">{req.name}</span>
-        </button>
+        </TreeRow>
       )}
 
       <RowActions>

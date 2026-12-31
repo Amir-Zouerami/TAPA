@@ -1,9 +1,13 @@
 import { Copy, Download } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 
+import { Button } from '@/shared/ui/Button';
+import { FieldLabel } from '@/shared/ui/Field';
+import { Checkbox } from '@/shared/ui/Checkbox';
 import { errorMessage } from '@/shared/lib/errors';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
+import { DialogBody, DialogFooter } from '@/shared/ui/DialogFrame';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import {
   type EnvExportFormat,
@@ -185,7 +189,7 @@ export function ExportEnvDialog() {
           include them below.
         </p>
 
-        <div className="mt-5 flex flex-col gap-4">
+        <DialogBody className="mt-5 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <span className="text-[12px] font-semibold text-muted">
               Which environments
@@ -210,14 +214,17 @@ export function ExportEnvDialog() {
             />
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 pt-1">
-            <input
-              type="checkbox"
+          <FieldLabel
+            variant="raw"
+            className="flex cursor-pointer items-start gap-2.5 pt-1"
+          >
+            <Checkbox
+              variant="sized"
               checked={includeSecrets}
               onChange={(e) => {
                 setIncludeSecrets(e.target.checked);
               }}
-              className="mt-0.5 h-4 w-4 accent-accent"
+              className="mt-0.5"
             />
             <div>
               <b className="block text-[13px] text-ink">
@@ -227,7 +234,7 @@ export function ExportEnvDialog() {
                 Off by default. Leave unchecked when sharing files.
               </span>
             </div>
-          </label>
+          </FieldLabel>
 
           {includeSecrets && (
             <div className="rounded-md border-l-[3px] border-warn bg-warn-soft px-3 py-2 text-[12.5px] text-warn-ink">
@@ -235,42 +242,37 @@ export function ExportEnvDialog() {
               this file through a secure channel.
             </div>
           )}
-        </div>
+        </DialogBody>
 
-        <div className="mt-6 flex items-center justify-end gap-2">
-          <button
+        <DialogFooter className="mt-6 flex items-center justify-end gap-2">
+          <Button
             ref={cancelRef}
-            type="button"
             onClick={() => {
               setOpen(false);
             }}
-            className="h-9 rounded-[9px] border border-line-strong px-3.5 text-[13px] font-bold text-ink hover:bg-sunken"
           >
             Cancel
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             disabled={busy}
+            leadingIcon={<Copy className="h-3.5 w-3.5" />}
             onClick={() => {
               void handleCopy();
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-line-strong px-3.5 text-[13px] font-semibold text-ink hover:bg-sunken disabled:opacity-50"
           >
-            <Copy className="h-3.5 w-3.5" />
             Copy
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             disabled={busy}
+            leadingIcon={<Download className="h-3.5 w-3.5" />}
             onClick={() => {
               void handleDownload();
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-50"
+            variant="primary"
           >
-            <Download className="h-3.5 w-3.5" />
             Export
-          </button>
-        </div>
+          </Button>
+        </DialogFooter>
       </div>
     </div>
   );

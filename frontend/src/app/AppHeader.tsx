@@ -1,7 +1,10 @@
 import type { RefObject } from 'react';
 import { Menu, ChevronDown, Command as CommandIcon } from 'lucide-react';
 
+import { Kbd } from '@/shared/ui/Kbd';
+import { MenuAction } from '@/shared/ui/MenuSurface';
 import { formatChord } from '@/shared/lib/keybindings';
+import { IconButton, ActionButton } from '@/shared/ui/Button';
 import type { SidebarSection } from '@/shared/stores/useWorkspaceStore';
 
 import { pageLabel } from './appConfig';
@@ -65,14 +68,13 @@ export function AppHeader({
   return (
     <header className="flex h-[54px] shrink-0 items-center gap-3 border-b border-line px-6">
       {(narrow || zenMode) && (
-        <button
-          type="button"
+        <IconButton
           aria-label="Toggle sidebar"
           onClick={onToggleSidebar}
-          className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-sunken hover:text-ink"
+          size="sm"
         >
           <Menu className="h-4 w-4" />
-        </button>
+        </IconButton>
       )}
 
       <div className="min-w-0 truncate text-[13px] text-muted">
@@ -83,16 +85,15 @@ export function AppHeader({
 
       <div className="flex-1" />
 
-      <button
-        type="button"
+      <ActionButton
         data-tour="palette"
         onClick={onOpenCommandPalette}
         className="hidden h-[34px] items-center gap-2 rounded-lg px-3 text-[12.5px] font-semibold whitespace-nowrap text-muted transition-colors hover:bg-sunken hover:text-ink sm:inline-flex"
       >
         <CommandIcon className="h-3.5 w-3.5" />
         <span className="hidden md:inline">Search or run a command</span>
-        <kbd className="cl-kbd">{kbd('command_palette_alt')}</kbd>
-      </button>
+        <Kbd>{kbd('command_palette_alt')}</Kbd>
+      </ActionButton>
 
       <div
         ref={envMenuRef}
@@ -134,8 +135,7 @@ export function AppHeader({
           }
         }}
       >
-        <button
-          type="button"
+        <ActionButton
           aria-haspopup="listbox"
           aria-expanded={envMenuOpen}
           aria-label="Active Environment"
@@ -151,7 +151,7 @@ export function AppHeader({
           />
           <span className="truncate">{activeEnvName ?? 'No Environment'}</span>
           <ChevronDown className="h-3 w-3 shrink-0" />
-        </button>
+        </ActionButton>
 
         {envMenuOpen && (
           <div
@@ -164,9 +164,8 @@ export function AppHeader({
             {envOptions.map((opt, idx) => {
               const selected = opt.id === activeEnvId;
               return (
-                <button
+                <MenuAction
                   key={opt.id || 'none'}
-                  type="button"
                   role="option"
                   aria-selected={selected}
                   data-highlighted={idx === envHighlight}
@@ -177,7 +176,6 @@ export function AppHeader({
                     onSelectEnv(opt.id);
                     onSetEnvMenuOpen(false);
                   }}
-                  className="cl-menu-item"
                 >
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
@@ -194,43 +192,34 @@ export function AppHeader({
                   {selected && (
                     <span className="font-bold text-accent">✓</span>
                   )}
-                </button>
+                </MenuAction>
               );
             })}
             <div className="cl-menu-sep" />
-            <button
-              type="button"
-              onClick={onManageEnvs}
-              className="cl-menu-item"
-            >
+            <MenuAction onClick={onManageEnvs}>
               <span>Manage environments…</span>
               <span className="ml-auto pl-4 font-mono text-[11px] font-medium whitespace-nowrap text-muted">
                 {kbd('manage_environments')}
               </span>
-            </button>
-            <button
-              type="button"
-              onClick={onExportEnvs}
-              className="cl-menu-item"
-            >
+            </MenuAction>
+            <MenuAction onClick={onExportEnvs}>
               <span>Export environments…</span>
               <span className="ml-auto pl-4 font-mono text-[11px] font-medium whitespace-nowrap text-muted">
                 {kbd('export_environments')}
               </span>
-            </button>
+            </MenuAction>
           </div>
         )}
       </div>
 
-      <button
-        type="button"
+      <ActionButton
         onClick={onToggleTheme}
         className="inline-flex h-[34px] items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-muted transition-colors hover:bg-sunken hover:text-ink"
         title={`Toggle theme (${kbd('toggle_theme')})`}
       >
         <span>◐</span>
         <span>{effectiveTheme === 'dark' ? 'Light' : 'Dark'}</span>
-      </button>
+      </ActionButton>
     </header>
   );
 }

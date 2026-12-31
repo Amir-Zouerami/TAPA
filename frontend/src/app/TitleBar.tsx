@@ -2,6 +2,8 @@ import { Window } from '@wailsio/runtime';
 import { useRef, useState, useEffect } from 'react';
 
 import { TapaLogo } from '@/shared/ui/TapaLogo';
+import { ActionButton } from '@/shared/ui/Button';
+import { MenuAction } from '@/shared/ui/MenuSurface';
 import { formatChord, resolveChord } from '@/shared/lib/keybindings';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -40,8 +42,7 @@ function runWindowAction(fn: () => Promise<void> | void): void {
 export function WindowControls() {
   return (
     <div className="cl-titlebar-nodrag flex h-full items-center">
-      <button
-        type="button"
+      <ActionButton
         title="Minimise"
         aria-label="Minimise window"
         onClick={() => {
@@ -57,9 +58,8 @@ export function WindowControls() {
         >
           <path d="M2 6h8" />
         </svg>
-      </button>
-      <button
-        type="button"
+      </ActionButton>
+      <ActionButton
         title="Maximise"
         aria-label="Maximise window"
         onClick={() => {
@@ -75,9 +75,8 @@ export function WindowControls() {
         >
           <rect x="2.5" y="2.5" width="7" height="7" rx="1" />
         </svg>
-      </button>
-      <button
-        type="button"
+      </ActionButton>
+      <ActionButton
         title="Close"
         aria-label="Close window"
         onClick={() => {
@@ -93,7 +92,7 @@ export function WindowControls() {
         >
           <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
         </svg>
-      </button>
+      </ActionButton>
     </div>
   );
 }
@@ -285,8 +284,7 @@ export function TitleBar({
 
             return (
               <div key={menu.id} className="relative">
-                <button
-                  type="button"
+                <ActionButton
                   aria-haspopup="menu"
                   aria-expanded={isOpen}
                   onClick={() => {
@@ -306,7 +304,7 @@ export function TitleBar({
                   }`}
                 >
                   {menu.label}
-                </button>
+                </ActionButton>
 
                 {isOpen && (
                   <div
@@ -325,9 +323,8 @@ export function TitleBar({
                         : item.shortcut;
 
                       return (
-                        <button
+                        <MenuAction
                           key={item.label}
-                          type="button"
                           role="menuitem"
                           data-highlighted={highlighted}
                           onMouseEnter={() => {
@@ -337,7 +334,6 @@ export function TitleBar({
                             setOpenMenuId(null);
                             item.onSelect();
                           }}
-                          className="cl-menu-item"
                         >
                           <span>{item.label}</span>
                           {shortcutText && (
@@ -345,7 +341,7 @@ export function TitleBar({
                               {shortcutText}
                             </span>
                           )}
-                        </button>
+                        </MenuAction>
                       );
                     })}
                   </div>

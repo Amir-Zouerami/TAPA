@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
+import { FieldLabel } from '@/shared/ui/Field';
 import { errorMessage } from '@/shared/lib/errors';
 import type { Folder } from '@/shared/types/domain';
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -123,8 +125,12 @@ function SaveRequestForm({ tabId }: { tabId: string }) {
   };
 
   return (
-    <ModalDialog label="Save request" onClose={close} className="max-w-md">
-      <div className="flex flex-col gap-5 p-6">
+    <DialogFrame
+      label="Save request"
+      onClose={close}
+      className="max-w-md"
+      bodyClassName="flex flex-col gap-5 p-6"
+    >
         <div>
           <h2 className="text-[18px] font-extrabold tracking-tight text-ink">
             Save request
@@ -140,11 +146,11 @@ function SaveRequestForm({ tabId }: { tabId: string }) {
           </p>
         ) : (
           <>
-            <label className="flex flex-col gap-1.5">
+            <FieldLabel variant="stack">
               <span className="text-[12.5px] font-semibold text-muted">
                 Name
               </span>
-              <input
+              <Input
                 type="text"
                 autoFocus
                 value={name}
@@ -157,9 +163,8 @@ function SaveRequestForm({ tabId }: { tabId: string }) {
                     void submit();
                   }
                 }}
-                className="h-9 rounded-lg border border-transparent bg-sunken px-3 text-[13.5px] text-ink outline-none focus:border-accent/60"
               />
-            </label>
+            </FieldLabel>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-[12.5px] font-semibold text-muted">
@@ -198,11 +203,11 @@ function SaveRequestForm({ tabId }: { tabId: string }) {
             </div>
 
             {creatingFolder && (
-              <label className="flex flex-col gap-1.5">
+              <FieldLabel variant="stack">
                 <span className="text-[12.5px] font-semibold text-muted">
                   New folder name
                 </span>
-                <input
+                <Input
                   type="text"
                   autoFocus
                   value={newFolderName}
@@ -216,32 +221,27 @@ function SaveRequestForm({ tabId }: { tabId: string }) {
                       void submit();
                     }
                   }}
-                  className="h-9 rounded-lg border border-transparent bg-sunken px-3 text-[13.5px] text-ink outline-none focus:border-accent/60"
                 />
                 <span className="text-[12px] text-muted">
                   Created at the top level of the collection.
                 </span>
-              </label>
+              </FieldLabel>
             )}
           </>
         )}
 
         <div className="flex justify-end gap-2.5">
-          <button type="button" onClick={close} className={btn.secondary}>
-            Cancel
-          </button>
-          <button
-            type="button"
+          <Button onClick={close}>Cancel</Button>
+          <Button
             disabled={!canSave}
             onClick={() => {
               void submit();
             }}
-            className={btn.primary}
+            variant="primary"
           >
             Save
-          </button>
+          </Button>
         </div>
-      </div>
-    </ModalDialog>
+    </DialogFrame>
   );
 }

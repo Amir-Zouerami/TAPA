@@ -1,6 +1,6 @@
-import { btn } from '@/shared/ui/buttonStyles';
+import { Button } from '@/shared/ui/Button';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import { AssertionRow } from '@/shared/ui/AssertionList';
 import type { CollectionRunReport } from '@/shared/types/domain';
 
@@ -20,43 +20,44 @@ function statusTone(code: number): string {
 /** Modal summary of a finished collection run. */
 export function RunReportDialog({ report, onClose }: RunReportDialogProps) {
   return (
-    <ModalDialog
+    <DialogFrame
       label="Collection Run Report"
       onClose={onClose}
       className="max-w-2xl"
-    >
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div>
-          <h3 className="text-sm font-semibold text-ink">
-            Collection Run — {report.collectionName}
-          </h3>
-          {report.cancelled && (
-            <p className="text-xs font-medium text-warn-ink">
-              The run was stopped before it finished.
+      bodyClassName="flex flex-1 flex-col gap-2 overflow-y-auto p-3"
+      header={
+        <>
+          <div>
+            <h3 className="text-sm font-semibold text-ink">
+              Collection Run — {report.collectionName}
+            </h3>
+            {report.cancelled && (
+              <p className="text-xs font-medium text-warn-ink">
+                The run was stopped before it finished.
+              </p>
+            )}
+            <p className="text-xs text-subtle">
+              {report.totalRequests} requests
+              {report.iterations
+                ? ` over ${String(report.iterations)} data rows`
+                : ''}{' '}
+              in {report.durationMs.toFixed(1)} ms ·{' '}
+              <span className="text-ok-ink">
+                {report.passedAssertions} passed
+              </span>{' '}
+              ·{' '}
+              <span className="text-danger-ink">
+                {report.failedAssertions} failed
+              </span>
             </p>
-          )}
-          <p className="text-xs text-subtle">
-            {report.totalRequests} requests
-            {report.iterations
-              ? ` over ${String(report.iterations)} data rows`
-              : ''}{' '}
-            in {report.durationMs.toFixed(1)} ms ·{' '}
-            <span className="text-ok-ink">
-              {report.passedAssertions} passed
-            </span>{' '}
-            ·{' '}
-            <span className="text-danger-ink">
-              {report.failedAssertions} failed
-            </span>
-          </p>
-        </div>
+          </div>
 
-        <button type="button" onClick={onClose} className={btn.secondary}>
-          Close
-        </button>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-3">
+          <Button onClick={onClose} size="sm">
+            Close
+          </Button>
+        </>
+      }
+    >
         {report.items.map((item) => (
           <div
             key={`${String(item.iteration ?? 0)}:${item.requestId}`}
@@ -112,7 +113,6 @@ export function RunReportDialog({ report, onClose }: RunReportDialogProps) {
             )}
           </div>
         ))}
-      </div>
-    </ModalDialog>
+    </DialogFrame>
   );
 }

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Plus, Save, Trash2, Upload, Download, KeyRound } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Input } from '@/shared/ui/Input';
+import { Textarea } from '@/shared/ui/Textarea';
+import { Button, IconButton } from '@/shared/ui/Button';
 import type { Environment } from '@/shared/types/domain';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { KeyValueTable } from '@/shared/ui/KeyValueTable';
@@ -31,8 +33,6 @@ interface Revealed {
   key: string;
   value: string;
 }
-
-const BUTTON = btn.secondarySm;
 
 /**
  * Editor for one environment. Its draft lives in the parent (store) so it is
@@ -106,14 +106,14 @@ export function EnvironmentEditor({
               {env.name}
             </span>
           ) : (
-            <input
+            <Input
               type="text"
               aria-label="Environment name"
               value={env.name}
               onChange={(e) => {
                 onChange({ ...env, name: e.target.value });
               }}
-              className="h-9 rounded-lg border border-transparent bg-sunken px-3 text-[14px] font-semibold text-ink outline-none focus:border-accent/60"
+              className="text-[14px] font-semibold"
             />
           )}
 
@@ -126,64 +126,63 @@ export function EnvironmentEditor({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {!env.isGlobal && !isActive && (
-            <button type="button" onClick={onSetActive} className={BUTTON}>
+            <Button onClick={onSetActive} size="sm">
               Make this the active environment
-            </button>
+            </Button>
           )}
 
-          <button
-            type="button"
+          <Button
             aria-expanded={showImport}
+            leadingIcon={<Upload className="h-3.5 w-3.5" />}
             onClick={() => {
               setShowImport((v) => !v);
             }}
-            className={BUTTON}
+            size="sm"
           >
-            <Upload className="h-3.5 w-3.5" />
             Import .env
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            leadingIcon={<Download className="h-3.5 w-3.5" />}
             onClick={() => {
               void onExportDotEnv();
             }}
-            className={BUTTON}
+            size="sm"
           >
-            <Download className="h-3.5 w-3.5" />
             Export .env
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            leadingIcon={<Save className="h-3.5 w-3.5" />}
             onClick={() => {
               void onSave().catch(() => undefined);
             }}
-            className={btn.primarySm}
+            size="sm"
+            variant="primary"
           >
-            <Save className="h-3.5 w-3.5" />
             Save
-          </button>
+          </Button>
 
           {canDelete && !env.isGlobal && (
-            <button
-              type="button"
+            <Button
               aria-label="Delete Environment"
+              leadingIcon={<Trash2 className="h-3.5 w-3.5" />}
               onClick={() => {
                 setConfirmDelete(true);
               }}
-              className={btn.dangerSm}
+              size="sm"
+              variant="danger"
             >
-              <Trash2 className="h-3.5 w-3.5" />
               <span>Delete</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {showImport && (
         <div className="flex flex-col gap-2 rounded-md border border-line bg-canvas p-3">
-          <textarea
+          <Textarea
+            variant="env"
             rows={4}
             aria-label=".env contents"
             value={dotEnvInput}
@@ -191,7 +190,6 @@ export function EnvironmentEditor({
               setDotEnvInput(e.target.value);
             }}
             placeholder="BASE_URL=https://api.staging.internal&#10;API_SECRET=..."
-            className="w-full rounded border border-line bg-surface p-2 font-mono text-xs text-ink focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
           />
 
           <p className="text-[11px] text-subtle">
@@ -200,22 +198,17 @@ export function EnvironmentEditor({
           </p>
 
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 setShowImport(false);
               }}
-              className={BUTTON}
+              size="sm"
             >
               Cancel
-            </button>
-            <button
-              type="button"
-              onClick={applyDotEnv}
-              className={btn.primarySm}
-            >
+            </Button>
+            <Button onClick={applyDotEnv} size="sm" variant="primary">
               Apply .env
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -248,8 +241,7 @@ export function EnvironmentEditor({
                     {revealed.value}
                   </span>
                 )}
-                <button
-                  type="button"
+                <Button
                   onClick={() => {
                     if (revealed?.key === row.key) {
                       setRevealed(null);
@@ -259,12 +251,11 @@ export function EnvironmentEditor({
 
                     void reveal(row.key);
                   }}
-                  className={BUTTON}
+                  size="sm"
                 >
                   {revealed?.key === row.key ? 'Hide' : 'Reveal'}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
                   aria-label={`Replace stored value of ${row.key}`}
                   onClick={() => {
                     onChange({
@@ -272,12 +263,11 @@ export function EnvironmentEditor({
                       variables: replaceKeychainRow(env.variables, row.id),
                     });
                   }}
-                  className={BUTTON}
+                  size="sm"
                 >
                   Replace
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <IconButton
                   aria-label={`Remove ${row.key}`}
                   onClick={() => {
                     onChange({
@@ -285,10 +275,10 @@ export function EnvironmentEditor({
                       variables: env.variables.filter((v) => v.id !== row.id),
                     });
                   }}
-                  className={BUTTON}
+                  size="sm"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                </IconButton>
               </span>
             </li>
           ))}

@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Plus, Globe, Boxes, Layers } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { NavItem } from '@/shared/ui/NavItem';
+import { Button, ActionButton } from '@/shared/ui/Button';
 import type { Collection, Environment } from '@/shared/types/domain';
 import { useVariablesTarget } from '@/shared/stores/variablesTarget';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -62,8 +63,7 @@ function RailRow({
   onClick,
 }: RailRowProps) {
   return (
-    <button
-      type="button"
+    <NavItem
       aria-pressed={selected}
       onClick={onClick}
       className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
@@ -97,7 +97,7 @@ function RailRow({
           {detail}
         </span>
       )}
-    </button>
+    </NavItem>
   );
 }
 
@@ -262,16 +262,15 @@ export function EnvironmentsView() {
   const currentCol = colDraft ?? pickedCol;
 
   const newEnvironmentButton = (
-    <button
-      type="button"
+    <Button
+      leadingIcon={<Plus className="h-3.5 w-3.5" />}
       onClick={() => {
         void createEnvironment();
       }}
-      className={btn.primary}
+      variant="primary"
     >
-      <Plus className="h-3.5 w-3.5" />
       New environment
-    </button>
+    </Button>
   );
 
   return (
@@ -298,8 +297,7 @@ export function EnvironmentsView() {
         <RailHeading
           icon={<Layers className="h-3 w-3" />}
           action={
-            <button
-              type="button"
+            <ActionButton
               title="New environment"
               aria-label="New Environment"
               onClick={() => {
@@ -308,7 +306,7 @@ export function EnvironmentsView() {
               className="grid h-6 w-6 place-items-center rounded-md text-muted transition-colors hover:bg-sunken hover:text-ink"
             >
               <Plus className="h-4 w-4" />
-            </button>
+            </ActionButton>
           }
         >
           Environments

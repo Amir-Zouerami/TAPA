@@ -1,7 +1,11 @@
 import type { RefObject } from 'react';
 import { Search, ChevronDown } from 'lucide-react';
 
+import { Kbd } from '@/shared/ui/Kbd';
+import { NavItem } from '@/shared/ui/NavItem';
 import { TapaLogo } from '@/shared/ui/TapaLogo';
+import { ActionButton } from '@/shared/ui/Button';
+import { MenuAction } from '@/shared/ui/MenuSurface';
 import type { WorkspaceProfile } from '@/shared/types/domain';
 import type { SidebarSection } from '@/shared/stores/useWorkspaceStore';
 import { CollectionsView } from '@/features/collections/CollectionsView';
@@ -66,8 +70,7 @@ export function AppSidebar({
   return (
     <>
       {narrow && (
-        <button
-          type="button"
+        <ActionButton
           aria-label="Close sidebar"
           onClick={onCloseDrawer}
           className="fixed inset-0 z-30 bg-black/50"
@@ -96,8 +99,7 @@ export function AppSidebar({
         </div>
 
         <div ref={wsMenuRef} data-tour="workspace" className="relative">
-          <button
-            type="button"
+          <ActionButton
             aria-haspopup="menu"
             aria-expanded={wsMenuOpen}
             onClick={onToggleWsMenu}
@@ -122,7 +124,7 @@ export function AppSidebar({
               </b>
             </div>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted" />
-          </button>
+          </ActionButton>
 
           {wsMenuOpen && (
             <div
@@ -135,14 +137,12 @@ export function AppSidebar({
               {wsProfiles.map((ws) => {
                 const selected = ws.id === activeWorkspace.id;
                 return (
-                  <button
+                  <MenuAction
                     key={ws.id}
-                    type="button"
                     role="menuitem"
                     onClick={() => {
                       onSwitchWorkspace(ws);
                     }}
-                    className="cl-menu-item"
                   >
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -152,12 +152,11 @@ export function AppSidebar({
                     {selected && (
                       <span className="ml-auto font-bold text-accent">✓</span>
                     )}
-                  </button>
+                  </MenuAction>
                 );
               })}
               <div className="cl-menu-sep" />
-              <button
-                type="button"
+              <MenuAction
                 role="menuitem"
                 onClick={() => {
                   onToggleWsMenu();
@@ -167,12 +166,10 @@ export function AppSidebar({
                     }),
                   );
                 }}
-                className="cl-menu-item"
               >
                 <span>New workspace…</span>
-              </button>
-              <button
-                type="button"
+              </MenuAction>
+              <MenuAction
                 role="menuitem"
                 onClick={() => {
                   onToggleWsMenu();
@@ -182,23 +179,18 @@ export function AppSidebar({
                     }),
                   );
                 }}
-                className="cl-menu-item"
               >
                 <span>Workspace settings…</span>
-              </button>
+              </MenuAction>
             </div>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenCommandPalette}
-          className="flex h-9 w-full items-center gap-2 border-b border-line px-2 text-left text-[13px] text-muted transition-colors hover:text-ink"
-        >
+        <ActionButton onClick={onOpenCommandPalette} preset="sidebarFilter">
           <Search className="h-3.5 w-3.5 shrink-0" />
           <span>Filter requests</span>
-          <kbd className="cl-kbd ml-auto">{kbd('command_palette')}</kbd>
-        </button>
+          <Kbd className="ml-auto">{kbd('command_palette')}</Kbd>
+        </ActionButton>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           <CollectionsView />
@@ -212,31 +204,27 @@ export function AppSidebar({
           {NAV_ITEMS.map((item) => {
             const active = sidebarSection === item.id;
             return (
-              <button
+              <NavItem
                 key={item.id}
-                type="button"
+                variant="sidebar"
+                active={active}
                 onClick={() => {
                   onSelectSection(item.id);
                 }}
-                className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13.5px] whitespace-nowrap transition-colors ${
-                  active
-                    ? 'bg-sunken font-bold text-ink'
-                    : 'font-semibold text-muted hover:bg-sunken hover:text-ink'
-                }`}
               >
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ background: item.dotColor }}
                 />
                 <span>{item.label}</span>
-                <kbd
-                  className={`cl-kbd ml-auto transition-opacity ${
+                <Kbd
+                  className={`ml-auto transition-opacity ${
                     active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                   }`}
                 >
                   {kbd(item.commandId)}
-                </kbd>
-              </button>
+                </Kbd>
+              </NavItem>
             );
           })}
         </nav>

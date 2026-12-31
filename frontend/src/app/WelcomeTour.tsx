@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Kbd } from '@/shared/ui/Kbd';
+import { Button } from '@/shared/ui/Button';
+import { ActionButton } from '@/shared/ui/Button';
 import { TappyMascot } from '@/shared/ui/TappyMascot';
 
 const WELCOMED_KEY = 'tapa:welcomed';
@@ -164,31 +166,27 @@ export function WelcomeTour() {
             realtime client with local storage and no bloat.
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
-            <button
-              type="button"
+            <ActionButton
               autoFocus
               onClick={() => {
                 setStepIdx(0);
                 setPhase('tour');
               }}
-              className="inline-flex h-[46px] items-center gap-2.5 rounded-[10px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-7 text-[15px] font-extrabold text-white shadow-[0_6px_18px_color-mix(in_srgb,var(--cl-send-a)_35%,transparent)] transition-all hover:brightness-110"
+              preset="heroCta"
             >
               <span>Enter TAPA</span>
-              <kbd className="rounded-[5px] bg-white/20 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-white">
-                Enter
-              </kbd>
-            </button>
+              <Kbd variant="inverse">Enter</Kbd>
+            </ActionButton>
           </div>
           <small className="mt-3.5 block text-[12px] text-muted">
             Shown the first time only.
           </small>
-          <button
-            type="button"
+          <ActionButton
             onClick={closeAll}
             className="mt-2 text-[12px] font-semibold text-muted transition-colors hover:text-ink"
           >
             Skip tour
-          </button>
+          </ActionButton>
         </div>
       </div>
     );
@@ -258,26 +256,20 @@ export function WelcomeTour() {
               />
             ))}
           </div>
-          <button
-            type="button"
-            onClick={closeAll}
-            className={btn.ghostSm}
-          >
+          <Button onClick={closeAll} size="sm" variant="ghost">
             Skip tour
-          </button>
+          </Button>
           {stepIdx > 0 && (
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 setStepIdx((i) => Math.max(0, i - 1));
               }}
-              className={btn.secondarySm}
+              size="sm"
             >
               Back
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
+          <Button
             autoFocus
             onClick={() => {
               if (isLast) {
@@ -286,10 +278,11 @@ export function WelcomeTour() {
                 setStepIdx((i) => i + 1);
               }
             }}
-            className={btn.primarySm}
+            size="sm"
+            variant="primary"
           >
             {isLast ? 'Done' : 'Next'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

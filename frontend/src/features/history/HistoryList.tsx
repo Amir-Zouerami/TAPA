@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { Pin, PinOff, RotateCcw } from 'lucide-react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
+import { ActionButton } from '@/shared/ui/Button';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { TappyMascot } from '@/shared/ui/TappyMascot';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
 import type { HistoryEntry } from '@/shared/types/domain';
@@ -47,10 +49,10 @@ export function HistoryList({
       className="flex-1 overflow-y-auto rounded-lg border border-line bg-surface"
     >
       {entries.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 p-8 text-center text-xs text-subtle">
+        <EmptyState variant="centeredStack">
           <TappyMascot mood="sleeping" className="h-16 w-16 opacity-80" />
           No history entries match your filter.
-        </div>
+        </EmptyState>
       ) : (
         <div
           style={{
@@ -105,8 +107,7 @@ export function HistoryList({
                     {(entry.sizeBytes / 1024).toFixed(1)} KB
                   </span>
 
-                  <button
-                    type="button"
+                  <ActionButton
                     onClick={() => {
                       onTogglePin(entry.id);
                     }}
@@ -122,10 +123,9 @@ export function HistoryList({
                     ) : (
                       <Pin className="h-3.5 w-3.5" />
                     )}
-                  </button>
+                  </ActionButton>
 
-                  <button
-                    type="button"
+                  <ActionButton
                     onClick={() => {
                       onReplay(entry);
                     }}
@@ -134,7 +134,7 @@ export function HistoryList({
                     title="Replay in New Tab"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
+                  </ActionButton>
                 </div>
               </div>
             );

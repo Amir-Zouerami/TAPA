@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { NavItem } from '@/shared/ui/NavItem';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { SCRIPT_GUIDE_SECTIONS } from './guideSectionsScripts';
@@ -44,7 +46,8 @@ export function GuideView() {
         </div>
         <div className="mt-3 flex h-9 items-center gap-2 rounded-lg bg-sunken px-2.5">
           <Search className="h-3.5 w-3.5 shrink-0 text-muted" />
-          <input
+          <Input
+            variant="bare"
             type="text"
             value={query}
             onChange={(e) => {
@@ -58,9 +61,8 @@ export function GuideView() {
           {filtered.map((section) => {
             const on = active?.id === section.id;
             return (
-              <button
+              <NavItem
                 key={section.id}
-                type="button"
                 onClick={() => {
                   setActiveId(section.id);
                 }}
@@ -71,7 +73,7 @@ export function GuideView() {
                 }`}
               >
                 {section.title}
-              </button>
+              </NavItem>
             );
           })}
           {filtered.length === 0 && (

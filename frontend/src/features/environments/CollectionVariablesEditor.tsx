@@ -1,6 +1,6 @@
 import { Save } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Button } from '@/shared/ui/Button';
 import type { Collection } from '@/shared/types/domain';
 import { KeyValueTable } from '@/shared/ui/KeyValueTable';
 
@@ -31,26 +31,22 @@ export function CollectionVariablesEditor({
               <span className="rounded bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn-ink">
                 Unsaved changes
               </span>
-              <button
-                type="button"
-                onClick={onDiscard}
-                className={btn.secondarySm}
-              >
+              <Button onClick={onDiscard} size="sm">
                 Discard
-              </button>
+              </Button>
             </>
           )}
-          <button
-            type="button"
+          <Button
             disabled={!dirty}
+            leadingIcon={<Save className="h-3.5 w-3.5" />}
             onClick={() => {
               void onSave().catch(() => undefined);
             }}
-            className={btn.primarySm}
+            size="sm"
+            variant="primary"
           >
-            <Save className="h-3.5 w-3.5" />
             Save
-          </button>
+          </Button>
         </div>
       </div>
 
