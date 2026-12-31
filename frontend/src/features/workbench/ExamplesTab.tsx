@@ -1,11 +1,14 @@
 import { Trash2, UploadCloud } from 'lucide-react';
 
+import { toneText } from '@/shared/ui/toneStyles';
+import { EmptyState } from '@/shared/ui/EmptyState';
+import { Button, ActionButton } from '@/shared/ui/Button';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { statusTone } from './statusTone';
 import { SchematicaNotes } from './SchematicaNotes';
 import { useExamplesActions } from './useExamplesActions';
-import { toneText, focusRing, buttonSecondary } from './styles';
 
 interface ExamplesTabProps {
   requestId: string;
@@ -30,9 +33,9 @@ export function ExamplesTab({ requestId, collectionId }: ExamplesTabProps) {
   return (
     <div className="flex flex-col gap-2 p-4 text-xs">
       {!examples || examples.length === 0 ? (
-        <div className="text-subtle">
+        <EmptyState variant="inline">
           No saved examples for this request yet.
-        </div>
+        </EmptyState>
       ) : (
         examples.map((ex) => (
           <div key={ex.id} className="rounded border border-line bg-canvas p-3">
@@ -47,22 +50,20 @@ export function ExamplesTab({ requestId, collectionId }: ExamplesTabProps) {
                 </span>
 
                 {linked && (
-                  <button
-                    type="button"
+                  <Button
                     disabled={busy}
+                    leadingIcon={<UploadCloud className="h-3 w-3" />}
                     onClick={() => {
                       void pushExample(ex.id);
                     }}
-                    className={buttonSecondary}
+                    size="sm"
                     title="Push scrubbed example to Schematica"
                   >
-                    <UploadCloud className="h-3 w-3" />
                     Push
-                  </button>
+                  </Button>
                 )}
 
-                <button
-                  type="button"
+                <ActionButton
                   disabled={busy}
                   onClick={() => {
                     void deleteExample(ex.id);
@@ -72,7 +73,7 @@ export function ExamplesTab({ requestId, collectionId }: ExamplesTabProps) {
                   title="Delete Example"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                </ActionButton>
               </div>
             </div>
 

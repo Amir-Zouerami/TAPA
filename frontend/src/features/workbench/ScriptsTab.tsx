@@ -1,9 +1,11 @@
 import { useMemo, useState, useEffect } from 'react';
 
-import { chip } from '@/shared/ui/buttonStyles';
+import { TabList } from '@/shared/ui/Tabs';
+import { FIELD_HEADING_CLASS } from '@/shared/ui/Field';
 import type { HttpRequest } from '@/shared/types/domain';
 import { LazyCodeEditor } from '@/shared/ui/LazyCodeEditor';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
+import { Chip, Button, ActionButton } from '@/shared/ui/Button';
 import { setResponseBodyType } from '@/shared/lib/responseTypes';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import { generateTestsFromResponse } from '@/shared/lib/testBuilderFromResponse';
@@ -20,7 +22,6 @@ import {
 
 import { TestBuilder } from './TestBuilder';
 import { ScriptApiReference } from './ScriptApiReference';
-import { sectionHeading, buttonSecondary } from './styles';
 
 interface ScriptsTabProps {
   request: HttpRequest;
@@ -84,7 +85,7 @@ export function ScriptsTab({ request, theme, fontSize }: ScriptsTabProps) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h4 className={sectionHeading}>Pre-Request Script (JS)</h4>
+        <h4 className={FIELD_HEADING_CLASS}>Pre-Request Script (JS)</h4>
         <div className="h-36 overflow-hidden rounded border border-line">
           <LazyCodeEditor
             path={`tapa://req/${request.id}/pre.js`}
@@ -106,39 +107,30 @@ export function ScriptsTab({ request, theme, fontSize }: ScriptsTabProps) {
 
       <div>
         <div className="mb-1.5 flex items-center justify-between gap-3">
-          <h4 className={`${sectionHeading} !mb-0`}>Tests</h4>
+          <h4 className={`${FIELD_HEADING_CLASS} !mb-0`}>Tests</h4>
 
           <div className="flex items-center gap-2">
             {view === 'builder' && lastResult && lastResult.statusCode > 0 && (
-              <button
-                type="button"
-                className={buttonSecondary}
-                onClick={handleGenerateFromResponse}
-              >
+              <Button onClick={handleGenerateFromResponse} size="sm">
                 Generate from response
-              </button>
+              </Button>
             )}
 
-            <div
-              role="tablist"
-              aria-label="How to edit tests"
-              className="flex rounded-lg bg-sunken p-0.5"
-            >
+            <TabList variant="segmented" aria-label="How to edit tests">
               {(['builder', 'code'] as const).map((v) => (
-                <button
+                <Chip
                   key={v}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === v}
+                  aria-pressed={view === v}
                   onClick={() => {
                     setView(v);
                   }}
-                  className={chip(view === v)}
+                  pressed={view === v}
+                  role="tab"
                 >
                   {v === 'builder' ? 'Builder' : 'Code'}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </TabList>
           </div>
         </div>
 
@@ -166,16 +158,16 @@ export function ScriptsTab({ request, theme, fontSize }: ScriptsTabProps) {
             {customLines > 0 && (
               <p className="text-[12px] text-muted">
                 Your own test code ({customLines}{' '}
-                {customLines === 1 ? 'line' : 'lines'}) also runs. Edit it in the{' '}
-                <button
-                  type="button"
+                {customLines === 1 ? 'line' : 'lines'}) also runs. Edit it in
+                the{' '}
+                <ActionButton
                   className="font-semibold text-accent-ink underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                   onClick={() => {
                     setView('code');
                   }}
                 >
                   Code view
-                </button>
+                </ActionButton>
                 .
               </p>
             )}
@@ -214,26 +206,25 @@ function ResponseTypePanel({ text }: { text: string }) {
       </summary>
 
       <p className="mt-2 text-[12px] text-muted">
-        In the Code view,{' '}
-        <code className="text-ink">Tapa.response.json()</code> has this type, so
-        the editor suggests the fields.
+        In the Code view, <code className="text-ink">Tapa.response.json()</code>{' '}
+        has this type, so the editor suggests the fields.
       </p>
 
       <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-sunken p-3 font-mono text-[12px] text-ink">
         {text}
       </pre>
 
-      <button
-        type="button"
-        className={`${buttonSecondary} mt-2`}
+      <Button
+        className="mt-2"
         onClick={() => {
           void copyTextToClipboard(text).then((ok) => {
             setCopied(ok);
           });
         }}
+        size="sm"
       >
         {copied ? 'Copied' : 'Copy type'}
-      </button>
+      </Button>
     </details>
   );
 }

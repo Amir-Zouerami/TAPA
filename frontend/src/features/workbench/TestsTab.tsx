@@ -1,7 +1,6 @@
+import { Banner } from '@/shared/ui/Banner';
 import { AssertionRow } from '@/shared/ui/AssertionList';
 import type { ExecutionResult } from '@/shared/types/domain';
-
-import { toneBox } from './styles';
 
 /** Script assertions, script errors and console output. */
 export function TestsTab({ result }: { result: ExecutionResult }) {
@@ -10,12 +9,14 @@ export function TestsTab({ result }: { result: ExecutionResult }) {
   return (
     <div className="flex flex-col gap-3 p-4 text-xs">
       {scriptOutput.scriptError && (
-        <div
+        <Banner
+          tone="danger"
+          density="padded"
           role="alert"
-          className={`rounded border p-3 font-mono ${toneBox.danger}`}
+          className="font-mono"
         >
           {scriptOutput.scriptError}
-        </div>
+        </Banner>
       )}
 
       {scriptOutput.assertions.length > 0 && (

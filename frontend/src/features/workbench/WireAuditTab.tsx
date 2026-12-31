@@ -1,6 +1,5 @@
+import { toneText } from '@/shared/ui/toneStyles';
 import type { ExecutionResult } from '@/shared/types/domain';
-
-import { toneText } from './styles';
 
 /** The request exactly as it went over the wire. */
 export function WireAuditTab({ result }: { result: ExecutionResult }) {

@@ -1,6 +1,6 @@
 import { type KeyboardEvent } from 'react';
 
-import { focusRing } from './styles';
+import { Tab, TabList } from '@/shared/ui/Tabs';
 
 interface TabDef<T extends string> {
   id: T;
@@ -60,37 +60,29 @@ export function Tabs<T extends string>({
   };
 
   return (
-    <div
-      role="tablist"
+    <TabList
+      variant="underline"
       aria-label={label}
       onKeyDown={handleKey}
-      className={`flex items-center gap-1 overflow-x-auto ${className}`}
+      className={className}
     >
       {tabs.map((t) => {
         const selected = t.id === value;
 
         return (
-          <button
+          <Tab
             key={t.id}
             id={tabId(idPrefix, t.id)}
-            type="button"
-            role="tab"
-            aria-selected={selected}
+            selected={selected}
             aria-controls={panelId(idPrefix)}
-            tabIndex={selected ? 0 : -1}
             onClick={() => {
               onChange(t.id);
             }}
-            className={`px-2.5 py-2 text-[12.5px] whitespace-nowrap transition-colors ${focusRing} ${
-              selected
-                ? 'font-bold text-ink shadow-[inset_0_-2px_0_var(--cl-accent)]'
-                : 'font-semibold text-muted hover:text-ink'
-            }`}
           >
             {t.label}
-          </button>
+          </Tab>
         );
       })}
-    </div>
+    </TabList>
   );
 }

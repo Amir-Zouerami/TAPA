@@ -1,13 +1,15 @@
+import { Input } from '@/shared/ui/Input';
 import { errorMessage } from '@/shared/lib/errors';
 import type { HttpRequest } from '@/shared/types/domain';
+import { Button, ActionButton } from '@/shared/ui/Button';
 import { KeyValueTable } from '@/shared/ui/KeyValueTable';
 import { LazyCodeEditor } from '@/shared/ui/LazyCodeEditor';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { BODY_FORMATS } from './constants';
 import { GraphQLBodyEditor } from './GraphQLBodyEditor';
 import { rowsToFormFields, formFieldsToRows } from './formData';
-import { focusRing, fieldClass, buttonSecondary } from './styles';
 
 interface BodyTabProps {
   request: HttpRequest;
@@ -44,9 +46,8 @@ export function BodyTab({ request, tabId, theme, fontSize }: BodyTabProps) {
           className="flex flex-wrap items-center gap-1"
         >
           {BODY_FORMATS.map((fmt) => (
-            <button
+            <ActionButton
               key={fmt}
-              type="button"
               aria-pressed={format === fmt}
               onClick={() => {
                 updateActiveRequest((prev) => ({ ...prev, bodyFormat: fmt }));
@@ -58,20 +59,19 @@ export function BodyTab({ request, tabId, theme, fontSize }: BodyTabProps) {
               }`}
             >
               {fmt}
-            </button>
+            </ActionButton>
           ))}
         </div>
 
         {format === 'json' && (
-          <button
-            type="button"
+          <Button
             onClick={() => {
               void handleFormat();
             }}
-            className={buttonSecondary}
+            size="sm"
           >
             Format JSON
-          </button>
+          </Button>
         )}
       </div>
 
@@ -120,7 +120,8 @@ export function BodyTab({ request, tabId, theme, fontSize }: BodyTabProps) {
       )}
 
       {format === 'binary' && (
-        <input
+        <Input
+          variant="workbench"
           type="text"
           value={request.binaryFilePath ?? ''}
           onChange={(e) => {
@@ -131,7 +132,6 @@ export function BodyTab({ request, tabId, theme, fontSize }: BodyTabProps) {
           }}
           aria-label="Binary file path"
           placeholder="/absolute/path/to/payload.bin"
-          className={fieldClass}
         />
       )}
     </div>

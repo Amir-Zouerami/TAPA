@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
+import { FieldLabel } from '@/shared/ui/Field';
+import { toneText } from '@/shared/ui/toneStyles';
 import { errorMessage } from '@/shared/lib/errors';
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import type { ExecutionResult } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import {
@@ -10,7 +13,6 @@ import {
   buildExampleSnapshot,
 } from '@/shared/lib/exampleSnapshot';
 
-import { toneText } from './styles';
 import { statusTone } from './statusTone';
 import { useExamplePromptStore } from './examplePromptStore';
 
@@ -71,8 +73,12 @@ function SaveExampleForm({
   const request = result.wireAudit;
 
   return (
-    <ModalDialog label="Save example" onClose={close} className="max-w-md">
-      <div className="flex flex-col gap-5 p-6">
+    <DialogFrame
+      label="Save example"
+      onClose={close}
+      className="max-w-md"
+      bodyClassName="flex flex-col gap-5 p-6"
+    >
         <div>
           <h2 className="text-[18px] font-extrabold tracking-tight text-ink">
             Save example
@@ -83,9 +89,9 @@ function SaveExampleForm({
           </p>
         </div>
 
-        <label className="flex flex-col gap-1.5">
+        <FieldLabel variant="stack">
           <span className="text-[12.5px] font-semibold text-muted">Name</span>
-          <input
+          <Input
             type="text"
             autoFocus
             value={name}
@@ -101,14 +107,13 @@ function SaveExampleForm({
                 void save();
               }
             }}
-            className="h-9 rounded-lg border border-transparent bg-sunken px-3 text-[13.5px] text-ink outline-none focus:border-accent/60"
           />
           {duplicate && (
             <span className="text-[12px] text-warn-ink">
               An example with this name already exists for this request.
             </span>
           )}
-        </label>
+        </FieldLabel>
 
         <div className="rounded-lg bg-sunken px-3.5 py-3 text-[12.5px] text-muted">
           <div className="flex items-center gap-2">
@@ -131,21 +136,17 @@ function SaveExampleForm({
         </div>
 
         <div className="flex justify-end gap-2.5">
-          <button type="button" onClick={close} className={btn.secondary}>
-            Cancel
-          </button>
-          <button
-            type="button"
+          <Button onClick={close}>Cancel</Button>
+          <Button
             disabled={busy || name.trim() === ''}
             onClick={() => {
               void save();
             }}
-            className={btn.primary}
+            variant="primary"
           >
             Save example
-          </button>
+          </Button>
         </div>
-      </div>
-    </ModalDialog>
+    </DialogFrame>
   );
 }

@@ -1,11 +1,10 @@
-import { chip } from '@/shared/ui/buttonStyles';
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { Chip, Button } from '@/shared/ui/Button';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import { CodeHighlight } from '@/shared/ui/CodeHighlight';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { CODEGEN_TARGETS } from './constants';
-import { buttonPrimary, buttonSecondary } from './styles';
 
 interface CodegenDialogProps {
   target: string;
@@ -38,62 +37,58 @@ export function CodegenDialog({
   };
 
   return (
-    <ModalDialog
+    <DialogFrame
       label="Generate Request Code"
       onClose={onClose}
       className="max-w-2xl"
-    >
-      <div className="flex max-h-[80vh] flex-col">
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+      bodyClassName="flex-1 overflow-auto p-4"
+      footerClassName="flex justify-end border-t border-line px-4 py-2.5"
+      header={
+        <>
           <span className="text-sm font-semibold text-ink">
             Generate Request Code
           </span>
-          <button type="button" onClick={onClose} className={buttonSecondary}>
+          <Button onClick={onClose} size="sm">
             Close
-          </button>
-        </div>
-
+          </Button>
+        </>
+      }
+      subheader={
         <div
           role="group"
           aria-label="Code target"
           className="flex flex-wrap gap-1 border-b border-line px-4 py-2"
         >
           {CODEGEN_TARGETS.map((t) => (
-            <button
+            <Chip
               key={t.id}
-              type="button"
-              aria-pressed={target === t.id}
               onClick={() => {
                 onSelectTarget(t.id);
               }}
-              className={chip(target === t.id)}
+              pressed={target === t.id}
             >
               {t.label}
-            </button>
+            </Chip>
           ))}
         </div>
-
-        <div className="flex-1 overflow-auto p-4">
-          <CodeHighlight
-            code={snippet}
-            lang={lang}
-            theme={theme}
-            fontSize={fontSize}
-          />
-        </div>
-
-        <div className="flex justify-end border-t border-line px-4 py-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              void handleCopy();
-            }}
-            className={buttonPrimary}
-          >
-            Copy Snippet
-          </button>
-        </div>
-      </div>
-    </ModalDialog>
+      }
+      footer={
+        <Button
+          onClick={() => {
+            void handleCopy();
+          }}
+          variant="primary"
+        >
+          Copy Snippet
+        </Button>
+      }
+    >
+      <CodeHighlight
+        code={snippet}
+        lang={lang}
+        theme={theme}
+        fontSize={fontSize}
+      />
+    </DialogFrame>
   );
 }

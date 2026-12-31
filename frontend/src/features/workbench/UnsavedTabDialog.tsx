@@ -1,7 +1,6 @@
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { Button } from '@/shared/ui/Button';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
-
-import { buttonDanger, buttonSecondary } from './styles';
 
 /** Confirms closing a tab that has unsaved edits. */
 export function UnsavedTabDialog() {
@@ -15,37 +14,26 @@ export function UnsavedTabDialog() {
   if (!pendingId || tabName === undefined) return null;
 
   return (
-    <ModalDialog
+    <DialogFrame
       label="Unsaved Tab Changes"
       onClose={cancelCloseTab}
       className="max-w-sm"
+      bodyClassName="p-4"
     >
-      <div className="p-4">
-        <h3 className="text-sm font-semibold text-ink">
-          Unsaved changes in &ldquo;{tabName}&rdquo;
-        </h3>
-        <p className="mt-1.5 text-xs text-subtle">
-          Close this tab and discard your unsaved edits, or keep editing to
-          save?
-        </p>
+      <h3 className="text-sm font-semibold text-ink">
+        Unsaved changes in &ldquo;{tabName}&rdquo;
+      </h3>
+      <p className="mt-1.5 text-xs text-subtle">
+        Close this tab and discard your unsaved edits, or keep editing to
+        save?
+      </p>
 
-        <div className="mt-4 flex justify-end gap-2 text-xs">
-          <button
-            type="button"
-            onClick={cancelCloseTab}
-            className={buttonSecondary}
-          >
-            Keep Open
-          </button>
-          <button
-            type="button"
-            onClick={confirmCloseTab}
-            className={buttonDanger}
-          >
-            Discard &amp; Close
-          </button>
-        </div>
+      <div className="mt-4 flex justify-end gap-2">
+        <Button onClick={cancelCloseTab}>Keep Open</Button>
+        <Button onClick={confirmCloseTab} variant="danger">
+          Discard &amp; Close
+        </Button>
       </div>
-    </ModalDialog>
+    </DialogFrame>
   );
 }

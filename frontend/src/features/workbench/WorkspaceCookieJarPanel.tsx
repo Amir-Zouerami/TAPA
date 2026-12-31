@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Trash2, RefreshCw } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
 import { errorMessage } from '@/shared/lib/errors';
+import { EmptyState } from '@/shared/ui/EmptyState';
+import { Button, ActionButton } from '@/shared/ui/Button';
 import type { WorkspaceCookie } from '@/shared/types/domain';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
-
-import { focusRing, buttonSecondary } from './styles';
 
 /**
  * Displays and manages the persistent in-session HTTP cookie jar shared
@@ -84,37 +84,40 @@ export function WorkspaceCookieJarPanel() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
+          <Button
+            disabled={loading}
+            leadingIcon={
+              <RefreshCw
+                className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`}
+              />
+            }
             onClick={() => {
               setRefreshTick((n) => n + 1);
             }}
-            disabled={loading}
-            className={buttonSecondary}
+            size="sm"
           >
-            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
+          </Button>
 
           {cookies.length > 0 && (
-            <button
-              type="button"
+            <Button
+              leadingIcon={<Trash2 className="h-3 w-3" />}
               onClick={() => {
                 void handleClear();
               }}
-              className={btn.dangerSm}
+              size="sm"
+              variant="danger"
             >
-              <Trash2 className="h-3 w-3" />
               Clear Jar
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {cookies.length === 0 ? (
-        <div className="py-2 text-[11px] text-subtle">
+        <EmptyState variant="caption">
           No session cookies captured yet.
-        </div>
+        </EmptyState>
       ) : (
         <div className="max-h-48 overflow-auto rounded border border-line">
           <table className="w-full min-w-[480px] text-left font-mono text-[11px]">
@@ -148,8 +151,7 @@ export function WorkspaceCookieJarPanel() {
                       .join(', ') || '—'}
                   </td>
                   <td className="px-2 py-1 text-right">
-                    <button
-                      type="button"
+                    <ActionButton
                       onClick={() => {
                         void handleDelete(c);
                       }}
@@ -158,7 +160,7 @@ export function WorkspaceCookieJarPanel() {
                       className={`rounded p-0.5 text-subtle hover:bg-sunken hover:text-danger-ink ${focusRing}`}
                     >
                       <Trash2 className="h-3 w-3" />
-                    </button>
+                    </ActionButton>
                   </td>
                 </tr>
               ))}

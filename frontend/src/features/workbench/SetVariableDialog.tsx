@@ -1,8 +1,12 @@
 import { useState } from 'react';
 
 import { newId } from '@/shared/lib/ids';
+import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
+import { FieldLabel } from '@/shared/ui/Field';
+import { Checkbox } from '@/shared/ui/Checkbox';
 import { errorMessage } from '@/shared/lib/errors';
-import { ModalDialog } from '@/shared/ui/ModalDialog';
+import { DialogFrame } from '@/shared/ui/DialogFrame';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -108,12 +112,12 @@ export function SetVariableDialog({
   const preview = value.length > 300 ? `${value.slice(0, 300)}…` : value;
 
   return (
-    <ModalDialog
+    <DialogFrame
       label="Set as environment variable"
       onClose={onClose}
       className="max-w-md"
+      bodyClassName="flex flex-col gap-5 p-6"
     >
-      <div className="flex flex-col gap-5 p-6">
         <div>
           <h2 className="text-[18px] font-extrabold tracking-tight text-ink">
             Set as environment variable
@@ -131,11 +135,12 @@ export function SetVariableDialog({
           </p>
         ) : (
           <>
-            <label className="flex flex-col gap-1.5">
+            <FieldLabel variant="stack">
               <span className="text-[12.5px] font-semibold text-muted">
                 Variable name
               </span>
-              <input
+              <Input
+                mono
                 type="text"
                 autoFocus
                 value={name}
@@ -149,7 +154,6 @@ export function SetVariableDialog({
                     void save();
                   }
                 }}
-                className="h-9 rounded-lg border border-transparent bg-sunken px-3 font-mono text-[13px] text-ink outline-none focus:border-accent/60"
               />
               {name.trim() !== '' && !nameOk && (
                 <span className="text-[12px] text-danger-ink">
@@ -157,7 +161,7 @@ export function SetVariableDialog({
                   or “_”.
                 </span>
               )}
-            </label>
+            </FieldLabel>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-[12.5px] font-semibold text-muted">
@@ -189,40 +193,33 @@ export function SetVariableDialog({
               </pre>
             </div>
 
-            <label className="flex items-center gap-2.5 text-[13px] text-ink">
-              <input
-                type="checkbox"
+            <FieldLabel
+              variant="raw"
+              className="flex items-center gap-2.5 text-[13px] text-ink"
+            >
+              <Checkbox
                 checked={secret}
                 onChange={(e) => {
                   setSecret(e.target.checked);
                 }}
-                className="accent-accent"
               />
               Keep the value secret (stored in the keychain)
-            </label>
+            </FieldLabel>
           </>
         )}
 
         <div className="flex justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-9 rounded-[9px] border border-line-strong px-4 text-[13px] font-bold text-ink hover:bg-sunken"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
             disabled={!env || !nameOk || busy}
             onClick={() => {
               void save();
             }}
-            className="h-9 rounded-[9px] bg-[linear-gradient(135deg,var(--cl-send-a),var(--cl-send-b))] px-4 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-50"
+            variant="primary"
           >
             Set variable
-          </button>
+          </Button>
         </div>
-      </div>
-    </ModalDialog>
+    </DialogFrame>
   );
 }

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 
+import { Button } from '@/shared/ui/Button';
 import { TappyMascot } from '@/shared/ui/TappyMascot';
 import { useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
-import { buttonPrimary } from './styles';
 import { useCodegen } from './useCodegen';
 import { RequestUrlBar } from './RequestUrlBar';
 import { CodegenDialog } from './CodegenDialog';
@@ -50,15 +50,14 @@ export function WorkbenchView() {
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-[13px] text-muted">
           <TappyMascot className="h-24 w-24 opacity-90" />
           <p>No request tab open.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               createBlankTab();
             }}
-            className={buttonPrimary}
+            variant="primary"
           >
             New Request
-          </button>
+          </Button>
         </div>
       ) : (
         <>

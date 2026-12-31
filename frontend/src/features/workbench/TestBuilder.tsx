@@ -1,7 +1,10 @@
 import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
 import { Switch } from '@/shared/ui/Switch';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { Button, ActionButton } from '@/shared/ui/Button';
 import type { ResponseField } from '@/shared/lib/responseSchema';
 import {
   newTest,
@@ -16,7 +19,6 @@ import {
   type TestOperator,
 } from '@/shared/lib/testBuilder';
 
-import { fieldClass, buttonSecondary } from './styles';
 import { ValueInput, FieldPathInput } from './TestBuilderInputs';
 
 type TargetKind = TestTarget['kind'];
@@ -100,9 +102,9 @@ export function TestBuilder({ tests, onChange, fields }: TestBuilderProps) {
   return (
     <div className="flex flex-col gap-3">
       {tests.length === 0 && (
-        <p className="text-[12.5px] text-muted">
+        <EmptyState variant="prose">
           No tests yet. Add one below, or start from a common check.
-        </p>
+        </EmptyState>
       )}
 
       <ul className="flex flex-col divide-y divide-line">
@@ -127,28 +129,26 @@ export function TestBuilder({ tests, onChange, fields }: TestBuilderProps) {
       </ul>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className={buttonSecondary}
+        <Button
+          leadingIcon={<Plus className="h-3.5 w-3.5" />}
           onClick={() => {
             onChange([...tests, newTest()]);
           }}
+          size="sm"
         >
-          <Plus className="h-3.5 w-3.5" />
           Add test
-        </button>
+        </Button>
 
         {QUICK_TESTS.map((q) => (
-          <button
+          <ActionButton
             key={q.label}
-            type="button"
             className="rounded-full bg-sunken px-2.5 py-1 text-[11.5px] font-semibold text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
             onClick={() => {
               onChange([...tests, q.make()]);
             }}
           >
             + {q.label}
-          </button>
+          </ActionButton>
         ))}
       </div>
     </div>
@@ -195,7 +195,8 @@ function TestRow({ test, fields, canUp, canDown, onEdit, onMove, onDelete }: Tes
           }}
         />
 
-        <input
+        <Input
+          variant="workbench"
           type="text"
           aria-label="Test name"
           value={test.name}
@@ -203,11 +204,10 @@ function TestRow({ test, fields, canUp, canDown, onEdit, onMove, onDelete }: Tes
           onChange={(e) => {
             onEdit((t) => ({ ...t, name: e.target.value }));
           }}
-          className={`${fieldClass} min-w-0 flex-1 !font-sans text-[13px] font-semibold`}
+          className="min-w-0 flex-1 !font-sans text-[13px] font-semibold"
         />
 
-        <button
-          type="button"
+        <ActionButton
           aria-label="Move test up"
           disabled={!canUp}
           onClick={() => {
@@ -216,9 +216,8 @@ function TestRow({ test, fields, canUp, canDown, onEdit, onMove, onDelete }: Tes
           className="rounded p-1 text-muted hover:text-ink disabled:opacity-30"
         >
           <ArrowUp className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
+        </ActionButton>
+        <ActionButton
           aria-label="Move test down"
           disabled={!canDown}
           onClick={() => {
@@ -227,15 +226,14 @@ function TestRow({ test, fields, canUp, canDown, onEdit, onMove, onDelete }: Tes
           className="rounded p-1 text-muted hover:text-ink disabled:opacity-30"
         >
           <ArrowDown className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
+        </ActionButton>
+        <ActionButton
           aria-label={`Delete test ${label}`}
           onClick={onDelete}
           className="rounded p-1 text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
           <Trash2 className="h-3.5 w-3.5" />
-        </button>
+        </ActionButton>
       </div>
 
       <div className="flex flex-wrap items-start gap-2 pl-11">
@@ -248,7 +246,8 @@ function TestRow({ test, fields, canUp, canDown, onEdit, onMove, onDelete }: Tes
         />
 
         {test.target.kind === 'header' && (
-          <input
+          <Input
+            variant="workbench"
             type="text"
             aria-label="Header name"
             aria-invalid={test.target.name.trim() === ''}
@@ -257,7 +256,7 @@ function TestRow({ test, fields, canUp, canDown, onEdit, onMove, onDelete }: Tes
             onChange={(e) => {
               onEdit((t) => ({ ...t, target: { kind: 'header', name: e.target.value } }));
             }}
-            className={`${fieldClass} w-44 text-[12.5px]`}
+            className="w-44 text-[12.5px]"
           />
         )}
 

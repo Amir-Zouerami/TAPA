@@ -1,8 +1,8 @@
+import { Banner } from '@/shared/ui/Banner';
 import { TappyMascot } from '@/shared/ui/TappyMascot';
 import type { ExecutionResult } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
-import { toneBox } from './styles';
 import { TestsTab } from './TestsTab';
 import { ExamplesTab } from './ExamplesTab';
 import { WaterfallTab } from './WaterfallTab';
@@ -58,10 +58,7 @@ export function ResponseInspector({
 
   if (error && !executing) {
     return (
-      <div
-        role="alert"
-        className={`m-4 rounded-lg border p-4 text-xs ${toneBox.danger}`}
-      >
+      <Banner tone="danger" density="panel" role="alert" className="m-4">
         <div className="flex items-start gap-3">
           <TappyMascot mood="error" className="h-12 w-12 shrink-0" />
           <div>
@@ -69,7 +66,7 @@ export function ResponseInspector({
             <div className="mt-1 font-mono">{error}</div>
           </div>
         </div>
-      </div>
+      </Banner>
     );
   }
 

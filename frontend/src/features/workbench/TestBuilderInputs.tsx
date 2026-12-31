@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 
+import { Input } from '@/shared/ui/Input';
+import { Textarea } from '@/shared/ui/Textarea';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import type { ResponseField } from '@/shared/lib/responseSchema';
 import {
@@ -8,7 +10,6 @@ import {
   type BuilderTest,
 } from '@/shared/lib/testBuilder';
 
-import { fieldClass } from './styles';
 
 export function ValueInput({
   test,
@@ -37,7 +38,8 @@ export function ValueInput({
 
   if (test.operator === 'matchesSchema') {
     return (
-      <textarea
+      <Textarea
+        variant="workbench"
         aria-label="JSON Schema"
         value={test.value}
         rows={4}
@@ -45,7 +47,7 @@ export function ValueInput({
         onChange={(e) => {
           onEdit((t) => ({ ...t, value: e.target.value }));
         }}
-        className={`${fieldClass} min-w-64 flex-1 text-[12px]`}
+        className="min-w-64 flex-1 text-[12px]"
       />
     );
   }
@@ -58,7 +60,8 @@ export function ValueInput({
         : 'value';
 
   return (
-    <input
+    <Input
+      variant="workbench"
       type="text"
       aria-label="Value"
       aria-invalid={validateTest(test) !== null}
@@ -68,7 +71,7 @@ export function ValueInput({
       onChange={(e) => {
         onEdit((t) => ({ ...t, value: e.target.value }));
       }}
-      className={`${fieldClass} w-48 text-[12.5px]`}
+      className="w-48 text-[12.5px]"
     />
   );
 }
@@ -107,7 +110,8 @@ export function FieldPathInput({
 
   return (
     <div className="relative">
-      <input
+      <Input
+        variant="workbench"
         type="text"
         role="combobox"
         aria-label="Body field"
@@ -150,7 +154,7 @@ export function FieldPathInput({
             setOpen(false);
           }
         }}
-        className={`${fieldClass} w-56 text-[12.5px]`}
+        className="w-56 text-[12.5px]"
       />
 
       {showMenu && (

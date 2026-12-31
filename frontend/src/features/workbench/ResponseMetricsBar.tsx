@@ -1,5 +1,6 @@
 import { Download, BookmarkPlus } from 'lucide-react';
 
+import { Button } from '@/shared/ui/Button';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { errorMessage } from '@/shared/lib/errors';
 import type { ExecutionResult } from '@/shared/types/domain';
@@ -10,9 +11,6 @@ import { statusTone } from './statusTone';
 import { useExamplesActions } from './useExamplesActions';
 
 const LABEL = 'text-[10.5px] font-bold tracking-[0.07em] text-muted uppercase';
-
-const ACTION =
-  'inline-flex h-[30px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-semibold text-muted transition-colors hover:bg-sunken hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent disabled:hover:text-muted';
 
 /** A placeholder the height of a metric value. */
 function MetricSkeleton({ width }: { width: string }) {
@@ -131,31 +129,31 @@ export function ResponseMetricsBar({
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
+        <Button
           disabled={loading || !result}
+          leadingIcon={<Download className="h-3.5 w-3.5" />}
           onClick={() => {
             void saveToFile();
           }}
-          className={ACTION}
+          size="sm"
           title="Save the complete response body to a file"
+          variant="ghost"
         >
-          <Download className="h-3.5 w-3.5" />
           Save to file
-        </button>
+        </Button>
 
-        <button
-          type="button"
-          disabled={busy || loading || !result}
+        <Button
           aria-busy={busy}
+          disabled={busy || loading || !result}
+          leadingIcon={<BookmarkPlus className="h-3.5 w-3.5" />}
           onClick={() => {
             if (result) saveExample(result);
           }}
-          className={ACTION}
+          size="sm"
+          variant="ghost"
         >
-          <BookmarkPlus className="h-3.5 w-3.5" />
           Save example
-        </button>
+        </Button>
       </div>
     </div>
   );

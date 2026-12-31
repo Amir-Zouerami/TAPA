@@ -1,6 +1,5 @@
+import { FIELD_HEADING_CLASS } from '@/shared/ui/Field';
 import type { KeyValue, ExecutionResult } from '@/shared/types/domain';
-
-import { sectionHeading } from './styles';
 
 function PairTable({ rows, keyLabel }: { rows: KeyValue[]; keyLabel: string }) {
   return (
@@ -30,7 +29,7 @@ export function ResponseHeadersTab({ result }: { result: ExecutionResult }) {
   return (
     <div className="flex flex-col gap-5 p-3">
       <div>
-        <h4 className={sectionHeading}>
+        <h4 className={FIELD_HEADING_CLASS}>
           Response Headers ({result.headers.length})
         </h4>
         <PairTable rows={result.headers} keyLabel="Header" />
@@ -38,7 +37,7 @@ export function ResponseHeadersTab({ result }: { result: ExecutionResult }) {
 
       {result.cookies.length > 0 && (
         <div>
-          <h4 className={sectionHeading}>
+          <h4 className={FIELD_HEADING_CLASS}>
             Response Cookies ({result.cookies.length})
           </h4>
           <PairTable rows={result.cookies} keyLabel="Name" />

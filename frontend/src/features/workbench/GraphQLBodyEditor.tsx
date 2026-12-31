@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
 import { errorMessage } from '@/shared/lib/errors';
+import { Button, ActionButton } from '@/shared/ui/Button';
 import { LazyCodeEditor } from '@/shared/ui/LazyCodeEditor';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import type { HttpRequest, GraphQLSchemaSummary } from '@/shared/types/domain';
 
 import { buildOperationStub } from './graphqlSnippet';
-import { focusRing, buttonSecondary } from './styles';
 
 interface GraphQLBodyEditorProps {
   request: HttpRequest;
@@ -77,17 +78,15 @@ export function GraphQLBodyEditor({
     <div className="flex flex-1 flex-col gap-2">
       <div className="flex items-center justify-between gap-2 text-[11px]">
         <span className="text-subtle">GraphQL Query &amp; Variables</span>
-        <button
-          type="button"
-          disabled={introspecting}
-          aria-busy={introspecting}
+        <Button
+          loading={introspecting}
           onClick={() => {
             void handleIntrospect();
           }}
-          className={buttonSecondary}
+          size="sm"
         >
           {introspecting ? 'Introspecting...' : 'Introspect Schema'}
-        </button>
+        </Button>
       </div>
 
       {schema && (
@@ -97,15 +96,14 @@ export function GraphQLBodyEditor({
               Schema ({schema.queryType || 'Query'}
               {schema.mutationType ? ` / ${schema.mutationType}` : ''})
             </span>
-            <button
-              type="button"
+            <ActionButton
               onClick={() => {
                 setSchemaState(null);
               }}
               className={`text-subtle hover:text-ink ${focusRing}`}
             >
               Hide
-            </button>
+            </ActionButton>
           </div>
 
           <div className="flex flex-wrap gap-1 font-mono">
@@ -116,9 +114,8 @@ export function GraphQLBodyEditor({
               )
               .flatMap((t) =>
                 t.fields.map((f) => (
-                  <button
+                  <ActionButton
                     key={`${t.name}.${f.name}`}
-                    type="button"
                     onClick={() => {
                       const operation =
                         t.name === schema.mutationType ? 'mutation' : 'query';
@@ -129,7 +126,7 @@ export function GraphQLBodyEditor({
                     title={`${f.name}(${f.args.join(', ')}): ${f.typeName}`}
                   >
                     {f.name}: {f.typeName}
-                  </button>
+                  </ActionButton>
                 )),
               )}
           </div>

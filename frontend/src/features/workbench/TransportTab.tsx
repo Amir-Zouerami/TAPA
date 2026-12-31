@@ -1,9 +1,10 @@
+import { FieldLabel } from '@/shared/ui/Field';
 import { SwitchRow } from '@/shared/ui/Switch';
 import { NumberInput } from '@/shared/ui/NumberInput';
 import type { HttpRequest } from '@/shared/types/domain';
+import { Input, inputClassName } from '@/shared/ui/Input';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
-import { fieldClass } from './styles';
 import { MAX_REDIRECTS, MAX_TIMEOUT_MS, MIN_TIMEOUT_MS } from './constants';
 
 type ToggleKey =
@@ -22,7 +23,7 @@ export function TransportTab({ request }: { request: HttpRequest }) {
 
   return (
     <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
-      <label className="flex flex-col gap-1">
+      <FieldLabel variant="stackTight">
         <span className="text-muted">Timeout (ms)</span>
         <NumberInput
           label="Timeout (ms)"
@@ -32,11 +33,11 @@ export function TransportTab({ request }: { request: HttpRequest }) {
           onCommit={(timeoutMs) => {
             updateActiveRequest((prev) => ({ ...prev, timeoutMs }));
           }}
-          className={fieldClass}
+          className={inputClassName('workbench')}
         />
-      </label>
+      </FieldLabel>
 
-      <label className="flex flex-col gap-1">
+      <FieldLabel variant="stackTight">
         <span className="text-muted">Max Redirects</span>
         <NumberInput
           label="Max Redirects"
@@ -46,9 +47,9 @@ export function TransportTab({ request }: { request: HttpRequest }) {
           onCommit={(maxRedirects) => {
             updateActiveRequest((prev) => ({ ...prev, maxRedirects }));
           }}
-          className={fieldClass}
+          className={inputClassName('workbench')}
         />
-      </label>
+      </FieldLabel>
 
       <div className="sm:col-span-2">
         {TOGGLES.map(({ key, label }) => (
@@ -63,9 +64,10 @@ export function TransportTab({ request }: { request: HttpRequest }) {
         ))}
       </div>
 
-      <label className="flex flex-col gap-1 sm:col-span-2">
+      <FieldLabel variant="stackTight" className="sm:col-span-2">
         <span className="text-muted">Proxy URL Override</span>
-        <input
+        <Input
+          variant="workbench"
           type="text"
           value={request.proxyUrl ?? ''}
           onChange={(e) => {
@@ -75,9 +77,8 @@ export function TransportTab({ request }: { request: HttpRequest }) {
             }));
           }}
           placeholder="http://127.0.0.1:8888"
-          className={fieldClass}
         />
-      </label>
+      </FieldLabel>
     </div>
   );
 }

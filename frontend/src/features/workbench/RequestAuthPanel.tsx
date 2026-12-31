@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { KeyRound } from 'lucide-react';
 
-import { btn } from '@/shared/ui/buttonStyles';
+import { Button } from '@/shared/ui/Button';
+import { toneText } from '@/shared/ui/toneStyles';
 import { errorMessage } from '@/shared/lib/errors';
 import { SecretInput } from '@/shared/ui/SecretInput';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { Input, inputClassName } from '@/shared/ui/Input';
 import type { AuthType, AuthConfig } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
-
-import { toneText, fieldClass } from './styles';
 
 interface RequestAuthPanelProps {
   auth: AuthConfig;
@@ -65,7 +65,8 @@ export function RequestAuthPanel({
     extra = '',
     fallback = '',
   ) => (
-    <input
+    <Input
+      variant="workbench"
       type="text"
       value={auth[key] ?? fallback}
       onChange={(e) => {
@@ -73,7 +74,7 @@ export function RequestAuthPanel({
       }}
       aria-label={placeholder}
       placeholder={placeholder}
-      className={`${fieldClass} ${extra}`}
+      className={extra}
     />
   );
 
@@ -86,7 +87,7 @@ export function RequestAuthPanel({
       ariaLabel={placeholder}
       placeholder={placeholder}
       className={extra}
-      inputClassName={fieldClass}
+      inputClassName={inputClassName('workbench')}
     />
   );
 
@@ -212,7 +213,8 @@ export function RequestAuthPanel({
           </div>
 
           <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-line/60 pt-2">
-            <input
+            <Input
+              variant="workbench"
               type="url"
               value={auth.oauth2AuthUrl ?? ''}
               onChange={(e) => {
@@ -220,22 +222,19 @@ export function RequestAuthPanel({
               }}
               aria-label="Authorization URL for PKCE"
               placeholder="Authorization URL (https://.../oauth/authorize) for PKCE"
-              className={`min-w-[220px] flex-1 ${fieldClass}`}
+              className="min-w-[220px] flex-1"
             />
-            <button
-              type="button"
-              disabled={pkceBusy}
-              aria-busy={pkceBusy}
+            <Button
+              leadingIcon={<KeyRound className={`h-3.5 w-3.5 ${toneText.warn}`} />}
+              loading={pkceBusy}
               onClick={() => {
                 void handleStartPkce();
               }}
-              className={btn.secondary}
             >
-              <KeyRound className={`h-3.5 w-3.5 ${toneText.warn}`} />
               {pkceBusy
                 ? 'Waiting for Browser...'
                 : 'Authorize via Browser (PKCE)'}
-            </button>
+            </Button>
           </div>
         </div>
       )}

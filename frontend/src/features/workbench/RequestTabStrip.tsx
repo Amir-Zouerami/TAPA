@@ -1,9 +1,9 @@
 import { X, Pin, Plus } from 'lucide-react';
 
+import { ActionButton } from '@/shared/ui/Button';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
-
-import { focusRing } from './styles';
 
 /**
  * Underline-style open request tabs matching Campfire Lantern 2.0: active tab
@@ -32,8 +32,7 @@ export function RequestTabStrip() {
                 : 'font-semibold text-muted hover:text-ink'
             }`}
           >
-            <button
-              type="button"
+            <ActionButton
               aria-current={isActive ? 'page' : undefined}
               onClick={() => {
                 selectTab(tab.id);
@@ -50,16 +49,16 @@ export function RequestTabStrip() {
                   aria-label="Unsaved changes"
                 />
               )}
-            </button>
+            </ActionButton>
 
-            <button
-              type="button"
+            <ActionButton
               onClick={() => {
                 togglePinTab(tab.id);
               }}
+              preset="tabIcon"
               aria-pressed={tab.pinned}
               aria-label={tab.pinned ? 'Unpin tab' : 'Pin tab'}
-              className={`inline-grid h-[18px] w-[18px] place-items-center rounded-[5px] ${focusRing} ${
+              className={`${focusRing} ${
                 tab.pinned
                   ? 'text-accent'
                   : 'text-muted opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-sunken hover:text-ink focus-visible:opacity-100'
@@ -67,16 +66,16 @@ export function RequestTabStrip() {
               title={tab.pinned ? 'Unpin Tab' : 'Pin Tab'}
             >
               <Pin className="h-3 w-3" />
-            </button>
+            </ActionButton>
 
             {!tab.pinned && (
-              <button
-                type="button"
+              <ActionButton
                 onClick={() => {
                   requestCloseTab(tab.id);
                 }}
+                preset="tabIcon"
                 aria-label={`Close tab ${tab.request.name}`}
-                className={`inline-grid h-[18px] w-[18px] place-items-center rounded-[5px] text-muted transition-opacity hover:bg-sunken hover:text-ink ${focusRing} ${
+                className={`text-muted transition-opacity hover:bg-sunken hover:text-ink ${focusRing} ${
                   isActive
                     ? 'opacity-100'
                     : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100'
@@ -84,14 +83,13 @@ export function RequestTabStrip() {
                 title="Close Tab (Ctrl+W)"
               >
                 <X className="h-3 w-3" />
-              </button>
+              </ActionButton>
             )}
           </div>
         );
       })}
 
-      <button
-        type="button"
+      <ActionButton
         onClick={() => {
           createBlankTab();
         }}
@@ -100,7 +98,7 @@ export function RequestTabStrip() {
         title="New Request (Ctrl+N)"
       >
         <Plus className="h-4 w-4" />
-      </button>
+      </ActionButton>
     </div>
   );
 }

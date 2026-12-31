@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
+import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
+import { toneText } from '@/shared/ui/toneStyles';
 import { errorMessage } from '@/shared/lib/errors';
 import type { SchematicaNote } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
-
-import { toneText, fieldClass, buttonPrimary, buttonSecondary } from './styles';
 
 interface SchematicaNotesProps {
   collectionId: string;
@@ -57,15 +58,14 @@ export function SchematicaNotes({
         <span className="font-semibold text-ink">
           Schematica Endpoint Notes
         </span>
-        <button
-          type="button"
+        <Button
           onClick={() => {
             void handleLoad();
           }}
-          className={buttonSecondary}
+          size="sm"
         >
           Refresh Notes
-        </button>
+        </Button>
       </div>
 
       {notes?.map((n) => (
@@ -81,7 +81,7 @@ export function SchematicaNotes({
       ))}
 
       <div className="flex gap-2">
-        <input
+        <Input
           type="text"
           value={input}
           onChange={(e) => {
@@ -89,17 +89,16 @@ export function SchematicaNotes({
           }}
           aria-label="Schematica note"
           placeholder="Add markdown note (@mention) to Schematica..."
-          className={`flex-1 ${fieldClass}`}
+          className="flex-1"
         />
-        <button
-          type="button"
+        <Button
           onClick={() => {
             void handlePost();
           }}
-          className={buttonPrimary}
+          variant="primary"
         >
           Post
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,12 +1,16 @@
 import { Copy, Filter, Search } from 'lucide-react';
 
-import { chip } from '@/shared/ui/buttonStyles';
+import { Input } from '@/shared/ui/Input';
+import { Banner } from '@/shared/ui/Banner';
+import { toneText } from '@/shared/ui/toneStyles';
 import type { TapaCodeLang } from '@/shared/lib/shiki';
 import { JsonTreeView } from '@/shared/ui/JsonTreeView';
 import { CodeHighlight } from '@/shared/ui/CodeHighlight';
 import { JsonVisualizer } from '@/shared/ui/JsonVisualizer';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import type { ExecutionResult } from '@/shared/types/domain';
+import { Chip, Button, ActionButton } from '@/shared/ui/Button';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { useJqFilter } from './useJqFilter';
@@ -16,7 +20,6 @@ import { INLINE_BODY_LIMIT_LABEL } from './constants';
 import { ResponsePanelLoading } from './ResponseLoading';
 import { VirtualizedRawText } from './VirtualizedRawText';
 import { useResponseContextMenu } from './useResponseContextMenu';
-import { toneBox, toneText, focusRing, buttonSecondary } from './styles';
 import {
   useInspectorUi,
   useInspectorTabUi,
@@ -88,36 +91,36 @@ export function ResponseBodyView({
       <div className="flex items-center justify-end gap-1 border-b border-line px-3 py-1">
         <div role="group" aria-label="Body view" className="flex gap-1">
           {BODY_MODES.map((mode) => (
-            <button
+            <Chip
               key={mode}
-              type="button"
-              aria-pressed={bodyMode === mode}
+              className="capitalize"
               onClick={() => {
                 patch(tabId, { bodyMode: mode });
               }}
-              className={`${chip(bodyMode === mode)} capitalize`}
+              pressed={bodyMode === mode}
             >
               {mode}
-            </button>
+            </Chip>
           ))}
         </div>
 
-        <button
-          type="button"
+        <Button
+          className="ml-1"
+          leadingIcon={<Copy className="h-3 w-3" />}
           onClick={() => {
             void handleCopy();
           }}
-          className={`ml-1 ${buttonSecondary}`}
+          size="sm"
           title="Copy Response Body"
         >
-          <Copy className="h-3 w-3" />
           Copy
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center gap-2 border-b border-line bg-canvas px-3 py-1.5">
         <Filter className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
-        <input
+        <Input
+          variant="bare"
           type="text"
           value={jq.expr}
           onChange={(e) => {
@@ -130,29 +133,27 @@ export function ResponseBodyView({
           placeholder="jq filter (e.g. .items[0].name), press Enter"
           className={`flex-1 rounded bg-transparent font-mono text-xs text-ink outline-none ${focusRing}`}
         />
-        <button
-          type="button"
+        <Button
+          leadingIcon={<Search className="h-3 w-3" />}
           onClick={() => {
             void jq.run();
           }}
-          className={buttonSecondary}
+          size="sm"
           title={
             result.bodyTruncated
               ? 'Runs against the complete response body held by the app'
               : undefined
           }
         >
-          <Search className="h-3 w-3" />
           Filter
-        </button>
+        </Button>
         {jq.filteredBody !== null && (
-          <button
-            type="button"
+          <ActionButton
             onClick={jq.reset}
             className={`text-[11px] hover:underline ${toneText.warn} ${focusRing}`}
           >
             Reset
-          </button>
+          </ActionButton>
         )}
         {jq.error && (
           <span role="alert" className={`text-[11px] ${toneText.danger}`}>
@@ -171,14 +172,16 @@ export function ResponseBodyView({
           }
         >
           {result.bodyTruncated && (
-            <div
-              className={`mb-2 shrink-0 rounded border px-3 py-1.5 text-xs ${toneBox.warn}`}
+            <Banner
+              tone="warn"
+              density="compactLg"
+              className="mb-2 shrink-0"
             >
               Large payload ({(result.sizeBytes / 1024 / 1024).toFixed(2)} MB):
               only the first {INLINE_BODY_LIMIT_LABEL} is shown. The jq filter
               runs on the complete body. If it reports the body is no longer
               cached, send the request again.
-            </div>
+            </Banner>
           )}
 
           {!showBody && <ResponsePanelLoading />}

@@ -1,6 +1,5 @@
 import { apiGroupsFor } from '@/shared/lib/scriptApiDocs';
-
-import { focusRing } from './styles';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 
 /** Collapsible cheat sheet for the script API available to the given kind of script. */
 export function ScriptApiReference({ kind }: { kind: 'pre' | 'test' }) {

@@ -1,4 +1,4 @@
-import type { Tone } from './styles';
+import type { Tone } from '@/shared/ui/toneStyles';
 
 /**
  * Maps an HTTP status code to a display tone. Code 0 means the transport

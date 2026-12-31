@@ -1,9 +1,10 @@
 import { Filter, Search } from 'lucide-react';
 
-import { chip } from '@/shared/ui/buttonStyles';
+import { Input } from '@/shared/ui/Input';
+import { Chip, Button } from '@/shared/ui/Button';
 import { TappyMascot } from '@/shared/ui/TappyMascot';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 
-import { focusRing, buttonSecondary } from './styles';
 import { useInspectorTabUi, type BodyViewMode } from './inspectorUiStore';
 
 const BODY_MODES: readonly BodyViewMode[] = [
@@ -27,28 +28,25 @@ export function ResponseBodyLoading({ tabId }: { tabId: string }) {
       <div className="flex items-center justify-end gap-1 border-b border-line px-3 py-1">
         <div className="flex gap-1">
           {BODY_MODES.map((mode) => (
-            <button
+            <Chip
               key={mode}
-              type="button"
+              className="capitalize"
               disabled
-              className={`${chip(ui.bodyMode === mode)} capitalize disabled:cursor-not-allowed disabled:opacity-45`}
+              pressed={ui.bodyMode === mode}
             >
               {mode}
-            </button>
+            </Chip>
           ))}
         </div>
-        <button
-          type="button"
-          disabled
-          className={`ml-1 ${buttonSecondary} disabled:cursor-not-allowed`}
-        >
+        <Button className="ml-1" disabled size="sm">
           Copy
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center gap-2 border-b border-line bg-canvas px-3 py-1.5 opacity-60">
         <Filter className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
-        <input
+        <Input
+          variant="bare"
           type="text"
           disabled
           readOnly
@@ -57,14 +55,13 @@ export function ResponseBodyLoading({ tabId }: { tabId: string }) {
           placeholder="jq filter (e.g. .items[0].name), press Enter"
           className={`flex-1 cursor-not-allowed rounded bg-transparent font-mono text-xs text-ink outline-none ${focusRing}`}
         />
-        <button
-          type="button"
+        <Button
           disabled
-          className={`${buttonSecondary} disabled:cursor-not-allowed`}
+          leadingIcon={<Search className="h-3 w-3" />}
+          size="sm"
         >
-          <Search className="h-3 w-3" />
           Filter
-        </button>
+        </Button>
       </div>
 
       <TappyWaiting />

@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 
+import { toneText } from '@/shared/ui/toneStyles';
+import { ActionButton } from '@/shared/ui/Button';
 import type { ResolvedVariable } from '@/shared/types/domain';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 
-import { toneText, focusRing } from './styles';
 import { REVEAL_TIMEOUT_MS } from './constants';
 
 interface VariableInspectorBarProps {
@@ -65,8 +67,7 @@ export function VariableInspectorBar({
                 </span>
                 <span className="text-subtle">({v.scope})</span>
                 {v.found && v.isSecret && (
-                  <button
-                    type="button"
+                  <ActionButton
                     onClick={() => {
                       toggle(v.name);
                     }}
@@ -75,7 +76,7 @@ export function VariableInspectorBar({
                     className={`rounded px-1 text-[10px] text-subtle hover:text-ink ${focusRing}`}
                   >
                     {shown ? 'Hide' : 'Reveal'}
-                  </button>
+                  </ActionButton>
                 )}
               </span>
             );
@@ -83,13 +84,12 @@ export function VariableInspectorBar({
         )}
       </div>
 
-      <button
-        type="button"
+      <ActionButton
         onClick={onDismiss}
         className={`text-subtle hover:text-ink ${focusRing}`}
       >
         Dismiss
-      </button>
+      </ActionButton>
     </div>
   );
 }

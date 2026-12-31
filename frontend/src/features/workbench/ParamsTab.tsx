@@ -1,9 +1,8 @@
+import { FIELD_HEADING_CLASS } from '@/shared/ui/Field';
 import type { HttpRequest } from '@/shared/types/domain';
 import { KeyValueTable } from '@/shared/ui/KeyValueTable';
 import { syncQueryParamsToUrl } from '@/shared/lib/urlParams';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
-
-import { sectionHeading } from './styles';
 
 /** Query and path parameter tables; query edits are mirrored into the URL. */
 export function ParamsTab({ request }: { request: HttpRequest }) {
@@ -12,7 +11,7 @@ export function ParamsTab({ request }: { request: HttpRequest }) {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h4 className={sectionHeading}>Query Parameters</h4>
+        <h4 className={FIELD_HEADING_CLASS}>Query Parameters</h4>
         <KeyValueTable
           rows={request.queryParams}
           onChange={(queryParams) => {
@@ -28,7 +27,7 @@ export function ParamsTab({ request }: { request: HttpRequest }) {
       </div>
 
       <div>
-        <h4 className={sectionHeading}>Path Parameters (:id / {'{id}'})</h4>
+        <h4 className={FIELD_HEADING_CLASS}>Path Parameters (:id / {'{id}'})</h4>
         <KeyValueTable
           rows={request.pathParams}
           onChange={(pathParams) => {

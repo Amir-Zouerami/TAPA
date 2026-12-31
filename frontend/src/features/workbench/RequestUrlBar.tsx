@@ -1,10 +1,15 @@
 import type { ClipboardEvent } from 'react';
 import { Play, Save, Copy, Code2, Square, BookmarkPlus } from 'lucide-react';
 
+import { Kbd } from '@/shared/ui/Kbd';
+import { Input } from '@/shared/ui/Input';
+import { Badge } from '@/shared/ui/Badge';
+import { Button } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { VariableInput } from '@/shared/ui/VariableInput';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
+import { FOCUS_RING as focusRing } from '@/shared/ui/focusRing';
 import { detectPathParams, syncUrlToQueryParams } from '@/shared/lib/urlParams';
 import {
   type OpenTab,
@@ -14,12 +19,6 @@ import {
 import { HTTP_METHODS } from './constants';
 import { looksLikeCurl } from './curlPaste';
 import { useExamplesActions } from './useExamplesActions';
-import {
-  focusRing,
-  buttonDanger,
-  buttonPrimary,
-  buttonSecondary,
-} from './styles';
 
 const METHOD_COLORS: Record<string, string> = {
   GET: 'var(--cl-method-get)',
@@ -136,7 +135,8 @@ export function RequestUrlBar({
             {eyebrow}
           </span>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
-            <input
+            <Input
+              variant="bare"
               type="text"
               value={request.name}
               onChange={(e) => {
@@ -150,65 +150,59 @@ export function RequestUrlBar({
             />
 
             {request.lifecycleStatus === 'Deprecated' && (
-              <span className="rounded-md bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn-ink">
-                Deprecated Endpoint
-              </span>
+              <Badge variant="deprecated">Deprecated Endpoint</Badge>
             )}
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenCodegen}
-            className={buttonSecondary}
+          <Button
             aria-label="Generate code"
+            leadingIcon={<Code2 className="h-3.5 w-3.5" />}
+            onClick={onOpenCodegen}
+            size="sm"
           >
-            <Code2 className="h-3.5 w-3.5" />
             <span>Generate code</span>
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            aria-label="Copy cURL"
+            leadingIcon={<Copy className="h-3.5 w-3.5" />}
             onClick={() => {
               void handleCopyCurl();
             }}
-            className={buttonSecondary}
-            aria-label="Copy cURL"
+            size="sm"
           >
-            <Copy className="h-3.5 w-3.5" />
             <span>Copy cURL</span>
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            aria-label="Save example"
             disabled={!tab.result || savingExample}
+            leadingIcon={<BookmarkPlus className="h-3.5 w-3.5" />}
+            onClick={() => {
+              if (tab.result) saveExample(tab.result);
+            }}
+            size="sm"
             title={
               tab.result
                 ? 'Save this response as an example'
                 : 'Send the request first to save an example'
             }
-            onClick={() => {
-              if (tab.result) saveExample(tab.result);
-            }}
-            className={buttonSecondary}
-            aria-label="Save example"
           >
-            <BookmarkPlus className="h-3.5 w-3.5" />
             <span>Save example</span>
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            aria-label="Save request"
+            leadingIcon={<Save className="h-3.5 w-3.5" />}
             onClick={() => {
               void saveActiveRequest();
             }}
-            className={buttonSecondary}
-            aria-label="Save request"
+            size="sm"
           >
-            <Save className="h-3.5 w-3.5" />
             <span>Save</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -244,36 +238,34 @@ export function RequestUrlBar({
         />
 
         {tab.executingId ? (
-          <button
-            type="button"
+          <Button
             data-tour="send"
+            leadingIcon={<Square className="h-3.5 w-3.5" />}
             onClick={() => {
               void cancelActiveExecution();
             }}
-            className={buttonDanger}
+            variant="danger"
           >
-            <Square className="h-3.5 w-3.5" />
             Cancel
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
+          <Button
             data-tour="send"
             disabled={request.url.trim() === ''}
-            title={
-              request.url.trim() === '' ? 'Enter a URL to send' : undefined
-            }
+            leadingIcon={<Play className="h-3.5 w-3.5" />}
             onClick={() => {
               void executeActiveRequest();
             }}
-            className={buttonPrimary}
+            title={
+              request.url.trim() === '' ? 'Enter a URL to send' : undefined
+            }
+            variant="primary"
           >
-            <Play className="h-3.5 w-3.5" />
             <span>Send</span>
-            <kbd className="hidden rounded-[5px] bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white sm:inline">
+            <Kbd variant="inverseCompact" className="hidden sm:inline">
               Ctrl ↵
-            </kbd>
-          </button>
+            </Kbd>
+          </Button>
         )}
       </div>
     </div>
