@@ -92,6 +92,9 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -122,6 +125,11 @@ jobs:
 
           Builds are not code-signed. Windows SmartScreen may warn ("More info", then "Run anyway"), and macOS may need \`xattr -dr com.apple.quarantine TAPA.app\` once. Verify downloads against \`SHA256SUMS.txt\`.
           EOF
+          # What changed in this version, when docs/releases/<tag>.md exists.
+          if [ -f "docs/releases/${TAG}.md" ]; then
+            { cat "docs/releases/${TAG}.md"; echo; cat notes.md; } > notes.full
+            mv notes.full notes.md
+          fi
           # Replace any earlier release (drafts are not found by tag, so look them up by id).
           for id in $(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.tag_name==\"$TAG\") | .id"); do
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
