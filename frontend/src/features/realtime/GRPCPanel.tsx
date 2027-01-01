@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { Play, RefreshCw, TriangleAlert } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { Banner } from '@/shared/ui/Banner';
+import { FieldLabel } from '@/shared/ui/Field';
+import { Checkbox } from '@/shared/ui/Checkbox';
+import { Textarea } from '@/shared/ui/Textarea';
+import { toneText } from '@/shared/ui/toneStyles';
+import { ActionButton } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { KeyValueTable } from '@/shared/ui/KeyValueTable';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -14,15 +22,6 @@ import type {
 import { FilePicker } from './FilePicker';
 import { GRPC_TIMEOUT_MS } from './constants';
 import { createPanelStore } from './panelStore';
-import {
-  inputClass,
-  okTextClass,
-  warnBoxClass,
-  errorBoxClass,
-  dangerTextClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from './classes';
 
 const useGrpcDraft = createPanelStore<{
   target: string;
@@ -140,7 +139,8 @@ export function GRPCPanel() {
   return (
     <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <input
+        <Input
+          variant="compact"
           type="text"
           value={target}
           onChange={(e) => {
@@ -148,31 +148,27 @@ export function GRPCPanel() {
           }}
           placeholder="127.0.0.1:50051"
           aria-label="gRPC target"
-          className={`flex-1 py-2 ${inputClass}`}
+          className="flex-1 py-2"
         />
-        <label className="flex items-center gap-1.5 text-muted">
-          <input
-            type="checkbox"
+        <FieldLabel variant="inline">
+          <Checkbox
             checked={useTls}
             onChange={(e) => {
               patch({ useTls: e.target.checked });
             }}
-            className="accent-accent"
           />
           TLS
-        </label>
+        </FieldLabel>
         {useTls && (
-          <label className="flex items-center gap-1.5 text-muted">
-            <input
-              type="checkbox"
+          <FieldLabel variant="inline">
+            <Checkbox
               checked={insecureTls}
               onChange={(e) => {
                 patch({ insecureTls: e.target.checked });
               }}
-              className="accent-accent"
             />
             Insecure
-          </label>
+          </FieldLabel>
         )}
         <FilePicker
           label="Load .proto"
@@ -182,36 +178,39 @@ export function GRPCPanel() {
           }}
         />
 
-        <button
-          type="button"
+        <ActionButton
+          tone="secondary"
           disabled={busy}
           onClick={() => {
             void handleDiscover();
           }}
-          className={secondaryButtonClass}
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Discover
-        </button>
-        <button
-          type="button"
+        </ActionButton>
+        <ActionButton
+          tone="primary"
           disabled={busy || !selectedMethod}
           onClick={() => {
             void handleInvoke();
           }}
-          className={primaryButtonClass}
         >
           <Play className="h-3.5 w-3.5" />
           Invoke RPC
-        </button>
+        </ActionButton>
       </div>
 
       {useTls && insecureTls && (
-        <div role="alert" className={`flex items-center gap-2 ${warnBoxClass}`}>
+        <Banner
+          tone="warn"
+          density="compact"
+          role="alert"
+          className="flex items-center gap-2"
+        >
           <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
           Certificate verification is disabled. Only use this against servers
           you trust.
-        </div>
+        </Banner>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -253,7 +252,8 @@ export function GRPCPanel() {
           <span className="font-semibold text-subtle uppercase">
             Optional .proto Schema (Leave empty for Server Reflection)
           </span>
-          <textarea
+          <Textarea
+            variant="compact"
             rows={5}
             aria-label="Optional proto schema"
             value={protoContent}
@@ -261,19 +261,20 @@ export function GRPCPanel() {
               patch({ protoContent: e.target.value });
             }}
             placeholder='syntax = "proto3"; service Echo { rpc Ping (Req) returns (Resp); }'
-            className={`w-full ${inputClass}`}
+            className="w-full"
           />
           <span className="font-semibold text-subtle uppercase">
             Request JSON Payload
           </span>
-          <textarea
+          <Textarea
+            variant="compact"
             rows={6}
             aria-label="Request JSON payload"
             value={requestJson}
             onChange={(e) => {
               patch({ requestJson: e.target.value });
             }}
-            className={`w-full ${inputClass}`}
+            className="w-full"
           />
           <span className="font-semibold text-subtle uppercase">
             gRPC Metadata
@@ -295,7 +296,7 @@ export function GRPCPanel() {
               <div className="flex items-center gap-3">
                 <span
                   className={
-                    result.statusCode === 'OK' ? okTextClass : dangerTextClass
+                    result.statusCode === 'OK' ? toneText.ok : toneText.danger
                   }
                 >
                   {result.statusCode}
@@ -307,13 +308,13 @@ export function GRPCPanel() {
             )}
           </div>
           {!result ? (
-            <div className="p-8 text-center text-subtle">
+            <EmptyState variant="centered">
               Invoke a unary gRPC method to inspect response JSON and metadata.
-            </div>
+            </EmptyState>
           ) : result.error ? (
-            <div className={`p-3 font-mono ${errorBoxClass}`}>
+            <Banner tone="danger" density="compact" className="p-3 font-mono">
               {result.error}
-            </div>
+            </Banner>
           ) : (
             <div className="flex flex-1 flex-col gap-3 overflow-auto">
               <pre className="overflow-auto font-mono text-ink">

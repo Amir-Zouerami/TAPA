@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { Save, XCircle, Download, CheckCircle2 } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { Banner } from '@/shared/ui/Banner';
+import { ActionButton } from '@/shared/ui/Button';
+import { toneText } from '@/shared/ui/toneStyles';
 import type { LoadTestReport } from '@/shared/types/domain';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
 import type { WorkspaceTransport } from '@/shared/ports/transport';
 
 import { LatencyHistogram } from './LatencyHistogram';
 import { LatencyChart, ThroughputChart } from './LoadTestCharts';
-import {
-  cardClass,
-  okTextClass,
-  errorBoxClass,
-  warnTextClass,
-  dangerTextClass,
-} from './classes';
 import {
   Stat,
   Headline,
@@ -88,7 +86,7 @@ export function LoadTestReportView({
   return (
     <div className="flex flex-col gap-3">
       {running && (
-        <div className={`p-3 ${cardClass}`}>
+        <div className={`p-3 ${sectionCardClassName()}`}>
           <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
             <div className="flex items-center gap-2 font-semibold text-ink">
               <span className="h-2 w-2 animate-pulse rounded-full bg-ok" />
@@ -131,7 +129,7 @@ export function LoadTestReportView({
         <Headline
           label="Error Rate"
           value={`${report.errorRatePct.toFixed(2)}%`}
-          tone={report.errorRatePct > 0 ? dangerTextClass : okTextClass}
+          tone={report.errorRatePct > 0 ? toneText.danger : toneText.ok}
           delta={deltaLabel(
             report.errorRatePct,
             baseline?.errorRatePct,
@@ -142,7 +140,7 @@ export function LoadTestReportView({
         <Headline
           label="p95 Latency"
           value={`${report.p95Ms.toFixed(1)} ms`}
-          tone={warnTextClass}
+          tone={toneText.warn}
           delta={deltaLabel(report.p95Ms, baseline?.p95Ms, 'ms', false)}
         />
         <Headline
@@ -153,7 +151,7 @@ export function LoadTestReportView({
       </div>
 
       {report.thresholds.length > 0 && (
-        <div className={`flex flex-wrap items-center gap-2 p-3 ${cardClass}`}>
+        <div className={`flex flex-wrap items-center gap-2 p-3 ${sectionCardClassName()}`}>
           <span className="mr-1 text-[11px] font-semibold text-muted uppercase">
             SLA Thresholds
           </span>
@@ -180,7 +178,7 @@ export function LoadTestReportView({
         <LatencyChart timeline={report.timeline} />
       </div>
 
-      <div className={`p-3 ${cardClass}`}>
+      <div className={`p-3 ${sectionCardClassName()}`}>
         <div className="mb-2 flex items-center justify-between">
           <div className="font-semibold text-ink">
             Latency Percentiles & Transfer
@@ -194,7 +192,8 @@ export function LoadTestReportView({
               <>
                 {savingOpen ? (
                   <div className="inline-flex items-center gap-1">
-                    <input
+                    <Input
+                      variant="bare"
                       type="text"
                       aria-label="Report name"
                       placeholder="e.g. baseline-v1"
@@ -208,8 +207,7 @@ export function LoadTestReportView({
                       }}
                       className="h-6 w-36 rounded border border-line-strong bg-surface px-2 text-[11px] text-ink focus:border-accent focus:outline-none"
                     />
-                    <button
-                      type="button"
+                    <ActionButton
                       disabled={saving || !saveName.trim()}
                       onClick={() => {
                         void handleSaveSubmit();
@@ -217,11 +215,10 @@ export function LoadTestReportView({
                       className="inline-flex h-6 items-center gap-1 rounded border border-accent bg-accent px-2 text-[11px] font-semibold text-white disabled:opacity-50"
                     >
                       Save
-                    </button>
+                    </ActionButton>
                   </div>
                 ) : (
-                  <button
-                    type="button"
+                  <ActionButton
                     onClick={() => {
                       setSavingOpen(true);
                     }}
@@ -229,14 +226,13 @@ export function LoadTestReportView({
                   >
                     <Save className="h-3 w-3" />
                     Save report
-                  </button>
+                  </ActionButton>
                 )}
               </>
             )}
             {report.done && transport && (
               <>
-                <button
-                  type="button"
+                <ActionButton
                   onClick={() => {
                     void exportFile('json');
                   }}
@@ -244,9 +240,8 @@ export function LoadTestReportView({
                 >
                   <Download className="h-3 w-3" />
                   JSON
-                </button>
-                <button
-                  type="button"
+                </ActionButton>
+                <ActionButton
                   onClick={() => {
                     void exportFile('csv');
                   }}
@@ -254,7 +249,7 @@ export function LoadTestReportView({
                 >
                   <Download className="h-3 w-3" />
                   CSV
-                </button>
+                </ActionButton>
               </>
             )}
           </div>
@@ -265,23 +260,23 @@ export function LoadTestReportView({
           <Stat
             label="p50"
             value={`${report.p50Ms.toFixed(1)} ms`}
-            tone={okTextClass}
+            tone={toneText.ok}
           />
           <Stat label="p90" value={`${report.p90Ms.toFixed(1)} ms`} />
           <Stat
             label="p95"
             value={`${report.p95Ms.toFixed(1)} ms`}
-            tone={warnTextClass}
+            tone={toneText.warn}
           />
           <Stat
             label="p99"
             value={`${report.p99Ms.toFixed(1)} ms`}
-            tone={dangerTextClass}
+            tone={toneText.danger}
           />
           <Stat
             label="p99.9"
             value={`${report.p999Ms.toFixed(1)} ms`}
-            tone={dangerTextClass}
+            tone={toneText.danger}
           />
           <Stat label="Max" value={`${report.maxMs.toFixed(1)} ms`} />
         </div>
@@ -292,7 +287,7 @@ export function LoadTestReportView({
 
         <div className="flex flex-col gap-3">
           {statusEntries.length > 0 && (
-            <div className={`p-3 ${cardClass}`}>
+            <div className={`p-3 ${sectionCardClassName()}`}>
               <div className="mb-2 font-semibold text-ink">
                 HTTP Status Distribution
               </div>
@@ -324,7 +319,7 @@ export function LoadTestReportView({
           )}
 
           {errorEntries.length > 0 && (
-            <div className={`p-3 ${errorBoxClass}`}>
+            <Banner tone="danger" density="compact" className="p-3">
               <div className="mb-1.5 font-semibold">Errors by Category</div>
               <div className="flex flex-wrap gap-2 font-mono text-[11px]">
                 {errorEntries.map(([cat, count]) => (
@@ -343,11 +338,11 @@ export function LoadTestReportView({
                   ))}
                 </div>
               )}
-            </div>
+            </Banner>
           )}
 
           {payloadEntries.length > 0 && (
-            <div className={`p-3 ${cardClass}`}>
+            <div className={`p-3 ${sectionCardClassName()}`}>
               <div className="mb-2 font-semibold text-ink">
                 Error Response Payloads (first per status)
               </div>

@@ -1,23 +1,20 @@
 import { useEffect } from 'react';
 import { Play, Square } from 'lucide-react';
 
+import { FieldLabel } from '@/shared/ui/Field';
+import { ActionButton } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
+import { inputClassName } from '@/shared/ui/Input';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { NumberInput } from '@/shared/ui/NumberInput';
 import type { MockServerStatus } from '@/shared/types/domain';
+import { toneText, statusToneClass } from '@/shared/ui/toneStyles';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
 import { startPolling } from './polling';
 import { VirtualRows } from './VirtualRows';
 import { createPanelStore } from './panelStore';
 import { MAX_PORT, MOCK_POLL_MS, DEFAULT_MOCK_PORT } from './constants';
-import {
-  inputClass,
-  okTextClass,
-  warnTextClass,
-  statusToneClass,
-  dangerButtonClass,
-  primaryButtonClass,
-} from './classes';
 
 const useMockDraft = createPanelStore<{
   port: number;
@@ -107,7 +104,7 @@ export function MockServerPanel() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-muted">
+          <FieldLabel variant="inlineXs">
             Port
             <NumberInput
               value={port}
@@ -117,39 +114,37 @@ export function MockServerPanel() {
               onCommit={(next) => {
                 patch({ port: next });
               }}
-              className={`w-20 ${inputClass}`}
+              className={`w-20 ${inputClassName('compact')}`}
             />
-          </label>
+          </FieldLabel>
 
           {running ? (
-            <button
-              type="button"
+            <ActionButton
+              tone="danger"
               onClick={() => {
                 void toggle(false);
               }}
-              className={dangerButtonClass}
             >
               <Square className="h-3.5 w-3.5" />
               Stop
-            </button>
+            </ActionButton>
           ) : (
-            <button
-              type="button"
+            <ActionButton
+              tone="primary"
               onClick={() => {
                 void toggle(true);
               }}
-              className={primaryButtonClass}
             >
               <Play className="h-3.5 w-3.5" />
               Start Mock Server
-            </button>
+            </ActionButton>
           )}
         </div>
       </div>
 
       {status && (
         <div className="flex items-center gap-4 rounded-md border border-line bg-surface px-4 py-2 font-mono text-xs">
-          <span className={running ? okTextClass : 'text-subtle'}>
+          <span className={running ? toneText.ok : 'text-subtle'}>
             {running ? 'RUNNING' : 'STOPPED'}
           </span>
 
@@ -166,9 +161,9 @@ export function MockServerPanel() {
 
       <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-line bg-surface p-3 font-mono text-xs">
         {logs.length === 0 ? (
-          <div className="p-6 text-center text-subtle">
+          <EmptyState variant="centeredSm">
             No incoming mock requests recorded yet.
-          </div>
+          </EmptyState>
         ) : (
           <VirtualRows
             items={logs}
@@ -177,7 +172,7 @@ export function MockServerPanel() {
             renderRow={(log) => (
               <div className="flex items-center justify-between border-b border-line/60 py-1.5">
                 <span>
-                  <strong className={`mr-2 ${warnTextClass}`}>
+                  <strong className={`mr-2 ${toneText.warn}`}>
                     {log.method}
                   </strong>
                   <span className="text-ink">{log.path}</span>

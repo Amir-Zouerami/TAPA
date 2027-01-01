@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import type { LoadTestBucket } from '@/shared/types/domain';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
 
-import { cardClass } from './classes';
 
 const CHART_W = 560;
 const CHART_H = 160;
@@ -86,7 +86,7 @@ export function ThroughputChart({ timeline }: { timeline: LoadTestBucket[] }) {
   const hovered = hoverIdx !== null ? timeline[hoverIdx] : undefined;
 
   return (
-    <div className={`p-3 ${cardClass}`}>
+    <div className={`p-3 ${sectionCardClassName()}`}>
       <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
         <div className="font-semibold text-ink">Throughput & Errors</div>
         <div className="flex items-center gap-3 text-muted">
@@ -234,7 +234,7 @@ export function LatencyChart({ timeline }: { timeline: LoadTestBucket[] }) {
   const hovered = hoverIdx !== null ? timeline[hoverIdx] : undefined;
 
   return (
-    <div className={`p-3 ${cardClass}`}>
+    <div className={`p-3 ${sectionCardClassName()}`}>
       <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
         <div className="font-semibold text-ink">Latency Over Time</div>
         <div className="flex items-center gap-3 text-muted">

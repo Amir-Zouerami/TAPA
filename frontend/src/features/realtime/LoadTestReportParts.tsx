@@ -1,6 +1,7 @@
+import { toneText } from '@/shared/ui/toneStyles';
 import type { LoadTestReport } from '@/shared/types/domain';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
 
-import { cardClass, okTextClass, dangerTextClass } from './classes';
 
 export function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -21,7 +22,7 @@ export function deltaLabel(
   const good = higherIsBetter ? diff > 0 : diff < 0;
   return {
     text: `${sign}${diff.toFixed(1)}${unit}`,
-    className: good ? okTextClass : dangerTextClass,
+    className: good ? toneText.ok : toneText.danger,
   };
 }
 
@@ -63,7 +64,7 @@ export function Headline({
   delta?: { text: string; className: string } | null;
 }) {
   return (
-    <div className={`p-3 ${cardClass}`}>
+    <div className={`p-3 ${sectionCardClassName()}`}>
       <div className="text-[11px] text-muted">{label}</div>
       <div className={`mt-1 font-mono text-lg font-semibold ${tone}`}>
         {value}

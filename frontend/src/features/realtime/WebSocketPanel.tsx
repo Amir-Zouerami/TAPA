@@ -1,15 +1,13 @@
 import { Play, Send, Square } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { Textarea } from '@/shared/ui/Textarea';
+import { ActionButton } from '@/shared/ui/Button';
+
 import { createPanelStore } from './panelStore';
 import { StreamEventLog } from './StreamEventLog';
 import { useStreamSession } from './useStreamSession';
 import { InsecureTlsToggle } from './InsecureTlsToggle';
-import {
-  inputClass,
-  dangerButtonClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from './classes';
 
 const useWebSocketDraft = createPanelStore({
   url: '',
@@ -30,7 +28,8 @@ export function WebSocketPanel() {
   return (
     <div className="flex flex-1 flex-col gap-3 overflow-hidden p-4">
       <div className="flex items-center gap-2">
-        <input
+        <Input
+          variant="compact"
           type="text"
           value={draft.url}
           onChange={(e) => {
@@ -38,34 +37,32 @@ export function WebSocketPanel() {
           }}
           placeholder="wss://api.example.com/socket"
           aria-label="WebSocket URL"
-          className={`flex-1 py-2 ${inputClass}`}
+          className="flex-1 py-2"
         />
 
         {connected ? (
-          <button
-            type="button"
+          <ActionButton
+            tone="danger"
             onClick={() => {
               void disconnect();
             }}
-            className={dangerButtonClass}
           >
             <Square className="h-3.5 w-3.5" />
             Disconnect
-          </button>
+          </ActionButton>
         ) : (
-          <button
-            type="button"
+          <ActionButton
+            tone="primary"
             disabled={!url || connecting}
             onClick={() => {
               void connect((t) =>
                 t.connectWebSocket(url, {}, draft.insecureTls),
               );
             }}
-            className={primaryButtonClass}
           >
             <Play className="h-3.5 w-3.5" />
             {connecting ? 'Connecting...' : 'Connect'}
-          </button>
+          </ActionButton>
         )}
       </div>
 
@@ -77,7 +74,8 @@ export function WebSocketPanel() {
       />
 
       <div className="flex gap-2">
-        <textarea
+        <Textarea
+          variant="compact"
           rows={2}
           value={draft.payload}
           onChange={(e) => {
@@ -85,11 +83,11 @@ export function WebSocketPanel() {
           }}
           placeholder="Message payload (JSON or text)"
           aria-label="WebSocket message payload"
-          className={`flex-1 ${inputClass}`}
+          className="flex-1"
         />
 
-        <button
-          type="button"
+        <ActionButton
+          tone="secondary"
           disabled={!connected || !draft.payload}
           onClick={() => {
             void act(
@@ -97,11 +95,10 @@ export function WebSocketPanel() {
               'Send failed',
             );
           }}
-          className={secondaryButtonClass}
         >
           <Send className="h-3.5 w-3.5" />
           Send
-        </button>
+        </ActionButton>
       </div>
 
       <StreamEventLog

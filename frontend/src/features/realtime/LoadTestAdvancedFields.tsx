@@ -1,6 +1,7 @@
+import { FieldLabel } from '@/shared/ui/Field';
 import { NumberInput } from '@/shared/ui/NumberInput';
+import { Input, inputClassName } from '@/shared/ui/Input';
 
-import { inputClass } from './classes';
 import type { LoadTestDraft } from './loadTestStore';
 
 interface LoadTestAdvancedFieldsProps {
@@ -29,7 +30,7 @@ export function LoadTestAdvancedFields({
 
   return (
       <div className="grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-3 lg:grid-cols-5">
-        <label className="flex flex-col gap-1">
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Ramp-up (s)</span>
           <NumberInput
             label="Ramp-up (s)"
@@ -40,10 +41,10 @@ export function LoadTestAdvancedFields({
             onCommit={(val) => {
               patch({ rampUpSec: val });
             }}
-            className={`font-mono ${inputClass}`}
+            className={inputClassName('compact')}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </FieldLabel>
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Warmup (s)</span>
           <NumberInput
             label="Warmup (s)"
@@ -54,10 +55,10 @@ export function LoadTestAdvancedFields({
             onCommit={(val) => {
               patch({ warmupSec: val });
             }}
-            className={`font-mono ${inputClass}`}
+            className={inputClassName('compact')}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </FieldLabel>
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Think time (ms)</span>
           <NumberInput
             label="Think time (ms)"
@@ -68,10 +69,10 @@ export function LoadTestAdvancedFields({
             onCommit={(val) => {
               patch({ thinkTimeMs: val });
             }}
-            className={`font-mono ${inputClass}`}
+            className={inputClassName('compact')}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </FieldLabel>
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Jitter (ms)</span>
           <NumberInput
             label="Jitter (ms)"
@@ -82,10 +83,10 @@ export function LoadTestAdvancedFields({
             onCommit={(val) => {
               patch({ thinkTimeJitterMs: val });
             }}
-            className={`font-mono ${inputClass}`}
+            className={inputClassName('compact')}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </FieldLabel>
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Max RPS (0 = unlimited)</span>
           <NumberInput
             label="Max RPS"
@@ -96,13 +97,14 @@ export function LoadTestAdvancedFields({
             onCommit={(val) => {
               patch({ maxRps: val });
             }}
-            className={`font-mono ${inputClass}`}
+            className={inputClassName('compact')}
           />
-        </label>
+        </FieldLabel>
 
-        <label className="flex flex-col gap-1">
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Max error %</span>
-          <input
+          <Input
+            variant="compact"
             type="text"
             inputMode="decimal"
             placeholder="e.g. 1"
@@ -111,12 +113,12 @@ export function LoadTestAdvancedFields({
             onChange={(e) => {
               patch({ thresholdErrorRate: e.target.value });
             }}
-            className={`font-mono ${inputClass}`}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </FieldLabel>
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Max p95 (ms)</span>
-          <input
+          <Input
+            variant="compact"
             type="text"
             inputMode="decimal"
             placeholder="e.g. 250"
@@ -125,12 +127,12 @@ export function LoadTestAdvancedFields({
             onChange={(e) => {
               patch({ thresholdP95: e.target.value });
             }}
-            className={`font-mono ${inputClass}`}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </FieldLabel>
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Max p99 (ms)</span>
-          <input
+          <Input
+            variant="compact"
             type="text"
             inputMode="decimal"
             placeholder="e.g. 500"
@@ -139,12 +141,12 @@ export function LoadTestAdvancedFields({
             onChange={(e) => {
               patch({ thresholdP99: e.target.value });
             }}
-            className={`font-mono ${inputClass}`}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </FieldLabel>
+        <FieldLabel variant="stackTight">
           <span className="text-muted">Min RPS</span>
-          <input
+          <Input
+            variant="compact"
             type="text"
             inputMode="decimal"
             placeholder="e.g. 20"
@@ -153,9 +155,8 @@ export function LoadTestAdvancedFields({
             onChange={(e) => {
               patch({ thresholdMinRps: e.target.value });
             }}
-            className={`font-mono ${inputClass}`}
           />
-        </label>
+        </FieldLabel>
       </div>
   );
 }

@@ -1,6 +1,7 @@
+import { EmptyState } from '@/shared/ui/EmptyState';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
 import type { LoadTestHistogramBucket } from '@/shared/types/domain';
 
-import { cardClass } from './classes';
 
 /** Bar chart displaying sampled response latency distribution. */
 export function LatencyHistogram({
@@ -11,12 +12,12 @@ export function LatencyHistogram({
   const maxCount = Math.max(1, ...buckets.map((b) => b.count));
 
   return (
-    <div className={`p-3 ${cardClass}`}>
+    <div className={`p-3 ${sectionCardClassName()}`}>
       <div className="mb-2 text-[11px] font-semibold text-ink">
         Latency Distribution
       </div>
       {buckets.length === 0 ? (
-        <div className="text-muted">No samples yet.</div>
+        <EmptyState variant="inlineMuted">No samples yet.</EmptyState>
       ) : (
         <div className="flex flex-col gap-1.5">
           {buckets.map((b) => {

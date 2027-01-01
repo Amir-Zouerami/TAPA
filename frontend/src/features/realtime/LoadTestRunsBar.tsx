@@ -1,8 +1,9 @@
 import { Trash2 } from 'lucide-react';
 
+import { ActionButton } from '@/shared/ui/Button';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
 import type { LoadTestReport, SavedLoadTestReport } from '@/shared/types/domain';
 
-import { cardClass } from './classes';
 import type { LoadTestDraft, LoadTestHistoryEntry } from './loadTestStore';
 
 interface RunChipProps {
@@ -28,8 +29,7 @@ function RunChip({
 }: RunChipProps) {
   return (
     <div className="inline-flex items-center gap-1">
-      <button
-        type="button"
+      <ActionButton
         onClick={onSelect}
         className={`rounded-md border px-2 py-0.5 font-mono text-[10.5px] transition-colors ${
           current === runReport
@@ -38,9 +38,8 @@ function RunChip({
         }`}
       >
         {label} · {runReport.rps.toFixed(0)} rps
-      </button>
-      <button
-        type="button"
+      </ActionButton>
+      <ActionButton
         onClick={onToggleBaseline}
         className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
           isBaseline ? 'bg-ok-soft text-ok-ink' : 'text-muted hover:text-ink'
@@ -48,16 +47,15 @@ function RunChip({
         title="Use as comparison baseline"
       >
         {isBaseline ? 'baseline' : 'pin'}
-      </button>
+      </ActionButton>
       {onDelete && (
-        <button
-          type="button"
+        <ActionButton
           aria-label={deleteLabel}
           onClick={onDelete}
           className="rounded p-0.5 text-muted hover:text-danger-ink"
         >
           <Trash2 className="h-3 w-3" />
-        </button>
+        </ActionButton>
       )}
     </div>
   );
@@ -84,7 +82,7 @@ export function LoadTestRunsBar({
   return (
     <>
       {history.length > 1 && (
-        <div className={`flex flex-wrap items-center gap-2 px-3 py-2 ${cardClass}`}>
+        <div className={`flex flex-wrap items-center gap-2 px-3 py-2 ${sectionCardClassName()}`}>
           <span className="text-[11px] font-semibold text-muted">Recent runs:</span>
           {history.map((h) => (
             <RunChip
@@ -105,7 +103,7 @@ export function LoadTestRunsBar({
       )}
 
       {savedReports.length > 0 && (
-        <div className={`flex flex-wrap items-center gap-2 px-3 py-2 ${cardClass}`}>
+        <div className={`flex flex-wrap items-center gap-2 px-3 py-2 ${sectionCardClassName()}`}>
           <span className="text-[11px] font-semibold text-muted">Saved reports:</span>
           {savedReports.map((s) => (
             <RunChip

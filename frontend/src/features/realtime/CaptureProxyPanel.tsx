@@ -8,10 +8,16 @@ import {
   ExternalLink,
 } from 'lucide-react';
 
+import { FieldLabel } from '@/shared/ui/Field';
+import { Checkbox } from '@/shared/ui/Checkbox';
+import { ActionButton } from '@/shared/ui/Button';
 import { errorMessage } from '@/shared/lib/errors';
+import { inputClassName } from '@/shared/ui/Input';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
 import { NumberInput } from '@/shared/ui/NumberInput';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { statusToneClass } from '@/shared/ui/toneStyles';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { normalizeHttpRequest } from '@/shared/lib/requestNormalize';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -30,13 +36,6 @@ import {
   proxyStatusChanged,
   resolveCollectionId,
 } from './proxyState';
-import {
-  inputClass,
-  statusToneClass,
-  dangerButtonClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from './classes';
 
 const useProxyDraft = createPanelStore<{
   port: number;
@@ -199,7 +198,7 @@ export function CaptureProxyPanel() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1.5 text-muted">
+          <FieldLabel variant="inline">
             Port
             <NumberInput
               value={port}
@@ -209,14 +208,14 @@ export function CaptureProxyPanel() {
               onCommit={(next) => {
                 patch({ port: next });
               }}
-              className={`w-20 ${inputClass}`}
+              className={`w-20 ${inputClassName('compact')}`}
             />
-          </label>
+          </FieldLabel>
 
           {status?.running ? (
             <>
-              <button
-                type="button"
+              <ActionButton
+                tone="secondary"
                 onClick={() => {
                   void copyTextToClipboard(
                     `export HTTP_PROXY=${status.baseUrl}`,
@@ -229,14 +228,13 @@ export function CaptureProxyPanel() {
                     );
                   });
                 }}
-                className={secondaryButtonClass}
               >
                 <Copy className="h-3.5 w-3.5" />
                 Copy Env
-              </button>
+              </ActionButton>
 
-              <button
-                type="button"
+              <ActionButton
+                tone="danger"
                 onClick={() => {
                   void run(
                     (t) => t.stopCaptureProxy(),
@@ -246,15 +244,14 @@ export function CaptureProxyPanel() {
                     },
                   );
                 }}
-                className={dangerButtonClass}
               >
                 <Square className="h-3.5 w-3.5" />
                 Stop
-              </button>
+              </ActionButton>
             </>
           ) : (
-            <button
-              type="button"
+            <ActionButton
+              tone="primary"
               onClick={() => {
                 void run(
                   (t) => t.startCaptureProxy(port),
@@ -267,11 +264,10 @@ export function CaptureProxyPanel() {
                   },
                 );
               }}
-              className={primaryButtonClass}
             >
               <Play className="h-3.5 w-3.5" />
               Start Proxy
-            </button>
+            </ActionButton>
           )}
         </div>
       </div>
@@ -292,34 +288,30 @@ export function CaptureProxyPanel() {
             menuMinWidth="220px"
           />
 
-          <button
-            type="button"
+          <ActionButton
+            tone="secondary"
             disabled={importing}
             aria-busy={importing}
             onClick={() => {
               void handleImportSelected();
             }}
-            className={secondaryButtonClass}
           >
             <FolderPlus className="h-3.5 w-3.5" />
             Save Selected
-          </button>
+          </ActionButton>
 
-          <label className="flex items-center gap-1.5 text-muted">
-            <input
-              type="checkbox"
-              checked={scrub}
-              onChange={(e) => {
-                patch({ scrub: e.target.checked });
-              }}
-              className="accent-accent"
-            />
+          <FieldLabel variant="inline">
+          <Checkbox
+            checked={scrub}
+            onChange={(e) => {
+              patch({ scrub: e.target.checked });
+            }}
+          />
             Redact credentials when inspecting
-          </label>
+          </FieldLabel>
         </div>
 
-        <button
-          type="button"
+        <ActionButton
           onClick={() => {
             void run(
               (t) => t.clearCaptureProxy(),
@@ -333,14 +325,14 @@ export function CaptureProxyPanel() {
         >
           <Trash2 className="h-3.5 w-3.5" />
           Clear ({entries.length})
-        </button>
+        </ActionButton>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-line bg-surface p-2 font-mono">
         {entries.length === 0 ? (
-          <div className="p-8 text-center text-subtle">
+          <EmptyState variant="centered">
             No proxied requests captured yet.
-          </div>
+          </EmptyState>
         ) : (
           <VirtualRows
             items={entries}
@@ -349,8 +341,7 @@ export function CaptureProxyPanel() {
             renderRow={(entry) => (
               <div className="flex items-center justify-between gap-3 border-b border-line/60 px-2 py-1.5 hover:bg-sunken/50">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={Boolean(selectedIds[entry.id])}
                     onChange={(e) => {
                       patch({
@@ -361,7 +352,6 @@ export function CaptureProxyPanel() {
                       });
                     }}
                     aria-label={`Select ${entry.url}`}
-                    className="accent-accent"
                   />
 
                   <MethodBadge method={entry.method} compact />
@@ -381,8 +371,7 @@ export function CaptureProxyPanel() {
                   <span>{entry.durationMs.toFixed(0)} ms</span>
                   <span>{(entry.sizeBytes / 1024).toFixed(1)} KB</span>
 
-                  <button
-                    type="button"
+                  <ActionButton
                     onClick={() => {
                       handleOpenEntry(entry);
                     }}
@@ -390,7 +379,7 @@ export function CaptureProxyPanel() {
                   >
                     <ExternalLink className="h-3 w-3" />
                     Inspect
-                  </button>
+                  </ActionButton>
                 </div>
               </div>
             )}

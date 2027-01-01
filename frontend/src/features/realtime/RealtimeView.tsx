@@ -10,6 +10,7 @@ import {
   Activity,
 } from 'lucide-react';
 
+import { Tab, TabList } from '@/shared/ui/Tabs';
 import {
   useWorkspaceStore,
   type RealtimeSubTab,
@@ -93,31 +94,23 @@ export function RealtimeView() {
         </p>
       </div>
 
-      <div
-        role="tablist"
+      <TabList
+        variant="realtime"
         aria-label="Realtime tools"
         onKeyDown={handleKeyDown}
-        className="flex items-center gap-1 overflow-x-auto border-b border-line px-[26px] whitespace-nowrap"
       >
         {TABS.map(([id, label, Icon]) => {
           const active = tab === id;
           return (
-            <button
+            <Tab
               key={id}
               id={`realtime-tab-${id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
+              variant="realtime"
+              selected={active}
               aria-controls="realtime-panel"
-              tabIndex={active ? 0 : -1}
               onClick={() => {
                 setTab(id);
               }}
-              className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-[12.5px] transition-colors focus-visible:outline-none ${
-                active
-                  ? 'font-bold text-ink shadow-[inset_0_-2px_0_var(--cl-accent)]'
-                  : 'font-semibold text-muted hover:text-ink'
-              }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               {label}
@@ -128,10 +121,10 @@ export function RealtimeView() {
                   aria-label="Test running"
                 />
               )}
-            </button>
+            </Tab>
           );
         })}
-      </div>
+      </TabList>
 
       <div
         id="realtime-panel"

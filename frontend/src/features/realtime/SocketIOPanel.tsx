@@ -1,15 +1,13 @@
 import { Play, Send, Square } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { ActionButton } from '@/shared/ui/Button';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
+
 import { createPanelStore } from './panelStore';
 import { StreamEventLog } from './StreamEventLog';
 import { useStreamSession } from './useStreamSession';
 import { InsecureTlsToggle } from './InsecureTlsToggle';
-import {
-  cardClass,
-  inputClass,
-  dangerButtonClass,
-  primaryButtonClass,
-} from './classes';
 
 const useSocketIoDraft = createPanelStore({
   url: 'http://localhost:3000',
@@ -34,8 +32,9 @@ export function SocketIOPanel() {
 
   return (
     <div className="flex flex-1 flex-col gap-3 overflow-hidden p-4">
-      <div className={`grid grid-cols-1 gap-2 p-3 sm:grid-cols-5 ${cardClass}`}>
-        <input
+      <div className={`grid grid-cols-1 gap-2 p-3 sm:grid-cols-5 ${sectionCardClassName()}`}>
+        <Input
+          variant="compact"
           type="text"
           value={draft.url}
           onChange={(e) => {
@@ -43,10 +42,11 @@ export function SocketIOPanel() {
           }}
           placeholder="http://localhost:3000"
           aria-label="Socket.IO server URL"
-          className={`sm:col-span-2 ${inputClass}`}
+          className="sm:col-span-2"
         />
 
-        <input
+        <Input
+          variant="compact"
           type="text"
           value={draft.namespace}
           onChange={(e) => {
@@ -54,10 +54,10 @@ export function SocketIOPanel() {
           }}
           placeholder="Namespace (/)"
           aria-label="Socket.IO namespace"
-          className={inputClass}
         />
 
-        <input
+        <Input
+          variant="compact"
           type="text"
           value={draft.authJson}
           onChange={(e) => {
@@ -66,23 +66,21 @@ export function SocketIOPanel() {
           placeholder='Auth JSON (opt) {"token":"…"}'
           aria-label="Socket.IO auth payload"
           autoComplete="off"
-          className={inputClass}
         />
 
         {connected ? (
-          <button
-            type="button"
+          <ActionButton
+            tone="danger"
             onClick={() => {
               void disconnect();
             }}
-            className={dangerButtonClass}
           >
             <Square className="h-3.5 w-3.5" />
             Disconnect
-          </button>
+          </ActionButton>
         ) : (
-          <button
-            type="button"
+          <ActionButton
+            tone="primary"
             disabled={connecting || !url}
             aria-busy={connecting}
             onClick={() => {
@@ -96,16 +94,16 @@ export function SocketIOPanel() {
                 ),
               );
             }}
-            className={primaryButtonClass}
           >
             <Play className="h-3.5 w-3.5" />
             {connecting ? 'Connecting...' : 'Connect'}
-          </button>
+          </ActionButton>
         )}
       </div>
 
-      <div className={`flex flex-wrap items-center gap-2 p-2.5 ${cardClass}`}>
-        <input
+      <div className={`flex flex-wrap items-center gap-2 p-2.5 ${sectionCardClassName()}`}>
+        <Input
+          variant="compact"
           type="text"
           value={draft.eventName}
           onChange={(e) => {
@@ -113,10 +111,11 @@ export function SocketIOPanel() {
           }}
           placeholder="Event name"
           aria-label="Socket.IO event name"
-          className={`w-40 ${inputClass}`}
+          className="w-40"
         />
 
-        <input
+        <Input
+          variant="compact"
           type="text"
           value={draft.payload}
           onChange={(e) => {
@@ -124,11 +123,11 @@ export function SocketIOPanel() {
           }}
           placeholder="Payload (JSON or text)"
           aria-label="Socket.IO payload"
-          className={`min-w-[200px] flex-1 ${inputClass}`}
+          className="min-w-[200px] flex-1"
         />
 
-        <button
-          type="button"
+        <ActionButton
+          tone="primary"
           disabled={!connected || !eventName}
           onClick={() => {
             void act(
@@ -136,11 +135,10 @@ export function SocketIOPanel() {
               'Socket.IO emit failed',
             );
           }}
-          className={primaryButtonClass}
         >
           <Send className="h-3.5 w-3.5" />
           Emit
-        </button>
+        </ActionButton>
       </div>
 
       <InsecureTlsToggle

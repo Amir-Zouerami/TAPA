@@ -1,9 +1,12 @@
 import { Radio } from 'lucide-react';
 
+import { Badge } from '@/shared/ui/Badge';
+import { Banner } from '@/shared/ui/Banner';
+import { toneText } from '@/shared/ui/toneStyles';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import type { StreamEvent, StreamSession } from '@/shared/types/domain';
 
 import { VirtualRows } from './VirtualRows';
-import { errorBoxClass, infoTextClass } from './classes';
 
 interface StreamEventLogProps {
   session: StreamSession | null;
@@ -38,11 +41,9 @@ function EventRow({
       )}
 
       {(variant === 'event' || event.eventType) && (
-        <span
-          className={`rounded bg-canvas px-1.5 py-0.5 text-[10px] ${infoTextClass}`}
-        >
+        <Badge variant="tag" className={toneText.info}>
           {event.eventType || 'message'}
-        </span>
+        </Badge>
       )}
 
       <span className="flex-1 break-all text-ink">{event.data}</span>
@@ -66,16 +67,16 @@ export function StreamEventLog({
   return (
     <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-line bg-surface p-3 font-mono text-xs">
       {session?.error && (
-        <div className={`mb-2 ${errorBoxClass}`}>
+        <Banner tone="danger" density="compact" className="mb-2">
           {errorPrefix}: {session.error}
-        </div>
+        </Banner>
       )}
 
       {events.length === 0 ? (
-        <div className="flex items-center justify-center gap-2 py-8 text-subtle">
+        <EmptyState variant="centeredRow">
           <Radio className="h-4 w-4" aria-hidden="true" />
           {emptyLabel}
-        </div>
+        </EmptyState>
       ) : (
         <VirtualRows
           items={events}

@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Play, Square, Activity, SlidersHorizontal } from 'lucide-react';
 
+import { FieldLabel } from '@/shared/ui/Field';
+import { inputClassName } from '@/shared/ui/Input';
 import { MethodBadge } from '@/shared/ui/MethodBadge';
 import { NumberInput } from '@/shared/ui/NumberInput';
+import { Chip, ActionButton } from '@/shared/ui/Button';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
 import type { SavedLoadTestReport } from '@/shared/types/domain';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -12,12 +16,6 @@ import { buildLoadTestConfig } from './loadTestConfig';
 import { LoadTestReportView } from './LoadTestReportView';
 import { LoadTestAdvancedFields } from './LoadTestAdvancedFields';
 import { stopLoadTest, startLoadTest, useLoadTestStore } from './loadTestStore';
-import {
-  cardClass,
-  inputClass,
-  dangerButtonClass,
-  primaryButtonClass,
-} from './classes';
 import {
   LOAD_MAX_ITERATIONS,
   LOAD_MAX_DURATION_SEC,
@@ -161,7 +159,7 @@ export function LoadTestPanel() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 text-xs">
-      <div className={`flex flex-col gap-3 p-4 ${cardClass}`}>
+      <div className={`flex flex-col gap-3 p-4 ${sectionCardClassName()}`}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-[240px] flex-1 flex-col gap-1">
             <span className="font-medium text-muted">
@@ -193,7 +191,7 @@ export function LoadTestPanel() {
             />
           </div>
 
-          <label className="flex flex-col gap-1">
+          <FieldLabel variant="stackTight">
             <span className="font-medium text-muted">
               Virtual Users
             </span>
@@ -206,9 +204,9 @@ export function LoadTestPanel() {
               onCommit={(val) => {
                 patch({ virtualUsers: val });
               }}
-              className={`w-24 font-mono ${inputClass}`}
+              className={`w-24 ${inputClassName('compact')}`}
             />
-          </label>
+          </FieldLabel>
 
           <div className="flex flex-col gap-1">
             <span className="font-medium text-muted">Mode</span>
@@ -228,7 +226,7 @@ export function LoadTestPanel() {
           </div>
 
           {mode === 'duration' ? (
-            <label className="flex flex-col gap-1">
+            <FieldLabel variant="stackTight">
               <span className="font-medium text-muted">Seconds</span>
               <NumberInput
                 label="Seconds"
@@ -239,11 +237,11 @@ export function LoadTestPanel() {
                 onCommit={(val) => {
                   patch({ durationSec: val });
                 }}
-                className={`w-20 font-mono ${inputClass}`}
+                className={`w-20 ${inputClassName('compact')}`}
               />
-            </label>
+            </FieldLabel>
           ) : (
-            <label className="flex flex-col gap-1">
+            <FieldLabel variant="stackTight">
               <span className="font-medium text-muted">Requests</span>
               <NumberInput
                 label="Requests"
@@ -254,47 +252,40 @@ export function LoadTestPanel() {
                 onCommit={(val) => {
                   patch({ iterations: val });
                 }}
-                className={`w-24 font-mono ${inputClass}`}
+                className={`w-24 ${inputClassName('compact')}`}
               />
-            </label>
+            </FieldLabel>
           )}
 
-          <button
-            type="button"
+          <Chip
             onClick={() => {
               patch({ showAdvanced: !showAdvanced });
             }}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 font-semibold transition-colors ${
-              showAdvanced
-                ? 'border-accent bg-accent-soft text-accent-ink'
-                : 'border-line-strong bg-surface text-muted hover:text-ink'
-            }`}
+            pressed={showAdvanced}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             Profile
-          </button>
+          </Chip>
 
           {runningExecId ? (
-            <button
-              type="button"
+            <ActionButton
+              tone="danger"
               onClick={() => {
                 if (transport) void stopLoadTest(transport, notify);
               }}
-              className={dangerButtonClass}
             >
               <Square className="h-3.5 w-3.5" />
               Stop
-            </button>
+            </ActionButton>
           ) : (
-            <button
-              type="button"
+            <ActionButton
+              tone="primary"
               onClick={handleRun}
               disabled={!targetRequest}
-              className={primaryButtonClass}
             >
               <Play className="h-3.5 w-3.5" />
               Run Load Test
-            </button>
+            </ActionButton>
           )}
         </div>
 
@@ -336,7 +327,7 @@ export function LoadTestPanel() {
         />
       ) : runningExecId ? (
         <div
-          className={`flex flex-1 flex-col items-center justify-center gap-2 p-10 text-muted ${cardClass}`}
+          className={`flex flex-1 flex-col items-center justify-center gap-2 p-10 text-muted ${sectionCardClassName()}`}
         >
           <Activity className="h-8 w-8 animate-pulse text-accent" />
           <div className="font-medium text-ink">Starting virtual users…</div>
@@ -344,7 +335,7 @@ export function LoadTestPanel() {
         </div>
       ) : (
         <div
-          className={`flex flex-1 flex-col items-center justify-center gap-2 p-10 text-muted ${cardClass}`}
+          className={`flex flex-1 flex-col items-center justify-center gap-2 p-10 text-muted ${sectionCardClassName()}`}
         >
           <Activity className="h-8 w-8 opacity-40" />
           <div className="font-medium text-ink">Ready to load test</div>

@@ -1,5 +1,8 @@
 import { Upload } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { FieldLabel } from '@/shared/ui/Field';
+
 interface FilePickerProps {
   label: string;
   accept: string;
@@ -12,10 +15,14 @@ interface FilePickerProps {
  */
 export function FilePicker({ label, accept, onFile }: FilePickerProps) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-sunken px-3 py-2 text-muted focus-within:ring-2 focus-within:ring-accent/40 hover:border-accent">
+    <FieldLabel
+      variant="raw"
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-sunken px-3 py-2 text-muted focus-within:ring-2 focus-within:ring-accent/40 hover:border-accent"
+    >
       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
       {label}
-      <input
+      <Input
+        variant="bare"
         type="file"
         accept={accept}
         onChange={(e) => {
@@ -27,6 +34,6 @@ export function FilePicker({ label, accept, onFile }: FilePickerProps) {
         }}
         className="sr-only"
       />
-    </label>
+    </FieldLabel>
   );
 }

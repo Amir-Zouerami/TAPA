@@ -1,18 +1,16 @@
 import { Play, Send, Radio, Square } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
+import { FieldLabel } from '@/shared/ui/Field';
+import { Checkbox } from '@/shared/ui/Checkbox';
+import { ActionButton } from '@/shared/ui/Button';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { sectionCardClassName } from '@/shared/ui/SectionCard';
 
 import { createPanelStore } from './panelStore';
 import { StreamEventLog } from './StreamEventLog';
 import { useStreamSession } from './useStreamSession';
 import { InsecureTlsToggle } from './InsecureTlsToggle';
-import {
-  cardClass,
-  inputClass,
-  dangerButtonClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from './classes';
 
 const useMqttDraft = createPanelStore({
   brokerUrl: 'mqtt://localhost:1883',
@@ -70,8 +68,9 @@ export function MQTTPanel() {
 
   return (
     <div className="flex flex-1 flex-col gap-3 overflow-hidden p-4">
-      <div className={`grid grid-cols-1 gap-2 p-3 sm:grid-cols-5 ${cardClass}`}>
-        <input
+      <div className={`grid grid-cols-1 gap-2 p-3 sm:grid-cols-5 ${sectionCardClassName()}`}>
+        <Input
+          variant="compact"
           type="text"
           value={draft.brokerUrl}
           onChange={(e) => {
@@ -79,10 +78,11 @@ export function MQTTPanel() {
           }}
           placeholder="mqtt://localhost:1883"
           aria-label="MQTT broker URL"
-          className={`sm:col-span-2 ${inputClass}`}
+          className="sm:col-span-2"
         />
 
-        <input
+        <Input
+          variant="compact"
           type="text"
           value={draft.clientId}
           onChange={(e) => {
@@ -90,11 +90,11 @@ export function MQTTPanel() {
           }}
           placeholder="Client ID"
           aria-label="MQTT client ID"
-          className={inputClass}
         />
 
         <div className="flex items-center gap-1.5">
-          <input
+          <Input
+            variant="compact"
             type="text"
             value={draft.username}
             onChange={(e) => {
@@ -103,10 +103,11 @@ export function MQTTPanel() {
             placeholder="User (opt)"
             aria-label="MQTT username"
             autoComplete="off"
-            className={`w-1/2 ${inputClass}`}
+            className="w-1/2"
           />
 
-          <input
+          <Input
+            variant="compact"
             type="password"
             value={draft.password}
             onChange={(e) => {
@@ -115,24 +116,23 @@ export function MQTTPanel() {
             placeholder="Pass (opt)"
             aria-label="MQTT password"
             autoComplete="new-password"
-            className={`w-1/2 ${inputClass}`}
+            className="w-1/2"
           />
         </div>
 
         {connected ? (
-          <button
-            type="button"
+          <ActionButton
+            tone="danger"
             onClick={() => {
               void disconnect();
             }}
-            className={dangerButtonClass}
           >
             <Square className="h-3.5 w-3.5" />
             Disconnect
-          </button>
+          </ActionButton>
         ) : (
-          <button
-            type="button"
+          <ActionButton
+            tone="primary"
             disabled={connecting}
             aria-busy={connecting}
             onClick={() => {
@@ -146,17 +146,17 @@ export function MQTTPanel() {
                 ),
               );
             }}
-            className={primaryButtonClass}
           >
             <Play className="h-3.5 w-3.5" />
             {connecting ? 'Connecting...' : 'Connect MQTT 5'}
-          </button>
+          </ActionButton>
         )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <div className={`flex items-center gap-2 p-2.5 ${cardClass}`}>
-          <input
+        <div className={`flex items-center gap-2 p-2.5 ${sectionCardClassName()}`}>
+          <Input
+            variant="compact"
             type="text"
             value={draft.subTopic}
             onChange={(e) => {
@@ -164,7 +164,7 @@ export function MQTTPanel() {
             }}
             placeholder="Subscribe topic filter"
             aria-label="MQTT subscribe topic"
-            className={`flex-1 ${inputClass}`}
+            className="flex-1"
           />
 
           <QosSelect
@@ -175,8 +175,8 @@ export function MQTTPanel() {
             }}
           />
 
-          <button
-            type="button"
+          <ActionButton
+            tone="secondary"
             disabled={!connected || !subTopic}
             onClick={() => {
               void act(
@@ -184,15 +184,15 @@ export function MQTTPanel() {
                 'MQTT subscribe failed',
               );
             }}
-            className={secondaryButtonClass}
           >
             <Radio className="h-3.5 w-3.5" />
             Subscribe
-          </button>
+          </ActionButton>
         </div>
 
-        <div className={`flex flex-wrap items-center gap-2 p-2.5 ${cardClass}`}>
-          <input
+        <div className={`flex flex-wrap items-center gap-2 p-2.5 ${sectionCardClassName()}`}>
+          <Input
+            variant="compact"
             type="text"
             value={draft.pubTopic}
             onChange={(e) => {
@@ -200,7 +200,7 @@ export function MQTTPanel() {
             }}
             placeholder="Publish topic"
             aria-label="MQTT publish topic"
-            className={`min-w-[140px] flex-1 ${inputClass}`}
+            className="min-w-[140px] flex-1"
           />
 
           <QosSelect
@@ -211,18 +211,19 @@ export function MQTTPanel() {
             }}
           />
 
-          <label className="flex items-center gap-1 text-xs text-muted">
-            <input
-              type="checkbox"
+          <FieldLabel variant="inlineTightXs">
+            <Checkbox
+              variant="native"
               checked={draft.pubRetain}
               onChange={(e) => {
                 patch({ pubRetain: e.target.checked });
               }}
             />
             Retain
-          </label>
+          </FieldLabel>
 
-          <input
+          <Input
+            variant="compact"
             type="text"
             value={draft.pubPayload}
             onChange={(e) => {
@@ -230,11 +231,11 @@ export function MQTTPanel() {
             }}
             placeholder="Payload"
             aria-label="MQTT publish payload"
-            className={`min-w-[160px] flex-1 ${inputClass}`}
+            className="min-w-[160px] flex-1"
           />
 
-          <button
-            type="button"
+          <ActionButton
+            tone="primary"
             disabled={!connected || !pubTopic}
             onClick={() => {
               void act(
@@ -249,11 +250,10 @@ export function MQTTPanel() {
                 'MQTT publish failed',
               );
             }}
-            className={primaryButtonClass}
           >
             <Send className="h-3.5 w-3.5" />
             Publish
-          </button>
+          </ActionButton>
         </div>
       </div>
 
