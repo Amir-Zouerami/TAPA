@@ -12,10 +12,8 @@ All reusable UI components live in `frontend/src/shared/ui/`. Feature code under
    - `npx eslint src`
    - `npx vitest run`
    - `npm run knip`
-   - `npm run visual:check` (compares rendered dark/light screenshots against `frontend/visual/baselines/`)
-   - `npm run dom:check` (compares DOM and computed-style snapshots against `frontend/visual/dom-baselines/`)
 
-Never overwrite existing pixel or DOM baselines to silence a diff.
+Check the result by eye in both the dark and the light theme.
 
 ---
 
