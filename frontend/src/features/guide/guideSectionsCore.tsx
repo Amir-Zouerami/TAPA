@@ -51,12 +51,11 @@ export function buildCoreGuideSections(
               .
             </li>
             <li>
-              Press <Kbd>Ctrl ↵</Kbd> to send. Your active
-              response tab stays selected so you never lose your place.
+              Press <Kbd>Ctrl ↵</Kbd> to send. Your active response tab stays
+              selected so you never lose your place.
             </li>
             <li>
-              Open the Command Palette anytime with{' '}
-              <Kbd>Ctrl P</Kbd> or{' '}
+              Open the Command Palette anytime with <Kbd>Ctrl P</Kbd> or{' '}
               <Kbd>Ctrl K</Kbd>.
             </li>
           </ol>
@@ -74,6 +73,11 @@ export function buildCoreGuideSections(
             Requests run in the Go transport engine with HTTP/1.1, HTTP/2, and
             HTTP/3 support, automatic decompression (gzip, br, zstd), redirects,
             mTLS certificates, and detailed timing waterfalls.
+          </p>
+          <p className="mt-3 text-[14px] leading-relaxed text-muted">
+            Copied a cURL command? Press <Kbd>Ctrl V</Kbd> on the workbench and
+            it opens in a new tab. Pasting it into the URL bar fills the current
+            request instead.
           </p>
           <h2 className="mt-7 text-[18px] font-extrabold tracking-tight text-ink">
             Supported HTTP methods
@@ -133,11 +137,9 @@ export function buildCoreGuideSections(
             Tab shortcuts
           </h2>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
-            Switch tabs with <Kbd>Ctrl Tab</Kbd> /{' '}
-            <Kbd>Ctrl Shift Tab</Kbd> or{' '}
-            <Kbd>Alt 1..9</Kbd>. Close with{' '}
-            <Kbd>Ctrl W</Kbd> and reopen the last closed tab
-            (including unsaved edits) with{' '}
+            Switch tabs with <Kbd>Ctrl Tab</Kbd> / <Kbd>Ctrl Shift Tab</Kbd> or{' '}
+            <Kbd>Alt 1..9</Kbd>. Close with <Kbd>Ctrl W</Kbd> and reopen the
+            last closed tab (including unsaved edits) with{' '}
             <Kbd>Ctrl Shift T</Kbd>.
           </p>
         </>
@@ -164,9 +166,8 @@ export function buildCoreGuideSections(
           </h2>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
             Switch environments from the top bar menu or with{' '}
-            <Kbd>Ctrl Alt 1..9</Kbd>. Open the Environments
-            manager with <Kbd>Ctrl 3</Kbd> or{' '}
-            <Kbd>Ctrl Shift E</Kbd>.
+            <Kbd>Ctrl Alt 1..9</Kbd>. Open the Environments manager with{' '}
+            <Kbd>Ctrl 3</Kbd> or <Kbd>Ctrl Shift E</Kbd>.
           </p>
         </>
       ),
@@ -182,8 +183,8 @@ export function buildCoreGuideSections(
       content: (
         <p className="text-[14px] leading-relaxed text-muted">
           Open <strong className="text-ink">Streams &amp; Mock</strong> with{' '}
-          <Kbd>Ctrl 2</Kbd> to work with WebSocket,
-          Server-Sent Events, Socket.IO, MQTT 5.0, gRPC (reflection or{' '}
+          <Kbd>Ctrl 2</Kbd> to work with WebSocket, Server-Sent Events,
+          Socket.IO, MQTT 5.0, gRPC (reflection or{' '}
           <code className="rounded bg-sunken px-1.5 py-0.5 text-[12.5px] text-ink">
             .proto
           </code>
@@ -200,10 +201,12 @@ export function buildCoreGuideSections(
       content: (
         <p className="text-[14px] leading-relaxed text-muted">
           Visit <strong className="text-ink">OpenAPI &amp; Sync</strong> (
-          <Kbd>Ctrl 5</Kbd>) to import specs or cURL /
-          Postman / Bruno / HAR collections, connect a Bring-Your-Own-Backend
-          sync server with optional AES-256-GCM encryption, or link a Schematica
-          instance.
+          <Kbd>Ctrl 5</Kbd>) to import specs or cURL / Postman / Bruno / HAR
+          collections, connect a Bring-Your-Own-Backend sync server with
+          optional AES-256-GCM encryption, or link a Schematica instance. To
+          export one collection as OpenAPI or Postman, pick it in{' '}
+          <strong className="text-ink">Export a collection</strong> and press
+          Copy export.
         </p>
       ),
     },
@@ -325,9 +328,7 @@ export function buildCoreGuideSections(
                 <tr key={cmd.id}>
                   <td className="py-2 pr-4 text-ink">{cmd.label}</td>
                   <td className="py-2 text-right">
-                    <Kbd>
-                      {formatChord(resolveChord(cmd.id, bindings))}
-                    </Kbd>
+                    <Kbd>{formatChord(resolveChord(cmd.id, bindings))}</Kbd>
                   </td>
                 </tr>
               ),
@@ -339,16 +340,24 @@ export function buildCoreGuideSections(
     {
       id: 'agents',
       title: 'Working with agents (MCP)',
-      summary: 'Scopes, kill switch, scrubbing, and CLI parity.',
-      keywords: 'agent mcp cli scopes audit kill switch scrub',
+      summary: 'Two ways to connect, scopes, kill switch, and scrubbing.',
+      keywords: 'agent mcp cli http stdio scopes audit kill switch scrub',
       content: (
         <>
           <p className="text-[14px] leading-relaxed text-muted">
-            External assistants can connect to TAPA over stdio using{' '}
+            An AI assistant can use TAPA through MCP, in two ways that share the
+            same tools and permissions.{' '}
+            <strong className="text-ink">App (HTTP)</strong> is a server built
+            into this app on 127.0.0.1 with a bearer token; it needs only TAPA,
+            open. <strong className="text-ink">tapa-cli</strong> is the
+            command-line companion, started by the assistant with{' '}
             <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
               tapa-cli mcp
-            </code>{' '}
-            or invoke any registry command directly as{' '}
+            </code>
+            ; it also works while TAPA is closed. Pick one in{' '}
+            <strong className="text-ink">Settings &rarr; Agents (MCP)</strong>{' '}
+            and copy the snippet for your assistant. You can also run any
+            command from a shell as{' '}
             <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
               tapa-cli &lt;command&gt; --json
             </code>
