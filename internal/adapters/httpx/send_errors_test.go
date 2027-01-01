@@ -66,6 +66,13 @@ func TestSendErrors_AreActionableAndKeepTheCause(t *testing.T) {
 	})
 
 	t.Run("unknown host says the lookup failed", func(t *testing.T) {
+		for _, k := range []string{
+			"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+			"http_proxy", "https_proxy", "all_proxy", "no_proxy",
+		} {
+			t.Setenv(k, "")
+		}
+
 		// Some networks (captive portals, wildcard DNS) answer for names that do not exist; the
 		// behaviour under test cannot be produced there.
 		if addrs, err := net.LookupHost("no-such-host.invalid"); err == nil && len(addrs) > 0 {
@@ -76,6 +83,7 @@ func TestSendErrors_AreActionableAndKeepTheCause(t *testing.T) {
 		// busy machine, and a timeout is a different error than the one this case checks.
 		req := baseReq("http://no-such-host.invalid/")
 		req.TimeoutMs = 30000
+		req.ProxyOff = true
 
 		_, err := httpx.NewExecutor().Execute(context.Background(), req, domain.VariableScope{})
 		require.Error(t, err)
