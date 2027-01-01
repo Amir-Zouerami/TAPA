@@ -68,10 +68,12 @@ jobs:
               cp bin/*.deb "release/tapa_${TAG}_linux_amd64.deb"
               cp bin/*.rpm "release/tapa_${TAG}_linux_amd64.rpm"
               cp bin/*.pkg.tar.zst "release/tapa_${TAG}_linux_amd64.pkg.tar.zst"
+              cp bin/tapa-cli "release/tapa-cli_${TAG}_linux_amd64"
               ;;
             Windows)
               cp bin/tapa.exe "release/tapa_${TAG}_windows_amd64_portable.exe"
               cp bin/*installer.exe "release/tapa_${TAG}_windows_amd64_setup.exe"
+              cp bin/tapa-cli.exe "release/tapa-cli_${TAG}_windows_amd64.exe"
               ;;
             macOS)
               arch=$(uname -m | sed 's/x86_64/amd64/')
@@ -116,6 +118,7 @@ jobs:
           | Arch / Manjaro | \`tapa_${TAG}_linux_amd64.pkg.tar.zst\` | \`sudo pacman -U ./file\` |
           | Linux (bare binary, fastest start) | \`tapa_${TAG}_linux_amd64\` | \`chmod +x\`, then run. Needs GTK 4 and WebKitGTK 6 installed |
           | macOS | \`tapa_${TAG}_macos_*.zip\` | Apple-silicon build |
+          | Command line and agents | \`tapa-cli_${TAG}_linux_amd64\`, \`tapa-cli_${TAG}_windows_amd64.exe\`, \`tapa-cli_${TAG}_macos_*\` | Optional. The \`.deb\`, \`.rpm\`, Arch package and Windows installer already include it as \`tapa-cli\` |
 
           Builds are not code-signed. Windows SmartScreen may warn ("More info", then "Run anyway"), and macOS may need \`xattr -dr com.apple.quarantine TAPA.app\` once. Verify downloads against \`SHA256SUMS.txt\`.
           EOF

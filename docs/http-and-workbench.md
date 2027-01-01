@@ -12,7 +12,7 @@ The workbench is designed around flat, high-contrast surfaces and fast keyboard 
 
 ## Request Editor
 
-- **Params & URL bar:** Paste a full URL or raw `cURL` command directly into the URL bar to auto-populate method, headers, and body.
+- **Params & URL bar:** Paste a full URL or raw `cURL` command directly into the URL bar to auto-populate method, headers, and body. Press `Ctrl+V` (`Cmd+V` on macOS) anywhere else on the workbench page with a `cURL` command on the clipboard and it opens in a new tab.
 - **Variables:** Type `{{variableName}}` anywhere in URLs, headers, or bodies. Hover any variable to preview its resolved value (secrets stay masked) and edit it inline.
 - **Body modes:** JSON, XML, GraphQL, `form-data`, `x-www-form-urlencoded`, raw text, and binary file upload.
 - **Auth inheritance:** Configure authentication at the collection, folder, or request level:

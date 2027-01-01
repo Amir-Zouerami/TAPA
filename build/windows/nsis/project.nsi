@@ -93,6 +93,11 @@ Section
     
     !insertmacro wails.files
 
+    # Command-line companion: "tapa-cli mcp" is what agents such as Claude Code, Cursor and VS Code start.
+    !ifdef ARG_CLI_BINARY
+        File "/oname=tapa-cli.exe" "${ARG_CLI_BINARY}"
+    !endif
+
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 

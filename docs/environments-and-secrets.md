@@ -4,6 +4,8 @@ TAPA keeps credentials out of plain-text files and separates variables cleanly b
 
 ![Environments Editor](images/environments-dark.png)
 
+On the **Variables** page, collections are listed on the left. With more than eight collections a **Filter collections** box appears above the list.
+
 ## Variable Scopes & Precedence
 
 Every variable lives on one page, **Environments**, with three kinds in the list on the left. Each one says in a sentence what it is and which value wins:

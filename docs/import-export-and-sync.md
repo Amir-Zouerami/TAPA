@@ -18,6 +18,14 @@ Bring existing API definitions and collections into TAPA in seconds, back them u
 | **`.tapa` Archive** | Yes | Yes |
 | **`.env`** | Yes | Yes (secrets off by default) |
 
+### Exporting a collection
+
+On **OpenAPI & Sync**, pick the collection in **Export a collection** (the list has a search box, so it stays easy with many collections), choose **OpenAPI 3.1 JSON**, **OpenAPI 3.1 YAML** or **Postman v2.1 JSON**, and press **Copy export**. The export goes to the clipboard; clear the clipboard afterwards if the content is sensitive.
+
+### Pasting a cURL command
+
+With a cURL command on the clipboard, press `Ctrl+V` (`Cmd+V` on macOS) on the workbench page and it opens as a new request tab. Pasting it into the URL bar fills the current request instead. **OpenAPI & Sync > Import cURL Command** does the same from a text box.
+
 OpenAPI imports attach each endpoint's **response schema** to the request, powering autocomplete in the visual test builder and typed `Tapa.response.json()` in the Monaco script editor.
 
 ## Connecting to Schematica
@@ -57,7 +65,7 @@ Sync your workspace with any self-hosted HTTP server implementing the simple `/s
 
 ## Agents (MCP)
 
-TAPA exposes its command registry over both local IPC (`tapa-cli`), stdio MCP (`tapa-cli mcp`), and an optional loopback-only streamable HTTP MCP server protected by a bearer token.
+TAPA exposes its command registry to AI agents in two ways that share the same tools and permissions: a loopback-only streamable HTTP MCP server built into the app (protected by a bearer token, available while TAPA is open), and stdio MCP through the `tapa-cli` companion (`tapa-cli mcp`, which also works with TAPA closed). `tapa-cli` additionally runs any command from the shell.
 
 ![Settings — Agents (MCP)](images/settings-agents-dark.png)
 

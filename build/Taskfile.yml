@@ -69,6 +69,17 @@ tasks:
     cmds:
       - yarn install
 
+  build:cli:
+    summary: Builds tapa-cli, the command-line companion (send, run, MCP for agents), for GOOS
+    vars:
+      TARGET_OS: '{{.GOOS | default OS}}'
+      OUTPUT: '{{.BIN_DIR | default "bin"}}/tapa-cli{{if eq .TARGET_OS "windows"}}.exe{{end}}'
+    env:
+      CGO_ENABLED: "0"
+      GOOS: '{{.TARGET_OS}}'
+    cmds:
+      - go build -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.OUTPUT}}" ./cmd/tapa
+
   build:frontend:
     label: build:frontend (DEV={{.DEV}} RUNNER={{.PACKAGE_MANAGER}})
     summary: Build the frontend project

@@ -43,6 +43,8 @@ jobs:
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@latest
       - name: Package
         run: wails3 package
+      - name: Build tapa-cli
+        run: CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-w -s" -o tapa-cli ./cmd/tapa
       - uses: actions/upload-artifact@v7
         with:
           name: tapa-${{ inputs.runner }}
@@ -57,3 +59,8 @@ jobs:
           (cd bin && zip -r "../$name" . -x "*.DS_Store")
           shasum -a 256 "$name" | sed 's/ \*/  /' > "$name.sha256"
           gh release upload "$TAG" "$name" "$name.sha256" --repo "$GITHUB_REPOSITORY" --clobber
+          # The command-line companion (MCP for agents, send, run) as its own download.
+          cli="tapa-cli_${TAG}_macos_${arch}"
+          cp tapa-cli "$cli"
+          shasum -a 256 "$cli" | sed 's/ \*/  /' > "$cli.sha256"
+          gh release upload "$TAG" "$cli" "$cli.sha256" --repo "$GITHUB_REPOSITORY" --clobber

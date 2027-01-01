@@ -19,6 +19,9 @@ release: "1"
 contents:
   - src: "./bin/tapa"
     dst: "/usr/local/bin/tapa"
+  # Command-line companion: `tapa-cli mcp` is what agents such as Claude Code, Cursor and VS Code start.
+  - src: "./bin/tapa-cli"
+    dst: "/usr/local/bin/tapa-cli"
   - src: "./build/appicon.png"
     dst: "/usr/share/icons/hicolor/128x128/apps/tapa.png"
   - src: "./build/linux/tapa.desktop"

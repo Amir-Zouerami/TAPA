@@ -35,7 +35,7 @@ Your APIs. Your machine. No mandatory account, no cloud lock-in.
 
 - 🗂️ **Isolated Workspaces** — Every workspace gets its own SQLite database, keychain scope, and accent bar so switching never mixes data.
 
-- 🤖 **Agent & MCP Ready** — Built-in command registry powering `tapa-cli`, stdio MCP (`tapa-cli mcp`), and an optional loopback HTTP MCP server with bearer auth, granular scopes, audit log, and a live kill switch.
+- 🤖 **Agent & MCP Ready** — Let Claude, Cursor or VS Code work with your collections. Two ways to connect: the **built-in HTTP MCP server** (only TAPA needed, while it is open) or **`tapa-cli mcp`** (works with TAPA closed). Granular scopes, audit log, secret masking, and a live kill switch. [How to connect](#-use-tapa-with-an-ai-agent-mcp).
 
 - 🎨 **Keyboard-First & Themeable** — Dark (default), light, and system themes, accent presets, command palette (`Ctrl+K`), quick request jumper (`Ctrl+P`), and self-hosted fonts (`Plus Jakarta Sans`, `JetBrains Mono`, `Vazirmatn`).
 
@@ -55,6 +55,7 @@ Get the file for your system from the [latest release](https://github.com/Amir-Z
 | Arch / Manjaro | `tapa_<version>_linux_amd64.pkg.tar.zst` | `sudo pacman -U ./tapa_<version>_linux_amd64.pkg.tar.zst` |
 | Linux, bare binary (**fastest start**) | `tapa_<version>_linux_amd64` | `chmod +x` the file, then run it. Needs GTK 4 and WebKitGTK 6 installed |
 | macOS | `tapa_<version>_macos_<arch>.zip` | Unzip, then see the note below |
+| Command line and agents (optional) | `tapa-cli_<version>_linux_amd64`, `tapa-cli_<version>_windows_amd64.exe`, `tapa-cli_<version>_macos_<arch>` | The `.deb`, `.rpm`, Arch package and Windows installer already include `tapa-cli`. Download it separately only for the AppImage, the bare binary or the portable `.exe` |
 
 > **Fastest option on Linux:** the bare binary (`tapa_<version>_linux_amd64`) starts the quickest. The AppImage bundles its own libraries inside a compressed image that has to be mounted on every launch, so it boots more slowly. Use the AppImage when you want one file that runs on any distro without installing GTK and WebKitGTK yourself.
 
@@ -73,6 +74,89 @@ xattr -dr com.apple.quarantine /Applications/TAPA.app
 (Adjust the path if you put the app somewhere else. You can also right-click the app, choose **Open**, then confirm.)
 
 **Verify your download** (optional): compare the checksum with `SHA256SUMS.txt`, for example `sha256sum -c SHA256SUMS.txt --ignore-missing` on Linux or `Get-FileHash <file>` in PowerShell.
+
+---
+
+## 🤖 Use TAPA with an AI agent (MCP)
+
+**What it is.** MCP (Model Context Protocol) is the standard way for an AI assistant such as Claude, Cursor or VS Code to use another program. The assistant connects to TAPA, asks what it can do, and then calls those tools: list your collections, read a request, send it, run a collection, read the response. TAPA decides what the assistant is allowed to do, and you can change that at any time.
+
+### What agents are allowed to do
+
+All of it is controlled in **Settings > Agents (MCP)**, and every change takes effect immediately:
+
+| Setting | Default | What it allows |
+| --- | --- | --- |
+| **Enable MCP server** (master switch) | On | Off blocks every agent call at once and disconnects connected assistants |
+| Allow agents to **read** | On | Collections, requests, environments (secrets hidden), history, the guide |
+| Allow agents to **edit** | **Off** | Create, change and delete requests, collections, folders, examples, environments and variables |
+| Allow agents to **send requests** | **Off** | Send requests and run collections (this talks to real servers) |
+| Never reveal **secret values** | On | An agent can use a secret in a request without ever seeing it |
+| **Loopback HTTP server** | **Off** | The built-in server described below |
+
+Secrets are masked for agents, the response bodies they get are scrubbed of credentials, and every call is written to an **audit log** in the same Settings page, together with the list of connected assistants.
+
+### Two ways to connect
+
+Both give the assistant the **same tools and the same permissions**. Pick the one that fits:
+
+| | **A. Built-in HTTP server** | **B. `tapa-cli`** |
+| --- | --- | --- |
+| What it is | A server inside the TAPA app | A small command-line program the assistant starts itself (`tapa-cli mcp`) |
+| What you need | Only the TAPA app, **open** | The app **and** the `tapa-cli` file |
+| TAPA closed | Not available | Works, it opens your workspace itself |
+| TAPA open | Works | Works, and changes appear in the TAPA window at once |
+| Off by default? | **Yes**, you switch it on in Settings | No, but agents can only read until you allow more |
+| Good for | Claude Code, Cursor, VS Code | Claude Desktop, and any assistant that starts a command |
+
+**Why are there two programs?** `tapa` is the desktop app, with the window. `tapa-cli` is a small companion without a window. It is what assistants start for option B, and you can also use it yourself in a terminal or in CI: `tapa-cli send` sends a request, `tapa-cli run "My Collection" --junit report.xml` runs a collection. Both read the same workspace.
+
+### Which download has what
+
+| You installed | HTTP server (A) | `tapa-cli` (B) |
+| --- | --- | --- |
+| Debian / Ubuntu `.deb` | Yes | **Included**, at `/usr/local/bin/tapa-cli` |
+| Fedora / openSUSE `.rpm` | Yes | **Included**, at `/usr/local/bin/tapa-cli` |
+| Arch / Manjaro package | Yes | **Included**, at `/usr/local/bin/tapa-cli` |
+| Windows installer (`_setup.exe`) | Yes | **Included**, in the install folder next to `tapa.exe` |
+| Linux AppImage | Yes | Not included. Download it, or use A |
+| Linux bare binary | Yes | Not included. Download it, or use A |
+| Windows portable `.exe` | Yes | Not included. Download it, or use A |
+| macOS | Yes | Not in the zip. Download `tapa-cli_<version>_macos_<arch>` from the release page, or use A. Like the app it is unsigned: run `xattr -d com.apple.quarantine tapa-cli` once |
+
+The HTTP server is part of the app, so **every** build has it. `tapa-cli` is a separate file: where it is not included you can download `tapa-cli_<version>_linux_amd64` or `tapa-cli_<version>_windows_amd64.exe` from the [release page](https://github.com/Amir-Zouerami/TAPA/releases/latest).
+
+### Set up option A: the built-in HTTP server
+
+1. Open **Settings > Agents (MCP)** in TAPA.
+2. Turn on **Loopback HTTP MCP server**. TAPA creates a token for you. Press **Save**: the server starts when you save.
+3. Under **Connect an MCP client**, choose **App (HTTP)**, pick your assistant and press **Copy**. The snippet already contains your port and token.
+4. Paste it into your assistant's MCP settings. For Claude Code the snippet is one command:
+
+```sh
+claude mcp add --transport http tapa http://127.0.0.1:18741/mcp \
+  --header "Authorization: Bearer <your token>"
+```
+
+TAPA must be open while the assistant uses it. The server listens on `127.0.0.1` only, which means **this computer and nothing else**: it cannot be reached from your network or the internet, and every request needs the token. If the port is used by another program, Settings shows a red message and you can pick another port there.
+
+### Set up option B: `tapa-cli`
+
+1. Make sure `tapa-cli` is installed (see the table above).
+2. In **Settings > Agents (MCP)** choose the **tapa-cli** tab, pick your assistant and press **Copy**.
+3. Paste it into your assistant's MCP settings. For Claude Desktop, Cursor and VS Code that is a few lines of JSON, for Claude Code:
+
+```sh
+claude mcp add tapa -- tapa-cli mcp --client claude-code
+```
+
+If `tapa-cli` is not on your `PATH` (for example on Windows, where the installer puts it in its own folder), use its full path as the command, for example `C:\\Program Files\\Amir Zouerami\\TAPA\\tapa-cli.exe` in JSON (the installer's default folder is `C:\Program Files\Amir Zouerami\TAPA`).
+
+### Check that it works
+
+Ask your assistant something like "list my TAPA collections". Then look at **Settings > Agents (MCP)**: the assistant appears under connected clients and the call shows in the audit log. Use **Disconnect all agents** or the master switch to cut access immediately.
+
+More details (every tool, permission rules, exit codes for scripts): [docs/AGENTS.md](docs/AGENTS.md).
 
 ---
 
@@ -106,7 +190,7 @@ go build -o bin/tapa-cli ./cmd/tapa
 ./bin/TAPA
 ```
 
-### Headless CLI & MCP
+### Headless CLI
 
 ```sh
 # Send a request from the terminal
@@ -114,10 +198,9 @@ go build -o bin/tapa-cli ./cmd/tapa
 
 # Run a collection and emit a JUnit report for CI
 ./bin/tapa-cli run "Orders API" --env "Staging" --junit report.xml
-
-# Start the stdio MCP server
-./bin/tapa-cli mcp
 ```
+
+`tapa-cli` is the command-line companion to the desktop app (`tapa`). The same build also starts the MCP server for AI agents, see [Connect an AI agent](#-use-tapa-with-an-ai-agent-mcp).
 
 ---
 

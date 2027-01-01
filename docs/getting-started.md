@@ -28,6 +28,8 @@ Launch the desktop app:
 ./bin/TAPA
 ```
 
+`tapa-cli` is the command-line companion (send, run for CI, and the MCP server for AI agents). See [Working with Agents](AGENTS.md#connect-an-agent).
+
 ### Run in Dev Mode
 
 ```sh
