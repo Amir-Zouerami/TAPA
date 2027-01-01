@@ -86,7 +86,7 @@ test('e2e: UI collection & request send, real MCP agent edit, real kill switch',
 
   // 1. Create a collection and request through the real UI.
   await page.getByRole('button', { name: 'New collection' }).click();
-  await expect(page.getByRole('button', { name: 'Starter Workspace' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Starter Workspace', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add request' }).first().click();
 
   // Set the request URL to our local Go test server and send it.
@@ -142,7 +142,7 @@ test('e2e: UI collection & request send, real MCP agent edit, real kill switch',
 
   // Live agent edit must appear in the sidebar without a reload.
   await expect(
-    page.getByRole('button', { name: 'MCP Live Collection' }),
+    page.getByRole('button', { name: 'MCP Live Collection', exact: true }),
   ).toBeVisible();
 
   // 3. Open Settings > Agents (MCP), assert 1 connected session in the UI,
