@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Globe, Boxes, Layers } from 'lucide-react';
 
+import { Input } from '@/shared/ui/Input';
 import { NavItem } from '@/shared/ui/NavItem';
 import { Button, ActionButton } from '@/shared/ui/Button';
 import type { Collection, Environment } from '@/shared/types/domain';
@@ -24,6 +25,9 @@ const GLOBALS_PLACEHOLDER: Environment = {
 
 const sameRef = (a: VariableScopeRef | null, b: VariableScopeRef) =>
   a !== null && a.kind === b.kind && a.id === b.id;
+
+/** With more collections than this the rail gets a filter box, so a long list stays easy to search. */
+const COLLECTION_FILTER_THRESHOLD = 8;
 
 function RailHeading({
   icon,
@@ -113,6 +117,7 @@ export function EnvironmentsView() {
   const setActiveEnvId = useWorkspaceStore((s) => s.setActiveEnvId);
   const refreshSnapshot = useWorkspaceStore((s) => s.refreshSnapshot);
   const showToast = useWorkspaceStore((s) => s.showToast);
+  const [collectionFilter, setCollectionFilter] = useState('');
 
   const drafts = useEnvDraftStore((s) => s.drafts);
   const collectionDrafts = useEnvDraftStore((s) => s.collectionDrafts);
@@ -130,6 +135,14 @@ export function EnvironmentsView() {
   }, [select]);
 
   if (!snapshot) return null;
+
+  const needle = collectionFilter.trim().toLowerCase();
+  const visibleCollections =
+    needle === '' || snapshot.collections.length <= COLLECTION_FILTER_THRESHOLD
+      ? snapshot.collections
+      : snapshot.collections.filter((c) =>
+          c.name.toLowerCase().includes(needle),
+        );
 
   const globals = snapshot.environments.filter((e) => e.isGlobal);
   const globalRows = globals.length > 0 ? globals : [GLOBALS_PLACEHOLDER];
@@ -338,7 +351,21 @@ export function EnvironmentsView() {
             Collections you create show up here, with the variables they share.
           </p>
         )}
-        {snapshot.collections.map((col) => (
+        {snapshot.collections.length > COLLECTION_FILTER_THRESHOLD && (
+          <div className="px-2 pb-1.5">
+            <Input
+              variant="control"
+              aria-label="Filter collections"
+              placeholder="Filter collections…"
+              value={collectionFilter}
+              onChange={(e) => {
+                setCollectionFilter(e.target.value);
+              }}
+              className="w-full"
+            />
+          </div>
+        )}
+        {visibleCollections.map((col) => (
           <RailRow
             key={col.id}
             selected={sameRef(openRef, { kind: 'collection', id: col.id })}

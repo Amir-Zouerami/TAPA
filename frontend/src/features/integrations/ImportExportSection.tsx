@@ -4,6 +4,7 @@ import { FileCode2, FolderDown } from 'lucide-react';
 import { Input } from '@/shared/ui/Input';
 import { Button } from '@/shared/ui/Button';
 import { SectionCard } from '@/shared/ui/SectionCard';
+import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 
@@ -25,19 +26,17 @@ const EXTRA_IMPORTS: readonly {
   { kind: 'tapa', label: 'Import .tapa', accept: '.tapa,.json' },
 ];
 
-const COLLECTION_EXPORTS = [
-  ['openapi', 'Export Collection as OpenAPI 3.1:'],
-  ['postman', 'Export Collection as Postman v2.1:'],
-  ['openapi-yaml', 'Export Collection as OpenAPI 3.1 YAML:'],
-] as const;
-
-type CollectionExportKind = (typeof COLLECTION_EXPORTS)[number][0];
+type CollectionExportKind = 'openapi' | 'postman' | 'openapi-yaml';
 
 const EXPORT_LABELS: Record<CollectionExportKind, string> = {
   openapi: 'OpenAPI 3.1 JSON',
   postman: 'Postman v2.1 JSON',
-  'openapi-yaml': 'OpenAPI YAML',
+  'openapi-yaml': 'OpenAPI 3.1 YAML',
 };
+
+const EXPORT_FORMAT_OPTIONS = (
+  Object.keys(EXPORT_LABELS) as CollectionExportKind[]
+).map((kind) => ({ value: kind, label: EXPORT_LABELS[kind] }));
 
 const ROW_CLASS =
   'flex flex-wrap items-center gap-2 border-t border-line/60 pt-2.5 text-xs text-subtle';
@@ -56,9 +55,18 @@ export function ImportExportSection() {
   const showToast = useWorkspaceStore((s) => s.showToast);
 
   const [openApiUrl, setOpenApiUrl] = useState('');
+  const [exportCollectionId, setExportCollectionId] = useState('');
+  const [exportKind, setExportKind] = useState<CollectionExportKind>('openapi');
   const { run, pending } = useAsyncAction();
 
   if (!snapshot) return null;
+
+  // A collection that was deleted since it was picked falls back to the first one.
+  const exportTargetId = snapshot.collections.some(
+    (c) => c.id === exportCollectionId,
+  )
+    ? exportCollectionId
+    : (snapshot.collections[0]?.id ?? '');
 
   const importTargetCollectionId =
     snapshot.collections[0]?.id ?? STARTER_COLLECTION_ID;
@@ -236,24 +244,47 @@ export function ImportExportSection() {
           </div>
         </div>
 
-        {COLLECTION_EXPORTS.map(([kind, label]) => (
-          <div key={kind} className={ROW_CLASS}>
-            <span>{label}</span>
+        <div className={ROW_CLASS}>
+          <span>Export a collection:</span>
 
-            {snapshot.collections.map((c) => (
+          {snapshot.collections.length === 0 ? (
+            <span>There are no collections to export yet.</span>
+          ) : (
+            <>
+              <CustomSelect
+                ariaLabel="Collection to export"
+                value={exportTargetId}
+                options={snapshot.collections.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                }))}
+                onChange={setExportCollectionId}
+                className="w-60"
+                menuMinWidth="260px"
+                disabled={pending}
+              />
+
+              <CustomSelect
+                ariaLabel="Export format"
+                value={exportKind}
+                options={EXPORT_FORMAT_OPTIONS}
+                onChange={setExportKind}
+                className="w-48"
+                disabled={pending}
+              />
+
               <Button
-                key={c.id}
                 disabled={pending}
                 onClick={() => {
-                  exportCollection(kind, c.id);
+                  exportCollection(exportKind, exportTargetId);
                 }}
                 size="sm"
               >
-                {c.name}
+                Copy export
               </Button>
-            ))}
-          </div>
-        ))}
+            </>
+          )}
+        </div>
 
         <p className="text-[11px] text-subtle">
           Exports are copied to the clipboard, which other apps may be able to
