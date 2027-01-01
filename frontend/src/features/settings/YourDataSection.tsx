@@ -16,7 +16,7 @@ interface CardProps {
 
 function Card({ title, children, actions }: CardProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line py-4 last:border-b-0">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line py-4 first:pt-0 last:border-b-0">
       <div className="min-w-0 flex-1 basis-[320px]">
         <h3 className="text-[13.5px] font-semibold text-ink">{title}</h3>
         <p className="mt-0.5 max-w-[560px] text-[12.5px] leading-relaxed text-muted">
@@ -106,7 +106,7 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
     });
 
   return (
-    <section className="flex flex-col py-2">
+    <section className="flex flex-col">
       <Card
         title="Export your workspace"
         actions={
@@ -273,32 +273,32 @@ export function YourDataSection({ sqlite }: { sqlite: boolean }) {
           className="max-w-md"
           bodyClassName="flex flex-col gap-4 p-6"
         >
-            <h2 className="text-[18px] font-extrabold tracking-tight text-ink">
-              Restart TAPA to finish restoring
-            </h2>
-            <p className="text-[13px] leading-relaxed text-muted">
-              The backup is checked and ready. It replaces your data the next
-              time TAPA starts, and what it replaces is kept in the backups
-              folder. Close TAPA now, then open it again.
-            </p>
-            <div className="flex justify-end gap-2.5">
-              <Button
-                onClick={() => {
-                  setRestartNeeded(false);
-                }}
-              >
-                Later
-              </Button>
-              <Button
-                autoFocus
-                onClick={() => {
-                  void Application.Quit().catch(() => undefined);
-                }}
-                variant="primary"
-              >
-                Quit TAPA now
-              </Button>
-            </div>
+          <h2 className="text-[18px] font-extrabold tracking-tight text-ink">
+            Restart TAPA to finish restoring
+          </h2>
+          <p className="text-[13px] leading-relaxed text-muted">
+            The backup is checked and ready. It replaces your data the next time
+            TAPA starts, and what it replaces is kept in the backups folder.
+            Close TAPA now, then open it again.
+          </p>
+          <div className="flex justify-end gap-2.5">
+            <Button
+              onClick={() => {
+                setRestartNeeded(false);
+              }}
+            >
+              Later
+            </Button>
+            <Button
+              autoFocus
+              onClick={() => {
+                void Application.Quit().catch(() => undefined);
+              }}
+              variant="primary"
+            >
+              Quit TAPA now
+            </Button>
+          </div>
         </DialogFrame>
       )}
     </section>

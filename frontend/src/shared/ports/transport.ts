@@ -19,6 +19,7 @@ import type {
   RequestExample,
   SchematicaNote,
   AgentAuditEntry,
+  AgentHTTPStatus,
   ExecutionResult,
   WorkspaceCookie,
   GRPCInvokeResult,
@@ -133,6 +134,8 @@ export interface WorkspaceTransport {
   saveSettings(settings: UserSettings): Promise<UserSettings>;
   listAgentAudit(limit?: number): Promise<AgentAuditEntry[]>;
   listAgentSessions(): Promise<AgentSession[]>;
+  getAgentHttpStatus(): Promise<AgentHTTPStatus>;
+  revealAgentHttpToken(): Promise<string>;
   testPostgresConnection(dsn: string): Promise<void>;
 
   importCurl(curlCmd: string): Promise<HttpRequest>;

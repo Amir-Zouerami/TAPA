@@ -4,6 +4,7 @@
 export {
     AccentPreset,
     AgentAuditEntry,
+    AgentHTTPStatus,
     AgentOutcome,
     AgentScope,
     AgentSession,

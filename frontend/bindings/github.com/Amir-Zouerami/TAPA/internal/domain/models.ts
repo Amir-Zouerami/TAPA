@@ -71,6 +71,33 @@ export class AgentAuditEntry {
 }
 
 /**
+ * AgentHTTPStatus reports whether the loopback HTTP MCP server is running, for Settings > Agents.
+ * Error says why it is not, for example when another program already uses the port.
+ */
+export class AgentHTTPStatus {
+    "running": boolean;
+    "address"?: string;
+    "error"?: string;
+
+    /** Creates a new AgentHTTPStatus instance. */
+    constructor($$source: Partial<AgentHTTPStatus> = {}) {
+        if (!("running" in $$source)) {
+            this["running"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AgentHTTPStatus instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AgentHTTPStatus {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AgentHTTPStatus($$parsedSource as Partial<AgentHTTPStatus>);
+    }
+}
+
+/**
  * AgentOutcome records whether an agent command ran, was refused, hit a limit, or failed.
  */
 export enum AgentOutcome {

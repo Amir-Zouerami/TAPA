@@ -30,6 +30,7 @@ export {
   type AgentSettings,
   type StorageBackend,
   type AgentAuditEntry,
+  type AgentHTTPStatus,
   type SchematicaSyncMode,
 } from './domainSettings';
 export {

@@ -59,6 +59,8 @@ export const workspaceTransport: Pick<
   | 'saveSettings'
   | 'listAgentAudit'
   | 'listAgentSessions'
+  | 'getAgentHttpStatus'
+  | 'revealAgentHttpToken'
   | 'getAppInfo'
   | 'checkForUpdates'
   | 'openReleasePage'
@@ -177,6 +179,20 @@ export const workspaceTransport: Pick<
 
   async listAgentSessions() {
     return arr(await WorkspaceDataService.ListAgentSessions()).map(mapAgentSession);
+  },
+
+  revealAgentHttpToken() {
+    return WorkspaceDataService.RevealAgentHTTPToken();
+  },
+
+  async getAgentHttpStatus() {
+    const status = await WorkspaceDataService.GetAgentHTTPStatus();
+
+    return {
+      running: status.running,
+      address: status.address ?? '',
+      error: status.error ?? '',
+    };
   },
 
   testPostgresConnection(dsn) {

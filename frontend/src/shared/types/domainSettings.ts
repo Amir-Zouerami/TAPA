@@ -61,6 +61,13 @@ export interface AgentSession {
   calls: number;
 }
 
+/** Whether the loopback HTTP MCP server is running, and why not when it is not. */
+export interface AgentHTTPStatus {
+  running: boolean;
+  address: string;
+  error: string;
+}
+
 /** One recorded agent command attempt shown in Settings > Agents (MCP). */
 export interface AgentAuditEntry {
   id: string;

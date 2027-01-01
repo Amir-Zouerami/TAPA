@@ -2,8 +2,10 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 
 import { Input } from '@/shared/ui/Input';
 import { Badge } from '@/shared/ui/Badge';
+import { Banner } from '@/shared/ui/Banner';
 import { Button } from '@/shared/ui/Button';
 import { FieldLabel } from '@/shared/ui/Field';
+import { isKeychainValue } from '@/shared/lib/secrets';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { subscribeChangeEvents } from '@/shared/lib/changeEvents';
 import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
@@ -12,6 +14,7 @@ import {
   type AgentSession,
   type AgentSettings,
   type AgentAuditEntry,
+  type AgentHTTPStatus,
   DEFAULT_AGENT_SETTINGS,
 } from '@/shared/types/domain';
 
@@ -46,10 +49,35 @@ export function AgentsSection({
 
   const [audit, setAudit] = useState<AgentAuditEntry[]>([]);
   const [sessions, setSessions] = useState<AgentSession[]>([]);
+  const [httpStatus, setHttpStatus] = useState<AgentHTTPStatus | null>(null);
   const [loadingAudit, setLoadingAudit] = useState(false);
   const auditSeqRef = useRef(0);
 
   const agent: AgentSettings = settings.agent ?? DEFAULT_AGENT_SETTINGS;
+
+  // Once saved, the settings only hold a keychain placeholder, so the real token is fetched for the
+  // Copy button and the client snippets.
+  const [storedToken, setStoredToken] = useState('');
+  const tokenInKeychain = isKeychainValue(agent.httpToken);
+  const httpToken = tokenInKeychain ? storedToken : (agent.httpToken ?? '');
+
+  useEffect(() => {
+    if (!transport || !tokenInKeychain) return;
+
+    let cancelled = false;
+    transport
+      .revealAgentHttpToken()
+      .then((token) => {
+        if (!cancelled) setStoredToken(token);
+      })
+      .catch(() => {
+        if (!cancelled) setStoredToken('');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [transport, tokenInKeychain]);
 
   const updateAgent = (edits: Partial<AgentSettings>) => {
     patch({ agent: { ...agent, ...edits } });
@@ -61,15 +89,17 @@ export function AgentsSection({
     const seq = ++auditSeqRef.current;
     setLoadingAudit(true);
 
-    const [auditRes, sessionsRes] = await Promise.allSettled([
+    const [auditRes, sessionsRes, statusRes] = await Promise.allSettled([
       transport.listAgentAudit(50),
       transport.listAgentSessions(),
+      transport.getAgentHttpStatus(),
     ]);
 
     if (seq !== auditSeqRef.current) return;
 
     if (auditRes.status === 'fulfilled') setAudit(auditRes.value);
     if (sessionsRes.status === 'fulfilled') setSessions(sessionsRes.value);
+    if (statusRes.status === 'fulfilled') setHttpStatus(statusRes.value);
     setLoadingAudit(false);
   }, [transport]);
 
@@ -80,10 +110,12 @@ export function AgentsSection({
     void Promise.allSettled([
       transport.listAgentAudit(50),
       transport.listAgentSessions(),
-    ]).then(([auditRes, sessionsRes]) => {
+      transport.getAgentHttpStatus(),
+    ]).then(([auditRes, sessionsRes, statusRes]) => {
       if (cancelled) return;
       if (auditRes.status === 'fulfilled') setAudit(auditRes.value);
       if (sessionsRes.status === 'fulfilled') setSessions(sessionsRes.value);
+      if (statusRes.status === 'fulfilled') setHttpStatus(statusRes.value);
     });
 
     return () => {
@@ -119,8 +151,8 @@ export function AgentsSection({
         <div className="min-w-0">
           <div className="text-[13.5px] font-semibold text-ink">MCP server</div>
           <div className="mt-0.5 text-[12.5px] text-muted">
-            Lets external assistants use TAPA. Start it from the assistant&apos;s
-            settings with{' '}
+            Lets external assistants such as Claude, Cursor or VS Code use TAPA,
+            through the built-in HTTP server below or through{' '}
             <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[11.5px] text-ink">
               tapa-cli mcp
             </code>
@@ -209,7 +241,7 @@ export function AgentsSection({
       />
 
       {(agent.httpEnabled ?? false) && (
-        <div className="mb-3 grid grid-cols-1 gap-3 pb-2 sm:grid-cols-3">
+        <div className="mb-3 grid grid-cols-1 gap-3 pt-3.5 pb-2 sm:grid-cols-3">
           <FieldLabel variant="stackTight" className="text-[12px]">
             <span className="font-semibold text-muted">Port (127.0.0.1)</span>
             <Input
@@ -226,7 +258,10 @@ export function AgentsSection({
               }}
             />
           </FieldLabel>
-          <FieldLabel variant="stackTight" className="text-[12px] sm:col-span-2">
+          <FieldLabel
+            variant="stackTight"
+            className="text-[12px] sm:col-span-2"
+          >
             <span className="font-semibold text-muted">Bearer token</span>
             <div className="flex gap-2">
               <Input
@@ -240,9 +275,9 @@ export function AgentsSection({
                 className="min-w-0 flex-1"
               />
               <Button
-                disabled={!agent.httpToken}
+                disabled={!httpToken}
                 onClick={() => {
-                  const tok = agent.httpToken ?? '';
+                  const tok = httpToken;
                   if (!tok) return;
                   void copyTextToClipboard(tok).then((ok) => {
                     if (ok) showToast('Bearer token copied', 'success');
@@ -263,7 +298,19 @@ export function AgentsSection({
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center gap-3 pb-6">
+      {(agent.httpEnabled ?? false) && httpStatus?.error ? (
+        <Banner tone="danger" density="compact" role="alert" className="mb-3">
+          {httpStatus.error}
+        </Banner>
+      ) : null}
+      {(agent.httpEnabled ?? false) && httpStatus?.running ? (
+        <p className="mb-3 text-[12.5px] text-muted">
+          Listening on <span className="font-mono">{httpStatus.address}</span>{' '}
+          while TAPA is open.
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-3 pt-3.5 pb-6">
         <Button
           disabled={!agent.enabled}
           onClick={onDisableNow}
@@ -303,7 +350,13 @@ export function AgentsSection({
       )}
 
       <div className="h-px bg-line" />
-      <AgentsClientSnippets />
+      <AgentsClientSnippets
+        http={
+          agent.enabled && agent.httpEnabled && httpToken
+            ? { port: agent.httpPort ?? 18741, token: httpToken }
+            : null
+        }
+      />
       <div className="h-px bg-line" />
       <AgentsAuditLog
         audit={audit}

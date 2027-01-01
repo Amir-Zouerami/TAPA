@@ -111,12 +111,21 @@ export function ExportDotEnv(envID: string, includeSecrets: boolean): $Cancellab
 }
 
 /**
+ * GetAgentHTTPStatus reports whether the loopback HTTP MCP server is running, and why not.
+ */
+export function GetAgentHTTPStatus(): $CancellablePromise<domain$0.AgentHTTPStatus> {
+    return $Call.ByID(3447221255).then(($result: any) => {
+        return $$createType3($result);
+    });
+}
+
+/**
  * GetHistoryEntry returns one history entry with its request snapshot and response, which list
  * calls leave out.
  */
 export function GetHistoryEntry(id: string): $CancellablePromise<domain$0.HistoryEntry> {
     return $Call.ByID(51616184, id).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType4($result);
     });
 }
 
@@ -125,7 +134,7 @@ export function GetHistoryEntry(id: string): $CancellablePromise<domain$0.Histor
  */
 export function GetSecretStorageStatus(): $CancellablePromise<domain$0.SecretStorageStatus> {
     return $Call.ByID(2897754267).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType5($result);
     });
 }
 
@@ -134,7 +143,7 @@ export function GetSecretStorageStatus(): $CancellablePromise<domain$0.SecretSto
  */
 export function GetSettings(): $CancellablePromise<domain$0.UserSettings> {
     return $Call.ByID(4129443577).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType6($result);
     });
 }
 
@@ -144,7 +153,7 @@ export function GetSettings(): $CancellablePromise<domain$0.UserSettings> {
  */
 export function GetWorkspaceSnapshot(): $CancellablePromise<domain$0.WorkspaceSnapshot> {
     return $Call.ByID(3786692065).then(($result: any) => {
-        return $$createType6($result);
+        return $$createType7($result);
     });
 }
 
@@ -154,7 +163,7 @@ export function GetWorkspaceSnapshot(): $CancellablePromise<domain$0.WorkspaceSn
  */
 export function ImportDotEnv(envID: string, envName: string, rawDotEnv: string): $CancellablePromise<domain$0.Environment> {
     return $Call.ByID(2967966879, envID, envName, rawDotEnv).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType8($result);
     });
 }
 
@@ -164,7 +173,7 @@ export function ImportDotEnv(envID: string, envName: string, rawDotEnv: string):
  */
 export function ListAgentAudit(limit: number): $CancellablePromise<domain$0.AgentAuditEntry[]> {
     return $Call.ByID(4281224708, limit).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType10($result);
     });
 }
 
@@ -173,7 +182,7 @@ export function ListAgentAudit(limit: number): $CancellablePromise<domain$0.Agen
  */
 export function ListAgentSessions(): $CancellablePromise<domain$0.AgentSession[]> {
     return $Call.ByID(2233896448).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
 }
 
@@ -182,7 +191,7 @@ export function ListAgentSessions(): $CancellablePromise<domain$0.AgentSession[]
  */
 export function ListHistory(): $CancellablePromise<domain$0.HistoryEntry[]> {
     return $Call.ByID(2061724136).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType13($result);
     });
 }
 
@@ -193,8 +202,17 @@ export function ListHistory(): $CancellablePromise<domain$0.HistoryEntry[]> {
  */
 export function RestoreDatabaseBackup(): $CancellablePromise<domain$0.RestoreOutcome> {
     return $Call.ByID(3217104429).then(($result: any) => {
-        return $$createType13($result);
+        return $$createType14($result);
     });
+}
+
+/**
+ * RevealAgentHTTPToken returns the loopback HTTP MCP bearer token kept in the keychain, so Settings
+ * can fill in a working client snippet after the token was saved (settings only carry a placeholder).
+ * It is a method of the web view's service, never of the agent command registry.
+ */
+export function RevealAgentHTTPToken(): $CancellablePromise<string> {
+    return $Call.ByID(631499315);
 }
 
 /**
@@ -219,7 +237,7 @@ export function SaveCollection(col: domain$0.Collection): $CancellablePromise<do
  */
 export function SaveEnvironment(env: domain$0.Environment): $CancellablePromise<domain$0.Environment> {
     return $Call.ByID(4237406554, env).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType8($result);
     });
 }
 
@@ -228,7 +246,7 @@ export function SaveEnvironment(env: domain$0.Environment): $CancellablePromise<
  */
 export function SaveExample(ex: domain$0.RequestExample): $CancellablePromise<domain$0.RequestExample> {
     return $Call.ByID(1388580353, ex).then(($result: any) => {
-        return $$createType14($result);
+        return $$createType15($result);
     });
 }
 
@@ -257,7 +275,7 @@ export function SaveRequest(req: domain$0.Request): $CancellablePromise<domain$0
  */
 export function SaveSettings(settings: domain$0.UserSettings): $CancellablePromise<domain$0.UserSettings> {
     return $Call.ByID(3719090920, settings).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType6($result);
     });
 }
 
@@ -273,7 +291,7 @@ export function TestPostgresConnection(dsn: string): $CancellablePromise<void> {
  */
 export function ToggleHistoryPin(id: string): $CancellablePromise<domain$0.HistoryEntry> {
     return $Call.ByID(2064424387, id).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType4($result);
     });
 }
 
@@ -281,15 +299,16 @@ export function ToggleHistoryPin(id: string): $CancellablePromise<domain$0.Histo
 const $$createType0 = domain$0.Collection.createFrom;
 const $$createType1 = domain$0.Folder.createFrom;
 const $$createType2 = domain$0.Request.createFrom;
-const $$createType3 = domain$0.HistoryEntry.createFrom;
-const $$createType4 = domain$0.SecretStorageStatus.createFrom;
-const $$createType5 = domain$0.UserSettings.createFrom;
-const $$createType6 = domain$0.WorkspaceSnapshot.createFrom;
-const $$createType7 = domain$0.Environment.createFrom;
-const $$createType8 = domain$0.AgentAuditEntry.createFrom;
-const $$createType9 = $Create.Array($$createType8);
-const $$createType10 = domain$0.AgentSession.createFrom;
-const $$createType11 = $Create.Array($$createType10);
-const $$createType12 = $Create.Array($$createType3);
-const $$createType13 = domain$0.RestoreOutcome.createFrom;
-const $$createType14 = domain$0.RequestExample.createFrom;
+const $$createType3 = domain$0.AgentHTTPStatus.createFrom;
+const $$createType4 = domain$0.HistoryEntry.createFrom;
+const $$createType5 = domain$0.SecretStorageStatus.createFrom;
+const $$createType6 = domain$0.UserSettings.createFrom;
+const $$createType7 = domain$0.WorkspaceSnapshot.createFrom;
+const $$createType8 = domain$0.Environment.createFrom;
+const $$createType9 = domain$0.AgentAuditEntry.createFrom;
+const $$createType10 = $Create.Array($$createType9);
+const $$createType11 = domain$0.AgentSession.createFrom;
+const $$createType12 = $Create.Array($$createType11);
+const $$createType13 = $Create.Array($$createType4);
+const $$createType14 = domain$0.RestoreOutcome.createFrom;
+const $$createType15 = domain$0.RequestExample.createFrom;

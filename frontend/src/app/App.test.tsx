@@ -159,6 +159,9 @@ function createMockTransport(): WorkspaceTransport {
     saveSettings: (s: UserSettings) => Promise.resolve(s),
     listAgentAudit: () => Promise.resolve([]),
     listAgentSessions: () => Promise.resolve([]),
+    revealAgentHttpToken: () => Promise.resolve(''),
+    getAgentHttpStatus: () =>
+      Promise.resolve({ running: false, address: '', error: '' }),
     testPostgresConnection: () => Promise.resolve(),
     importCurl: () => Promise.resolve(sampleRequest),
     importOpenApiFile: () => Promise.resolve(sampleCollection),

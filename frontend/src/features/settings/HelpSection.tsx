@@ -97,7 +97,7 @@ export function HelpSection({ settings, patch }: HelpSectionProps) {
           }}
         />
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 pt-3.5">
           <Button
             disabled={checking || !transport}
             onClick={() => {
