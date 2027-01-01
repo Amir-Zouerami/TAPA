@@ -17,7 +17,7 @@
         PackageDisplayName="TAPA"
         PublisherName="CN=zouerami.dev"
         PublisherDisplayName="zouerami.dev"
-        Version="1.0.0.0"
+        Version="1.1.0.0"
         PackageDescription="The Actual Postman Alternative">
         <Capabilities>
             <Capability Name="runFullTrust" />

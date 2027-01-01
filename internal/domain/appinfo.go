@@ -8,7 +8,7 @@ import (
 
 // Version is the TAPA release this build was made from. It is kept equal to the version in
 // build/config.yml, which names the installers (a test checks they agree).
-var Version = "1.0.0"
+var Version = "1.1.0"
 
 // ReleasesURL is the public page that lists TAPA releases.
 const ReleasesURL = "https://github.com/Amir-Zouerami/TAPA/releases"
