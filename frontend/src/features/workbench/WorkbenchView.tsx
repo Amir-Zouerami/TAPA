@@ -9,6 +9,7 @@ import { useWorkspaceStore } from '@/shared/stores/useWorkspaceStore';
 import { useCodegen } from './useCodegen';
 import { RequestUrlBar } from './RequestUrlBar';
 import { CodegenDialog } from './CodegenDialog';
+import { useCurlPasteTab } from './useCurlPasteTab';
 import { RequestTabStrip } from './RequestTabStrip';
 import { useResolvedTheme } from './useResolvedTheme';
 import { UnsavedTabDialog } from './UnsavedTabDialog';
@@ -32,6 +33,7 @@ export function WorkbenchView() {
   const createBlankTab = useWorkspaceStore((s) => s.createBlankTab);
   const theme = useResolvedTheme();
   const codegen = useCodegen();
+  useCurlPasteTab();
   const inspection = useVariableInspection(activeTab);
   const [splitOrientation, setSplitOrientation] = useState<
     'horizontal' | 'vertical'

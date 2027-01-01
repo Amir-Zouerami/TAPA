@@ -25,3 +25,25 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Reads text from the system clipboard, or returns an empty string when that is not possible.
+ * Prefers the Wails clipboard, which needs no permission; falls back to `navigator.clipboard`.
+ */
+export async function readTextFromClipboard(): Promise<string> {
+  try {
+    return await Clipboard.Text();
+  } catch {
+    // Fall through to the browser clipboard below.
+  }
+
+  if (typeof navigator.clipboard === 'object') {
+    try {
+      return await navigator.clipboard.readText();
+    } catch {
+      return '';
+    }
+  }
+
+  return '';
+}
