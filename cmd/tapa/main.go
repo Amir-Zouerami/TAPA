@@ -26,6 +26,10 @@ import (
 	"github.com/Amir-Zouerami/TAPA/internal/wiring"
 )
 
+// ipcEndpoint says where a running desktop app listens. Tests replace it so they can never reach the
+// copy of TAPA on the machine they run on.
+var ipcEndpoint = func() (ipc.Endpoint, error) { return ipc.DefaultEndpoint("") }
+
 func main() {
 	os.Exit(run())
 }
@@ -41,26 +45,19 @@ func run() int {
 	ctx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stopSignals()
 
-	secrets := keyring.NewStore()
-	store, err := workspaceinit.OpenDefaultStore(ctx, secrets)
+	// The MCP server decides per call whether the desktop app or this process runs a command, so it
+	// must not open the database up front.
+	if os.Args[1] == "mcp" {
+		return runMCPCmd(ctx, os.Args[2:])
+	}
+
+	svc, reg, closeLocal, err := openLocal(ctx)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "tapa: failed to open store: %v\n", err)
+		fmt.Fprintf(os.Stderr, "tapa-cli: failed to open store: %v\n", err)
 		return commands.ExitError
 	}
 
-	defer func() { _ = store.Close() }()
-
-	executor := httpx.NewExecutor()
-	svc := services.NewSuite(
-		store, store, store,
-		secrets,
-		executor,
-		scripting.NewGojaRunner().WithExecutor(executor),
-		wiring.Adapters(),
-	)
-	defer services.Shutdown(ctx, svc)
-
-	reg := commands.NewRegistry(svc, commands.WithAuditStore(store))
+	defer closeLocal()
 
 	cmdName := os.Args[1]
 	switch cmdName {
@@ -73,8 +70,6 @@ func run() int {
 		return runCollectionCmd(ctx, svc, os.Args[2:])
 	case "collections":
 		return runCollectionsCmd(ctx, svc, os.Args[2:])
-	case "mcp":
-		return runMCPCmd(ctx, reg, os.Args[2:])
 	default:
 		if _, ok := reg.Lookup(cmdName); ok {
 			return runRegistryCmd(ctx, reg, cmdName, os.Args[2:])
@@ -113,7 +108,7 @@ func runRegistryCmd(ctx context.Context, reg *commands.Registry, name string, ar
 	)
 
 	// Prefer the running desktop app over IPC so one process owns the database and emits live events.
-	if ep, epErr := ipc.DefaultEndpoint(""); epErr == nil {
+	if ep, epErr := ipcEndpoint(); epErr == nil {
 		if client, dialErr := ipc.DialDefault(ep); dialErr == nil {
 			res, code, err = client.Call(ctx, *clientFlag, name, json.RawMessage(*rawArgs))
 			if err != nil {
@@ -148,7 +143,33 @@ func writeRegistryOutput(res any, pretty bool) int {
 	return commands.ExitOK
 }
 
-func runMCPCmd(ctx context.Context, reg *commands.Registry, args []string) int {
+// openLocal opens the user's workspace in this process and returns the services, the agent command
+// registry on top of them, and a function that closes everything again.
+func openLocal(ctx context.Context) (*services.Suite, *commands.Registry, func(), error) {
+	secrets := keyring.NewStore()
+
+	store, err := workspaceinit.OpenDefaultStore(ctx, secrets)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	executor := httpx.NewExecutor()
+	svc := services.NewSuite(
+		store, store, store,
+		secrets,
+		executor,
+		scripting.NewGojaRunner().WithExecutor(executor),
+		wiring.Adapters(),
+	)
+	reg := commands.NewRegistry(svc, commands.WithAuditStore(store))
+
+	return svc, reg, func() {
+		services.Shutdown(ctx, svc)
+		_ = store.Close()
+	}, nil
+}
+
+func runMCPCmd(ctx context.Context, args []string) int {
 	fs := flag.NewFlagSet("mcp", flag.ContinueOnError)
 	clientFlag := fs.String("client", "mcp-stdio", "Client label recorded in the agent audit log")
 
@@ -156,9 +177,21 @@ func runMCPCmd(ctx context.Context, reg *commands.Registry, args []string) int {
 		return commands.ExitUsage
 	}
 
-	srv := mcp.NewServer(reg, *clientFlag)
+	route := newRoutedExecutor(
+		// Only describes the tools; every call goes to the app or to openLocal's registry.
+		commands.NewRegistry(nil),
+		ipcEndpoint,
+		func(ctx context.Context) (*commands.Registry, func(), error) {
+			_, reg, done, err := openLocal(ctx)
+
+			return reg, done, err
+		},
+	)
+	defer route.Close()
+
+	srv := mcp.NewServer(route, *clientFlag)
 	if err := srv.ServeStdio(ctx); err != nil && ctx.Err() == nil {
-		fmt.Fprintf(os.Stderr, "tapa mcp: %v\n", err)
+		fmt.Fprintf(os.Stderr, "tapa-cli mcp: %v\n", err)
 		return commands.ExitError
 	}
 
@@ -166,13 +199,13 @@ func runMCPCmd(ctx context.Context, reg *commands.Registry, args []string) int {
 }
 
 func printUsage(reg *commands.Registry) {
-	fmt.Println("TAPA CLI & MCP Server")
+	fmt.Println("tapa-cli: the TAPA command line and MCP server")
 	fmt.Println("Usage:")
-	fmt.Println("  tapa send <METHOD> <URL> [--env <idOrName>] [-H \"Key: Val\"] [-d 'body'] [--json]")
-	fmt.Println("  tapa run <collectionIdOrName> [--env <idOrName>] [--data rows.csv|rows.json] [--json] [--junit path.xml]")
-	fmt.Println("  tapa collections [--json]")
-	fmt.Println("  tapa mcp [--client <name>]")
-	fmt.Println("  tapa <command> [--args '<json>'] [--json] [--client <name>]")
+	fmt.Println("  tapa-cli send <METHOD> <URL> [--env <idOrName>] [-H \"Key: Val\"] [-d 'body'] [--json]")
+	fmt.Println("  tapa-cli run <collectionIdOrName> [--env <idOrName>] [--data rows.csv|rows.json] [--json] [--junit path.xml]")
+	fmt.Println("  tapa-cli collections [--json]")
+	fmt.Println("  tapa-cli mcp [--client <name>]")
+	fmt.Println("  tapa-cli <command> [--args '<json>'] [--json] [--client <name>]")
 	fmt.Println("")
 	fmt.Println("Exit codes: 0 ok · 1 error/failed assertions · 2 usage · 3 policy denied")
 
@@ -205,7 +238,7 @@ func resolveEnvID(ctx context.Context, svc *services.Suite, query string) string
 }
 
 // parseInterspersed parses flags that may appear before or after positional arguments
-// (the documented `tapa send GET <url> --env x` form), which flag.FlagSet alone does not support.
+// (the documented `tapa-cli send GET <url> --env x` form), which flag.FlagSet alone does not support.
 func parseInterspersed(fs *flag.FlagSet, args []string) ([]string, error) {
 	var positional []string
 	for {
@@ -240,7 +273,7 @@ func runSendCmd(ctx context.Context, svc *services.Suite, args []string) int {
 	fs.Var(&hdrs, "H", "Repeatable request header (Key: Value)")
 	pos, _ := parseInterspersed(fs, args)
 	if len(pos) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: tapa send <METHOD> <URL> [--env name] [-H \"Key: Val\"] [-d 'body'] [--json]")
+		fmt.Fprintln(os.Stderr, "usage: tapa-cli send <METHOD> <URL> [--env name] [-H \"Key: Val\"] [-d 'body'] [--json]")
 		return commands.ExitUsage
 	}
 
@@ -308,7 +341,7 @@ func runCollectionCmd(ctx context.Context, svc *services.Suite, args []string) i
 	dataFlag := fs.String("data", "", "CSV (header row) or JSON array file; the collection runs once per row")
 	pos, _ := parseInterspersed(fs, args)
 	if len(pos) < 1 {
-		fmt.Fprintln(os.Stderr, "usage: tapa run <collectionIdOrName> [--env name] [--data rows.csv|rows.json] [--json] [--junit path.xml]")
+		fmt.Fprintln(os.Stderr, "usage: tapa-cli run <collectionIdOrName> [--env name] [--data rows.csv|rows.json] [--json] [--junit path.xml]")
 		return commands.ExitUsage
 	}
 

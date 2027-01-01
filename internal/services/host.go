@@ -57,6 +57,11 @@ func AttachSessionLister(s *Suite, sessions ports.SessionLister) {
 	s.sessions = sessions
 }
 
+// AttachAgentHTTPStatus installs the reporter of the loopback HTTP MCP server for Settings > Agents.
+func AttachAgentHTTPStatus(s *Suite, status ports.AgentHTTPStatusProvider) {
+	s.httpStatus = status
+}
+
 // ResolveAgentHTTPToken reads the loopback HTTP MCP bearer token from the keychain for the host
 // process only. Keeping this out of Suite prevents the web view or agents from reading it.
 func ResolveAgentHTTPToken(ctx context.Context, s *Suite) string {

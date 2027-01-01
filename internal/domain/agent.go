@@ -28,6 +28,14 @@ const DefaultAgentHTTPPort = 18741
 // AgentHTTPTokenSecretKey is the keychain entry holding the loopback HTTP MCP bearer token.
 const AgentHTTPTokenSecretKey = "settings:mcp-http-token"
 
+// AgentHTTPStatus reports whether the loopback HTTP MCP server is running, for Settings > Agents.
+// Error says why it is not, for example when another program already uses the port.
+type AgentHTTPStatus struct {
+	Running bool   `json:"running"`
+	Address string `json:"address,omitempty"`
+	Error   string `json:"error,omitempty"`
+}
+
 // AgentSettings controls what external agents (MCP server and CLI) may do.
 // The defaults are read-only with loopback HTTP disabled.
 // HTTPToken is never stored in SQLite plaintext and never returned to agents.

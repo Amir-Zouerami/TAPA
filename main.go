@@ -87,6 +87,7 @@ func main() {
 	reg := commands.NewRegistry(appService, commands.WithAuditStore(store))
 	httpMCP := mcp.NewHTTPManager(mcp.NewServer(reg, "http-mcp"), sessions)
 	defer httpMCP.Close()
+	services.AttachAgentHTTPStatus(appService, httpMCP)
 	if cfg, cfgErr := appService.GetSettings(ctx); cfgErr == nil {
 		cfg.Agent.HTTPToken = services.ResolveAgentHTTPToken(ctx, appService)
 		if err := httpMCP.Apply(cfg.Agent); err != nil {

@@ -15,10 +15,13 @@ type exampleListInput struct {
 
 type exampleSaveInput struct {
 	workspaceArg
-	RequestID  string `json:"requestId" jsonschema:"Request ID"`
-	Name       string `json:"name" jsonschema:"Example label"`
-	StatusCode int    `json:"statusCode,omitempty" jsonschema:"HTTP status code"`
-	Body       string `json:"body,omitempty" jsonschema:"Response body text"`
+	RequestID   string    `json:"requestId" jsonschema:"Request ID"`
+	Name        string    `json:"name" jsonschema:"Example label"`
+	StatusCode  int       `json:"statusCode,omitempty" jsonschema:"HTTP status code"`
+	StatusText  string    `json:"statusText,omitempty" jsonschema:"HTTP status text, such as OK"`
+	ContentType string    `json:"contentType,omitempty" jsonschema:"Response content type"`
+	Headers     []kvInput `json:"headers,omitempty" jsonschema:"Response headers"`
+	Body        string    `json:"body,omitempty" jsonschema:"Response body text"`
 }
 
 func exampleCommands() []Command {
@@ -55,11 +58,14 @@ func exampleCommands() []Command {
 				}
 
 				saved, err := r.svc.SaveExample(ctx, domain.RequestExample{
-					ID:         domain.NewID("ex-"),
-					RequestID:  in.RequestID,
-					Name:       in.Name,
-					StatusCode: in.StatusCode,
-					Body:       in.Body,
+					ID:          domain.NewID("ex-"),
+					RequestID:   in.RequestID,
+					Name:        in.Name,
+					StatusCode:  in.StatusCode,
+					StatusText:  in.StatusText,
+					ContentType: in.ContentType,
+					Headers:     kvFromInput(in.Headers),
+					Body:        in.Body,
 				})
 				if err != nil {
 					return domain.RequestExample{}, err

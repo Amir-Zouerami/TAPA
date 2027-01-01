@@ -11,17 +11,17 @@ import (
 
 type envCreateInput struct {
 	workspaceArg
-	ID        string            `json:"id,omitempty" jsonschema:"Optional environment ID"`
-	Name      string            `json:"name" jsonschema:"Environment name"`
-	IsGlobal  bool              `json:"isGlobal,omitempty" jsonschema:"Whether this is a global environment"`
-	Variables []domain.KeyValue `json:"variables,omitempty" jsonschema:"Optional variable array"`
+	ID        string    `json:"id,omitempty" jsonschema:"Optional environment ID"`
+	Name      string    `json:"name" jsonschema:"Environment name"`
+	IsGlobal  bool      `json:"isGlobal,omitempty" jsonschema:"Whether this is a global environment"`
+	Variables []kvInput `json:"variables,omitempty" jsonschema:"Optional variables"`
 }
 
 type envUpdateInput struct {
 	workspaceArg
-	ID        string            `json:"id" jsonschema:"Environment ID"`
-	Name      *string           `json:"name,omitempty" jsonschema:"Environment name"`
-	Variables []domain.KeyValue `json:"variables,omitempty" jsonschema:"Optional full variable array (redacted markers keep existing secrets)"`
+	ID        string    `json:"id" jsonschema:"Environment ID"`
+	Name      *string   `json:"name,omitempty" jsonschema:"Environment name"`
+	Variables []kvInput `json:"variables,omitempty" jsonschema:"Optional full variable list (redacted markers keep existing secrets)"`
 }
 
 type envSetVarInput struct {
@@ -142,7 +142,7 @@ func handleEnvsCreate(ctx context.Context, r *Registry, _ CallContext, in envCre
 		ID:        id,
 		Name:      in.Name,
 		IsGlobal:  in.IsGlobal,
-		Variables: in.Variables,
+		Variables: kvFromInput(in.Variables),
 	})
 	if err != nil {
 		return domain.Environment{}, err
@@ -169,7 +169,7 @@ func handleEnvsUpdate(ctx context.Context, r *Registry, _ CallContext, in envUpd
 			e.Name = *in.Name
 		}
 		if in.Variables != nil {
-			e.Variables = mergePreservingRedacted(e.Variables, in.Variables)
+			e.Variables = applyKVInput(e.Variables, in.Variables)
 		}
 
 		saved, err := r.svc.SaveEnvironment(ctx, e)

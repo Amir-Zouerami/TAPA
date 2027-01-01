@@ -37,9 +37,10 @@ func (m *memSecrets) SetSecret(_ context.Context, k, v string) error { m.data[k]
 func (m *memSecrets) DeleteSecret(_ context.Context, k string) error { delete(m.data, k); return nil }
 
 type testEnv struct {
-	svc   *services.Suite
-	store *sqlstore.Store
-	reg   *commands.Registry
+	svc     *services.Suite
+	store   *sqlstore.Store
+	reg     *commands.Registry
+	secrets *memSecrets
 }
 
 func newTestEnv(t *testing.T) *testEnv {
@@ -54,7 +55,7 @@ func newTestEnv(t *testing.T) *testEnv {
 	t.Cleanup(func() { services.Shutdown(ctx, svc) })
 
 	reg := commands.NewRegistry(svc, commands.WithAuditStore(store))
-	return &testEnv{svc: svc, store: store, reg: reg}
+	return &testEnv{svc: svc, store: store, reg: reg, secrets: secrets}
 }
 
 func setPolicy(t *testing.T, te *testEnv, p domain.AgentSettings) {

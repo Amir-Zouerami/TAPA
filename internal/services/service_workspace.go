@@ -524,6 +524,22 @@ func (s *WorkspaceDataService) ListAgentSessions() []domain.AgentSession {
 	return s.sessions.List()
 }
 
+// RevealAgentHTTPToken returns the loopback HTTP MCP bearer token kept in the keychain, so Settings
+// can fill in a working client snippet after the token was saved (settings only carry a placeholder).
+// It is a method of the web view's service, never of the agent command registry.
+func (s *WorkspaceDataService) RevealAgentHTTPToken(ctx context.Context) (string, error) {
+	return s.vlt(ctx).fetch(ctx, "HTTP MCP bearer token", domain.AgentHTTPTokenSecretKey)
+}
+
+// GetAgentHTTPStatus reports whether the loopback HTTP MCP server is running, and why not.
+func (s *WorkspaceDataService) GetAgentHTTPStatus() domain.AgentHTTPStatus {
+	if s.httpStatus == nil {
+		return domain.AgentHTTPStatus{}
+	}
+
+	return s.httpStatus.Status()
+}
+
 func (s *core) emitChange(topic domain.ChangeTopic, entityID, action string) {
 	if s.bus == nil {
 		return

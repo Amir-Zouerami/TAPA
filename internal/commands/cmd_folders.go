@@ -23,9 +23,12 @@ type folderCreateInput struct {
 
 type folderUpdateInput struct {
 	workspaceArg
-	ID       string  `json:"id" jsonschema:"Folder ID"`
-	Name     *string `json:"name,omitempty" jsonschema:"New folder name"`
-	ParentID *string `json:"parentId,omitempty" jsonschema:"Optional new parent folder ID"`
+	ID            string             `json:"id" jsonschema:"Folder ID"`
+	Name          *string            `json:"name,omitempty" jsonschema:"New folder name"`
+	Description   *string            `json:"description,omitempty" jsonschema:"New description"`
+	ParentID      *string            `json:"parentId,omitempty" jsonschema:"Optional new parent folder ID"`
+	SharedHeaders *[]kvInput         `json:"sharedHeaders,omitempty" jsonschema:"Replace the headers every request in the folder sends"`
+	SharedAuth    *domain.AuthConfig `json:"sharedAuth,omitempty" jsonschema:"Replace the authentication requests in the folder inherit; send the redaction marker back to keep a stored credential"`
 }
 
 func folderCommands() []Command {
@@ -94,7 +97,7 @@ func folderCommands() []Command {
 			},
 		),
 		Define("folders_update",
-			"Update a folder's name or parent.",
+			"Update a folder: name, description, parent, shared headers or shared auth.",
 			`{"id":"fld-123","name":"Authentication"}`, domain.AgentScopeEdit,
 			func(ctx context.Context, r *Registry, _ CallContext, in folderUpdateInput) (domain.Folder, error) {
 				if strings.TrimSpace(in.ID) == "" {
@@ -113,8 +116,17 @@ func folderCommands() []Command {
 					if in.Name != nil && strings.TrimSpace(*in.Name) != "" {
 						f.Name = *in.Name
 					}
+					if in.Description != nil {
+						f.Description = *in.Description
+					}
 					if in.ParentID != nil {
 						f.ParentID = *in.ParentID
+					}
+					if in.SharedHeaders != nil {
+						f.SharedHeaders = applyKVInput(f.SharedHeaders, *in.SharedHeaders)
+					}
+					if in.SharedAuth != nil {
+						f.SharedAuth = mergeAuthPlaceholders(f.SharedAuth, *in.SharedAuth)
 					}
 
 					saved, err := r.svc.SaveFolder(ctx, f)

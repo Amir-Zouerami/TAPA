@@ -15,6 +15,13 @@ TAPA is a local-first API client. Requests live in collections and folders; envi
 - `{{$faker.person.firstName}}` style tokens generate fake data; `{{$faker.fa.*}}` uses Persian data.
 - Secret values are never returned. They appear as `***REDACTED***`.
 
+## Editing
+
+- `requests_create` and `requests_update` take the URL, query and path parameters, headers, cookies, auth, body, scripts, timeout and redirect settings. `collections_update` and `folders_update` take shared headers and shared auth, and `collections_update` also takes the collection variables.
+- A list you send (headers, queryParams, variables, ...) replaces the whole list. Read the item first, change it, and send the full list back.
+- Items need only `key` and `value`. They are enabled unless you send `"enabled": false`.
+- Credentials you read come back as `***REDACTED***`. Send that value back unchanged to keep the stored secret, or send a new value to replace it.
+
 ## Scripts and tests
 
 Scripts run in a sandbox with a `Tapa` global (call `typings_get` for the exact declarations). Scripts exported from Postman run unchanged through the `pm` object. Tests belong in a request's `testScript`; a failed assertion reports `expected`, `actual` and a `diff`.

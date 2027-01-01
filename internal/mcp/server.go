@@ -10,26 +10,34 @@ import (
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/Amir-Zouerami/TAPA/internal/commands"
+	"github.com/Amir-Zouerami/TAPA/internal/domain"
 	"github.com/Amir-Zouerami/TAPA/internal/redact"
 )
+
+// Executor runs agent commands. The command registry is the usual one; the stdio server can also
+// hand the calls to a running desktop app.
+type Executor interface {
+	Commands() []commands.Command
+	Execute(ctx context.Context, call commands.CallContext, name string, rawArgs json.RawMessage) (any, error)
+}
 
 // Server wraps the official MCP Go SDK server backed by TAPA's single command registry.
 type Server struct {
 	inner      *sdkmcp.Server
-	registry   *commands.Registry
+	registry   Executor
 	clientName string
 }
 
 // NewServer constructs an MCP server with tools generated from registry, read-only resources,
 // and helper prompts. Tool handlers forward the request context so cancellations abort HTTP calls.
-func NewServer(registry *commands.Registry, clientName string) *Server {
+func NewServer(registry Executor, clientName string) *Server {
 	if strings.TrimSpace(clientName) == "" {
 		clientName = "mcp-client"
 	}
 
 	inner := sdkmcp.NewServer(&sdkmcp.Implementation{
 		Name:    "tapa-mcp",
-		Version: "0.4.0",
+		Version: domain.Version,
 	}, nil)
 
 	s := &Server{

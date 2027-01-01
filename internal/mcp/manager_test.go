@@ -1,6 +1,7 @@
 package mcp_test
 
 import (
+	"net"
 	"net/http"
 	"testing"
 
@@ -77,4 +78,34 @@ func TestHTTPManager_StartStopReconcile(t *testing.T) {
 	rotated.Enabled = false
 	require.NoError(t, mgr.Apply(rotated))
 	assert.Empty(t, mgr.Address())
+}
+
+func TestHTTPManager_StatusExplainsAPortClash(t *testing.T) {
+	taken, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer func() { _ = taken.Close() }()
+
+	port := taken.Addr().(*net.TCPAddr).Port
+
+	mgr := mcp.NewHTTPManager(mcp.NewServer(commands.NewRegistry(nil), "status-test"), agents.NewSessionTracker(nil))
+	defer mgr.Close()
+
+	require.Error(t, mgr.Apply(domain.AgentSettings{Enabled: true, HTTPEnabled: true, HTTPPort: port, HTTPToken: "t"}))
+
+	status := mgr.Status()
+	assert.False(t, status.Running)
+	assert.Contains(t, status.Error, "not available")
+
+	// Off again: the old complaint goes away.
+	require.NoError(t, mgr.Apply(domain.DefaultAgentSettings()))
+	assert.Empty(t, mgr.Status().Error)
+
+	// A free port works and reports where it listens.
+	require.NoError(t, taken.Close())
+	require.NoError(t, mgr.Apply(domain.AgentSettings{Enabled: true, HTTPEnabled: true, HTTPPort: port, HTTPToken: "t"}))
+
+	status = mgr.Status()
+	assert.True(t, status.Running)
+	assert.Equal(t, taken.Addr().String(), status.Address)
+	assert.Empty(t, status.Error)
 }

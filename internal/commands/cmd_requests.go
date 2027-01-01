@@ -27,27 +27,39 @@ type requestListInput struct {
 
 type requestCreateInput struct {
 	workspaceArg
-	CollectionID string            `json:"collectionId" jsonschema:"Collection ID"`
-	FolderID     string            `json:"folderId,omitempty" jsonschema:"Optional folder ID"`
-	Name         string            `json:"name" jsonschema:"Request name"`
-	Method       string            `json:"method" jsonschema:"HTTP method (GET, QUERY, POST, PUT, PATCH, DELETE, OPTIONS, HEAD)"`
-	URL          string            `json:"url" jsonschema:"Request URL (may include {{variables}})"`
-	Body         string            `json:"body,omitempty" jsonschema:"Optional request body"`
-	BodyFormat   string            `json:"bodyFormat,omitempty" jsonschema:"Optional body format (none, json, raw, xml, graphql, form-data, x-www-form-urlencoded)"`
-	Headers      []domain.KeyValue `json:"headers,omitempty" jsonschema:"Optional headers array"`
-	TestScript   string            `json:"testScript,omitempty" jsonschema:"Optional test script using Tapa.test / Tapa.expect"`
+	CollectionID string             `json:"collectionId" jsonschema:"Collection ID"`
+	FolderID     string             `json:"folderId,omitempty" jsonschema:"Optional folder ID"`
+	Name         string             `json:"name" jsonschema:"Request name"`
+	Description  string             `json:"description,omitempty" jsonschema:"Optional description"`
+	Method       string             `json:"method" jsonschema:"HTTP method (GET, QUERY, POST, PUT, PATCH, DELETE, OPTIONS, HEAD)"`
+	URL          string             `json:"url" jsonschema:"Request URL (may include {{variables}})"`
+	QueryParams  []kvInput          `json:"queryParams,omitempty" jsonschema:"Optional query parameters"`
+	PathParams   []kvInput          `json:"pathParams,omitempty" jsonschema:"Optional path parameters for :name segments"`
+	Headers      []kvInput          `json:"headers,omitempty" jsonschema:"Optional headers"`
+	Auth         *domain.AuthConfig `json:"auth,omitempty" jsonschema:"Optional authentication (type none, bearer, basic, apikey, oauth2, digest or aws)"`
+	Body         string             `json:"body,omitempty" jsonschema:"Optional request body"`
+	BodyFormat   string             `json:"bodyFormat,omitempty" jsonschema:"Optional body format (none, json, raw, xml, graphql, form-data, x-www-form-urlencoded)"`
+	TestScript   string             `json:"testScript,omitempty" jsonschema:"Optional test script using Tapa.test / Tapa.expect"`
 }
 
 type requestUpdateInput struct {
 	workspaceArg
-	ID         string  `json:"id" jsonschema:"Request ID"`
-	Name       *string `json:"name,omitempty" jsonschema:"New name"`
-	Method     *string `json:"method,omitempty" jsonschema:"New HTTP method"`
-	URL        *string `json:"url,omitempty" jsonschema:"New URL"`
-	Body       *string `json:"body,omitempty" jsonschema:"New request body"`
-	BodyFormat *string `json:"bodyFormat,omitempty" jsonschema:"New body format"`
-	TestScript *string `json:"testScript,omitempty" jsonschema:"New test script"`
-	PreScript  *string `json:"preScript,omitempty" jsonschema:"New pre-request script"`
+	ID              string             `json:"id" jsonschema:"Request ID"`
+	Name            *string            `json:"name,omitempty" jsonschema:"New name"`
+	Description     *string            `json:"description,omitempty" jsonschema:"New description"`
+	Method          *string            `json:"method,omitempty" jsonschema:"New HTTP method"`
+	URL             *string            `json:"url,omitempty" jsonschema:"New URL"`
+	QueryParams     *[]kvInput         `json:"queryParams,omitempty" jsonschema:"Replace the query parameters; send the redaction marker back to keep a stored secret"`
+	PathParams      *[]kvInput         `json:"pathParams,omitempty" jsonschema:"Replace the path parameters"`
+	Headers         *[]kvInput         `json:"headers,omitempty" jsonschema:"Replace the headers; send the redaction marker back to keep a stored secret"`
+	Cookies         *[]kvInput         `json:"cookies,omitempty" jsonschema:"Replace the cookies sent with the request"`
+	Auth            *domain.AuthConfig `json:"auth,omitempty" jsonschema:"Replace the authentication; send the redaction marker back to keep a stored credential"`
+	Body            *string            `json:"body,omitempty" jsonschema:"New request body"`
+	BodyFormat      *string            `json:"bodyFormat,omitempty" jsonschema:"New body format"`
+	TimeoutMs       *int               `json:"timeoutMs,omitempty" jsonschema:"Timeout in milliseconds"`
+	FollowRedirects *bool              `json:"followRedirects,omitempty" jsonschema:"Follow redirects"`
+	TestScript      *string            `json:"testScript,omitempty" jsonschema:"New test script"`
+	PreScript       *string            `json:"preScript,omitempty" jsonschema:"New pre-request script"`
 }
 
 type requestExecuteInput struct {
@@ -131,14 +143,17 @@ func handleRequestsCreate(ctx context.Context, r *Registry, _ CallContext, in re
 		bodyFmt = domain.BodyNone
 	}
 
-	saved, err := r.svc.SaveRequest(ctx, domain.Request{
+	req := domain.Request{
 		ID:              domain.NewID("req-"),
 		CollectionID:    in.CollectionID,
 		FolderID:        in.FolderID,
 		Name:            in.Name,
+		Description:     in.Description,
 		Method:          domain.HTTPMethod(strings.ToUpper(in.Method)),
 		URL:             in.URL,
-		Headers:         in.Headers,
+		QueryParams:     kvFromInput(in.QueryParams),
+		PathParams:      kvFromInput(in.PathParams),
+		Headers:         kvFromInput(in.Headers),
 		Body:            in.Body,
 		BodyFormat:      bodyFmt,
 		TestScript:      in.TestScript,
@@ -146,7 +161,12 @@ func handleRequestsCreate(ctx context.Context, r *Registry, _ CallContext, in re
 		MaxRedirects:    10,
 		VerifySSL:       true,
 		AutoEncodeURL:   true,
-	})
+	}
+	if in.Auth != nil {
+		req.Auth = *in.Auth
+	}
+
+	saved, err := r.svc.SaveRequest(ctx, req)
 	if err != nil {
 		return domain.Request{}, err
 	}
@@ -158,11 +178,35 @@ func applyRequestPatch(req *domain.Request, in requestUpdateInput) {
 	if in.Name != nil {
 		req.Name = *in.Name
 	}
+	if in.Description != nil {
+		req.Description = *in.Description
+	}
 	if in.Method != nil {
 		req.Method = domain.HTTPMethod(strings.ToUpper(*in.Method))
 	}
 	if in.URL != nil {
 		req.URL = *in.URL
+	}
+	if in.QueryParams != nil {
+		req.QueryParams = applyKVInput(req.QueryParams, *in.QueryParams)
+	}
+	if in.PathParams != nil {
+		req.PathParams = applyKVInput(req.PathParams, *in.PathParams)
+	}
+	if in.Headers != nil {
+		req.Headers = applyKVInput(req.Headers, *in.Headers)
+	}
+	if in.Cookies != nil {
+		req.Cookies = applyKVInput(req.Cookies, *in.Cookies)
+	}
+	if in.Auth != nil {
+		req.Auth = mergeAuthPlaceholders(req.Auth, *in.Auth)
+	}
+	if in.TimeoutMs != nil {
+		req.TimeoutMs = *in.TimeoutMs
+	}
+	if in.FollowRedirects != nil {
+		req.FollowRedirects = *in.FollowRedirects
 	}
 	if in.Body != nil {
 		req.Body = *in.Body

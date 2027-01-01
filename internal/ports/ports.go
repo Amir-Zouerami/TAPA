@@ -168,6 +168,11 @@ type SessionLister interface {
 	DisconnectAll() int
 }
 
+// AgentHTTPStatusProvider reports the state of the loopback HTTP MCP server.
+type AgentHTTPStatusProvider interface {
+	Status() domain.AgentHTTPStatus
+}
+
 // UpdateChecker looks up the newest published TAPA release.
 type UpdateChecker interface {
 	Latest(ctx context.Context) (domain.ReleaseInfo, error)

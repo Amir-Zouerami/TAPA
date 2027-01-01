@@ -66,7 +66,8 @@ type core struct {
 	loadTestSink func(ev domain.LoadTestProgressEvent)
 
 	// sessions tracks live IPC/MCP clients for Settings > Agents (MCP) and kill-switch disconnects.
-	sessions ports.SessionLister
+	sessions   ports.SessionLister
+	httpStatus ports.AgentHTTPStatusProvider
 }
 
 func newCore(

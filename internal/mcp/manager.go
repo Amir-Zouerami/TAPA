@@ -25,6 +25,7 @@ type HTTPManager struct {
 	addr     string
 	port     int
 	token    string
+	lastErr  string
 }
 
 // NewHTTPManager constructs an idle manager backed by server.
@@ -43,6 +44,20 @@ func (m *HTTPManager) Address() string {
 	return m.addr
 }
 
+// Status reports whether the server is running and, when it is not, why it could not start.
+func (m *HTTPManager) Status() domain.AgentHTTPStatus {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	return domain.AgentHTTPStatus{Running: m.addr != "", Address: m.addr, Error: m.lastErr}
+}
+
+func (m *HTTPManager) setLastError(msg string) {
+	m.mu.Lock()
+	m.lastErr = msg
+	m.mu.Unlock()
+}
+
 // Apply reconciles the running loopback HTTP MCP server with settings.
 func (m *HTTPManager) Apply(settings domain.AgentSettings) error {
 	m.opMu.Lock()
@@ -54,6 +69,8 @@ func (m *HTTPManager) Apply(settings domain.AgentSettings) error {
 		prev := m.detachLocked()
 		m.mu.Unlock()
 		shutdownServer(prev)
+		m.setLastError("")
+
 		return nil
 	}
 
@@ -74,6 +91,8 @@ func (m *HTTPManager) Apply(settings domain.AgentSettings) error {
 
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 	if err != nil {
+		m.setLastError(fmt.Sprintf("Port %d is not available (another program may be using it). Pick a different port.", port))
+
 		return fmt.Errorf("listen loopback HTTP MCP on port %d: %w", port, err)
 	}
 
@@ -84,6 +103,7 @@ func (m *HTTPManager) Apply(settings domain.AgentSettings) error {
 
 	m.mu.Lock()
 	m.httpSrv = srv
+	m.lastErr = ""
 	m.addr = ln.Addr().String()
 	m.port = port
 	m.token = token

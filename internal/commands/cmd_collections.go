@@ -23,9 +23,12 @@ type collectionCreateInput struct {
 
 type collectionUpdateInput struct {
 	workspaceArg
-	ID          string  `json:"id" jsonschema:"Collection ID"`
-	Name        *string `json:"name,omitempty" jsonschema:"Collection name"`
-	Description *string `json:"description,omitempty" jsonschema:"Optional description"`
+	ID            string             `json:"id" jsonschema:"Collection ID"`
+	Name          *string            `json:"name,omitempty" jsonschema:"Collection name"`
+	Description   *string            `json:"description,omitempty" jsonschema:"Optional description"`
+	Variables     *[]kvInput         `json:"variables,omitempty" jsonschema:"Replace the collection variables; send the redaction marker back to keep a stored secret"`
+	SharedHeaders *[]kvInput         `json:"sharedHeaders,omitempty" jsonschema:"Replace the headers every request in the collection sends"`
+	SharedAuth    *domain.AuthConfig `json:"sharedAuth,omitempty" jsonschema:"Replace the authentication requests inherit; send the redaction marker back to keep a stored credential"`
 }
 
 type collectionRunInput struct {
@@ -40,7 +43,7 @@ func collectionCommands() []Command {
 		Define("collections_list", "List all API collections in the workspace (shared auth and secret variables redacted).", `{}`, domain.AgentScopeRead, handleCollectionsList),
 		Define("collections_get", "Get one collection with its folders and requests (secrets redacted).", `{"id":"col-123"}`, domain.AgentScopeRead, handleCollectionsGet),
 		Define("collections_create", "Create a new API collection.", `{"name":"Users API","description":"Account endpoints"}`, domain.AgentScopeEdit, handleCollectionsCreate),
-		Define("collections_update", "Update an existing collection's name or description.", `{"id":"col-123","name":"Users API v2"}`, domain.AgentScopeEdit, handleCollectionsUpdate),
+		Define("collections_update", "Update an existing collection: name, description, variables, shared headers or shared auth.", `{"id":"col-123","name":"Users API v2"}`, domain.AgentScopeEdit, handleCollectionsUpdate),
 		Define("collections_duplicate", "Duplicate a collection along with its folders and requests.", `{"id":"col-123"}`, domain.AgentScopeEdit, handleCollectionsDuplicate),
 		Define("collections_delete", "Delete a collection and its contained folders and requests.", `{"id":"col-123"}`, domain.AgentScopeEdit, handleCollectionsDelete),
 		Define("collections_run", "Run every request in a collection and return scrubbed assertion results and diffs.", `{"collectionId":"col-123","environmentId":"staging"}`, domain.AgentScopeExecute, handleCollectionsRun),
@@ -129,6 +132,15 @@ func handleCollectionsUpdate(ctx context.Context, r *Registry, _ CallContext, in
 		}
 		if in.Description != nil {
 			c.Description = *in.Description
+		}
+		if in.Variables != nil {
+			c.Variables = applyKVInput(c.Variables, *in.Variables)
+		}
+		if in.SharedHeaders != nil {
+			c.SharedHeaders = applyKVInput(c.SharedHeaders, *in.SharedHeaders)
+		}
+		if in.SharedAuth != nil {
+			c.SharedAuth = mergeAuthPlaceholders(c.SharedAuth, *in.SharedAuth)
 		}
 
 		saved, err := r.svc.SaveCollection(ctx, c)
